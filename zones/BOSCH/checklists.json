@@ -1,0 +1,743 @@
+[
+ {
+  "id": "T01",
+  "used": 17,
+  "lines": [
+   {
+    "key": "1",
+    "no": "1",
+    "name": "ตรวจสอบ Linear Bush",
+    "row": 5
+   },
+   {
+    "key": "2",
+    "no": "2",
+    "name": "ตรวจสอบ Guide Lock PCB",
+    "row": 6
+   },
+   {
+    "key": "2.1",
+    "no": "2",
+    "name": "วัดขนาด Guide Pin Lock PCB ตัวที่ 1",
+    "row": 7,
+    "measure": true
+   },
+   {
+    "key": "2.2",
+    "no": "2",
+    "name": "วัดขนาด Guide Pin Lock PCB ตัวที่ 2",
+    "row": 8,
+    "measure": true
+   },
+   {
+    "key": "2.3",
+    "no": "2",
+    "name": "วัดขนาด Guide Pin Lock PCB ตัวที่ 3",
+    "row": 9,
+    "measure": true
+   },
+   {
+    "key": "2.4",
+    "no": "2",
+    "name": "วัดขนาด Guide Pin Lock PCB ตัวที่ 4",
+    "row": 10,
+    "measure": true
+   },
+   {
+    "key": "2.5",
+    "no": "2",
+    "name": "วัดขนาด Guide Pin Lock PCB ตัวที่ 5",
+    "row": 11,
+    "measure": true
+   },
+   {
+    "key": "3",
+    "no": "3",
+    "name": "ตรวจสอบ Connector ของสายแพร",
+    "row": 12
+   },
+   {
+    "key": "4",
+    "no": "4",
+    "name": "ตรวจสอบน๊อต Lock ตามจุดต่างๆ",
+    "row": 13
+   },
+   {
+    "key": "5",
+    "no": "5",
+    "name": "ตรวจสอบ Guide Linear Bushing",
+    "row": 14
+   },
+   {
+    "key": "6",
+    "no": "6",
+    "name": "ตรวจสอบสายไฟ",
+    "row": 15
+   },
+   {
+    "key": "7",
+    "no": "7",
+    "name": "ตรวจสอบ Body",
+    "row": 16
+   },
+   {
+    "key": "8",
+    "no": "8",
+    "name": "ตรวจสอบ Auto Stamp",
+    "row": 17
+   },
+   {
+    "key": "9",
+    "no": "9",
+    "name": "ตรวจสอบ Socket",
+    "row": 18
+   },
+   {
+    "key": "10",
+    "no": "10",
+    "name": "จำนวนครั้งที่ใช้ Probe Pin (65,000-75,000)",
+    "row": 19,
+    "measure": true
+   },
+   {
+    "key": "10.1",
+    "no": "10",
+    "name": "ตรวจสอบ Probe Pin",
+    "row": 20
+   },
+   {
+    "key": "10.2",
+    "no": "10",
+    "name": "1. ตรวจสอบความโค้งงอของ Probe pin",
+    "row": 21
+   },
+   {
+    "key": "10.3",
+    "no": "10",
+    "name": "2. ตรวจสอบความยุบตัวของ Probe pin",
+    "row": 22
+   },
+   {
+    "key": "10.4",
+    "no": "10",
+    "name": "3. ตรวจสอบความสะอาดของ Probe pin",
+    "row": 23
+   },
+   {
+    "key": "10.5",
+    "no": "10",
+    "name": "4. ตรวจสอบความ สูง-ต่ำ ของ Probe pin",
+    "row": 24
+   },
+   {
+    "key": "11",
+    "no": "11",
+    "name": "ตรวจสอบ Spirng",
+    "row": 25
+   },
+   {
+    "key": "12",
+    "no": "12",
+    "name": "ตรวจสอบ Pin support",
+    "row": 26
+   }
+  ]
+ },
+ {
+  "id": "T02",
+  "used": 4,
+  "lines": [
+   {
+    "key": "1",
+    "no": "1",
+    "name": "ตรวจสอบ Linear Bush",
+    "row": 5
+   },
+   {
+    "key": "2",
+    "no": "2",
+    "name": "ตรวจสอบ Guide Lock PCB",
+    "row": 6
+   },
+   {
+    "key": "2.1",
+    "no": "2",
+    "name": "วัดขนาด Guide Pin Lock PCB ตัวที่ 1",
+    "row": 7,
+    "measure": true
+   },
+   {
+    "key": "2.2",
+    "no": "2",
+    "name": "วัดขนาด Guide Pin Lock PCB ตัวที่ 2",
+    "row": 8,
+    "measure": true
+   },
+   {
+    "key": "2.3",
+    "no": "2",
+    "name": "วัดขนาด Guide Pin Lock PCB ตัวที่ 3",
+    "row": 9,
+    "measure": true
+   },
+   {
+    "key": "2.4",
+    "no": "2",
+    "name": "วัดขนาด Guide Pin Lock PCB ตัวที่ 4",
+    "row": 10,
+    "measure": true
+   },
+   {
+    "key": "2.5",
+    "no": "2",
+    "name": "วัดขนาด Guide Pin Lock PCB ตัวที่ 5",
+    "row": 11,
+    "measure": true
+   },
+   {
+    "key": "2.6",
+    "no": "2",
+    "name": "วัดขนาด Guide Pin Lock PCB ตัวที่ 6",
+    "row": 12,
+    "measure": true
+   },
+   {
+    "key": "3",
+    "no": "3",
+    "name": "ตรวจสอบ Connector ของสายแพร",
+    "row": 13
+   },
+   {
+    "key": "4",
+    "no": "4",
+    "name": "ตรวจสอบน๊อต Lock ตามจุดต่างๆ",
+    "row": 14
+   },
+   {
+    "key": "5",
+    "no": "5",
+    "name": "ตรวจสอบ Guide Linear Bushing",
+    "row": 15
+   },
+   {
+    "key": "6",
+    "no": "6",
+    "name": "ตรวจสอบสายไฟ",
+    "row": 16
+   },
+   {
+    "key": "7",
+    "no": "7",
+    "name": "ตรวจสอบ Body",
+    "row": 17
+   },
+   {
+    "key": "8",
+    "no": "8",
+    "name": "ตรวจสอบ Auto Stamp",
+    "row": 18
+   },
+   {
+    "key": "9",
+    "no": "9",
+    "name": "ตรวจสอบ Socket",
+    "row": 19
+   },
+   {
+    "key": "10",
+    "no": "10",
+    "name": "จำนวนครั้งที่ใช้ Probe Pin (65,000-75,000)",
+    "row": 20,
+    "measure": true
+   },
+   {
+    "key": "10.1",
+    "no": "10",
+    "name": "ตรวจสอบ Probe Pin",
+    "row": 21
+   },
+   {
+    "key": "10.2",
+    "no": "10",
+    "name": "1. ตรวจสอบความโค้งงอของ Probe pin",
+    "row": 22
+   },
+   {
+    "key": "10.3",
+    "no": "10",
+    "name": "2. ตรวจสอบความยุบตัวของ Probe pin",
+    "row": 23
+   },
+   {
+    "key": "10.4",
+    "no": "10",
+    "name": "3. ตรวจสอบความสะอาดของ Probe pin",
+    "row": 24
+   },
+   {
+    "key": "10.5",
+    "no": "10",
+    "name": "4. ตรวจสอบความ สูง-ต่ำ ของ Probe pin",
+    "row": 25
+   },
+   {
+    "key": "11",
+    "no": "11",
+    "name": "ตรวจสอบ Spirng",
+    "row": 26
+   },
+   {
+    "key": "12",
+    "no": "12",
+    "name": "ตรวจสอบ Pin support",
+    "row": 27
+   }
+  ]
+ },
+ {
+  "id": "T04",
+  "used": 3,
+  "lines": [
+   {
+    "key": "1",
+    "no": "1",
+    "name": "ตรวจสอบ Linear Bush",
+    "row": 5
+   },
+   {
+    "key": "2",
+    "no": "2",
+    "name": "ตรวจสอบ Guide Lock PCB",
+    "row": 6
+   },
+   {
+    "key": "2.1",
+    "no": "2",
+    "name": "วัดขนาด Guide Pin Lock PCB ตัวที่ 1",
+    "row": 7,
+    "measure": true
+   },
+   {
+    "key": "2.2",
+    "no": "2",
+    "name": "วัดขนาด Guide Pin Lock PCB ตัวที่ 2",
+    "row": 8,
+    "measure": true
+   },
+   {
+    "key": "2.3",
+    "no": "2",
+    "name": "วัดขนาด Guide Pin Lock PCB ตัวที่ 3",
+    "row": 9,
+    "measure": true
+   },
+   {
+    "key": "2.4",
+    "no": "2",
+    "name": "วัดขนาด Guide Pin Lock PCB ตัวที่ 4",
+    "row": 10,
+    "measure": true
+   },
+   {
+    "key": "2.5",
+    "no": "2",
+    "name": "วัดขนาด Guide Pin Lock PCB ตัวที่ 5",
+    "row": 11,
+    "measure": true
+   },
+   {
+    "key": "3",
+    "no": "3",
+    "name": "ตรวจสอบ Connector ของสายแพร",
+    "row": 12
+   },
+   {
+    "key": "4",
+    "no": "4",
+    "name": "ตรวจสอบน๊อต Lock ตามจุดต่างๆ",
+    "row": 13
+   },
+   {
+    "key": "5",
+    "no": "5",
+    "name": "ตรวจสอบ Guide Linear Bushing",
+    "row": 14
+   },
+   {
+    "key": "6",
+    "no": "6",
+    "name": "ตรวจสอบสายไฟ",
+    "row": 15
+   },
+   {
+    "key": "7",
+    "no": "7",
+    "name": "ตรวจสอบ Body",
+    "row": 16
+   },
+   {
+    "key": "8",
+    "no": "8",
+    "name": "ตรวจสอบ Auto Stamp",
+    "row": 17
+   },
+   {
+    "key": "9",
+    "no": "9",
+    "name": "ตรวจสอบ Socket",
+    "row": 18
+   },
+   {
+    "key": "10",
+    "no": "10",
+    "name": "จำนวนครั้งที่ใช้ Probe Pin (95,000-100,000)",
+    "row": 19,
+    "measure": true
+   },
+   {
+    "key": "10.1",
+    "no": "10",
+    "name": "ตรวจสอบ Probe Pin",
+    "row": 20
+   },
+   {
+    "key": "10.2",
+    "no": "10",
+    "name": "1. ตรวจสอบความโค้งงอของ Probe pin",
+    "row": 21
+   },
+   {
+    "key": "10.3",
+    "no": "10",
+    "name": "2. ตรวจสอบความยุบตัวของ Probe pin",
+    "row": 22
+   },
+   {
+    "key": "10.4",
+    "no": "10",
+    "name": "3. ตรวจสอบความสะอาดของ Probe pin",
+    "row": 23
+   },
+   {
+    "key": "10.5",
+    "no": "10",
+    "name": "4. ตรวจสอบความ สูง-ต่ำ ของ Probe pin",
+    "row": 24
+   },
+   {
+    "key": "11",
+    "no": "11",
+    "name": "ตรวจสอบ Spirng",
+    "row": 25
+   },
+   {
+    "key": "12",
+    "no": "12",
+    "name": "ตรวจสอบ Pin support",
+    "row": 26
+   }
+  ]
+ },
+ {
+  "id": "T05",
+  "used": 3,
+  "lines": [
+   {
+    "key": "1",
+    "no": "1",
+    "name": "ตรวจสอบ Linear Bush",
+    "row": 5
+   },
+   {
+    "key": "2",
+    "no": "2",
+    "name": "ตรวจสอบ Guide Lock PCB",
+    "row": 6
+   },
+   {
+    "key": "2.1",
+    "no": "2",
+    "name": "วัดขนาด Guide Pin Lock PCB ตัวที่ 1",
+    "row": 7,
+    "measure": true
+   },
+   {
+    "key": "2.2",
+    "no": "2",
+    "name": "วัดขนาด Guide Pin Lock PCB ตัวที่ 2",
+    "row": 8,
+    "measure": true
+   },
+   {
+    "key": "2.3",
+    "no": "2",
+    "name": "วัดขนาด Guide Pin Lock PCB ตัวที่ 3",
+    "row": 9,
+    "measure": true
+   },
+   {
+    "key": "2.4",
+    "no": "2",
+    "name": "วัดขนาด Guide Pin Lock PCB ตัวที่ 4",
+    "row": 10,
+    "measure": true
+   },
+   {
+    "key": "2.5",
+    "no": "2",
+    "name": "วัดขนาด Guide Pin Lock PCB ตัวที่ 5",
+    "row": 11,
+    "measure": true
+   },
+   {
+    "key": "3",
+    "no": "3",
+    "name": "ตรวจสอบ Connector ของสายแพร",
+    "row": 12
+   },
+   {
+    "key": "4",
+    "no": "4",
+    "name": "ตรวจสอบน๊อต Lock ตามจุดต่างๆ",
+    "row": 13
+   },
+   {
+    "key": "5",
+    "no": "5",
+    "name": "ตรวจสอบ Guide Linear Bushing",
+    "row": 14
+   },
+   {
+    "key": "6",
+    "no": "6",
+    "name": "ตรวจสอบสายไฟ",
+    "row": 15
+   },
+   {
+    "key": "7",
+    "no": "7",
+    "name": "ตรวจสอบ Body",
+    "row": 16
+   },
+   {
+    "key": "8",
+    "no": "8",
+    "name": "ตรวจสอบ Auto Stamp",
+    "row": 17
+   },
+   {
+    "key": "9",
+    "no": "9",
+    "name": "ตรวจสอบ Socket",
+    "row": 18
+   },
+   {
+    "key": "10",
+    "no": "10",
+    "name": "จำนวนครั้งที่ใช้ Probe Pin (65,000-75,000)",
+    "row": 19,
+    "measure": true
+   },
+   {
+    "key": "10.1",
+    "no": "10",
+    "name": "ตรวจสอบ Probe Pin",
+    "row": 20
+   },
+   {
+    "key": "10.2",
+    "no": "10",
+    "name": "1. ตรวจสอบความโค้งงอของ Probe pin",
+    "row": 21
+   },
+   {
+    "key": "10.3",
+    "no": "10",
+    "name": "2. ตรวจสอบความยุบตัวของ Probe pin",
+    "row": 22
+   },
+   {
+    "key": "10.4",
+    "no": "10",
+    "name": "3. ตรวจสอบความสะอาดของ Probe pin",
+    "row": 23
+   },
+   {
+    "key": "10.5",
+    "no": "10",
+    "name": "4. ตรวจสอบความ สูง-ต่ำ ของ Probe pin",
+    "row": 24
+   },
+   {
+    "key": "11",
+    "no": "11",
+    "name": "ตรวจสอบ Spirng",
+    "row": 25
+   },
+   {
+    "key": "12",
+    "no": "12",
+    "name": "ตรวจสอบ Pin Support",
+    "row": 26
+   }
+  ]
+ },
+ {
+  "id": "T03",
+  "used": 1,
+  "lines": [
+   {
+    "key": "1",
+    "no": "1",
+    "name": "ตรวจสอบ Linear Bush",
+    "row": 5
+   },
+   {
+    "key": "2",
+    "no": "2",
+    "name": "ตรวจสอบ Guide Lock PCB",
+    "row": 6
+   },
+   {
+    "key": "2.1",
+    "no": "2",
+    "name": "วัดขนาด Guide Pin Lock PCB ตัวที่ 1",
+    "row": 7,
+    "measure": true
+   },
+   {
+    "key": "2.2",
+    "no": "2",
+    "name": "วัดขนาด Guide Pin Lock PCB ตัวที่ 2",
+    "row": 8,
+    "measure": true
+   },
+   {
+    "key": "2.3",
+    "no": "2",
+    "name": "วัดขนาด Guide Pin Lock PCB ตัวที่ 3",
+    "row": 9,
+    "measure": true
+   },
+   {
+    "key": "2.4",
+    "no": "2",
+    "name": "วัดขนาด Guide Pin Lock PCB ตัวที่ 4",
+    "row": 10,
+    "measure": true
+   },
+   {
+    "key": "2.5",
+    "no": "2",
+    "name": "วัดขนาด Guide Pin Lock PCB ตัวที่ 5",
+    "row": 11,
+    "measure": true
+   },
+   {
+    "key": "2.6",
+    "no": "2",
+    "name": "วัดขนาด Guide Pin Lock PCB ตัวที่ 6",
+    "row": 12,
+    "measure": true
+   },
+   {
+    "key": "2.7",
+    "no": "2",
+    "name": "วัดขนาด Guide Pin Lock PCB ตัวที่ 7",
+    "row": 13,
+    "measure": true
+   },
+   {
+    "key": "3",
+    "no": "3",
+    "name": "ตรวจสอบ Connector ของสายแพร",
+    "row": 14
+   },
+   {
+    "key": "4",
+    "no": "4",
+    "name": "ตรวจสอบน๊อต Lock ตามจุดต่างๆ",
+    "row": 15
+   },
+   {
+    "key": "5",
+    "no": "5",
+    "name": "ตรวจสอบ Guide Linear Bushing",
+    "row": 16
+   },
+   {
+    "key": "6",
+    "no": "6",
+    "name": "ตรวจสอบสายไฟ",
+    "row": 17
+   },
+   {
+    "key": "7",
+    "no": "7",
+    "name": "ตรวจสอบ Body",
+    "row": 18
+   },
+   {
+    "key": "8",
+    "no": "8",
+    "name": "ตรวจสอบ Auto Stamp",
+    "row": 19
+   },
+   {
+    "key": "9",
+    "no": "9",
+    "name": "ตรวจสอบ Socket",
+    "row": 20
+   },
+   {
+    "key": "10",
+    "no": "10",
+    "name": "จำนวนครั้งที่ใช้ Probe Pin (65,000-75,000)",
+    "row": 21,
+    "measure": true
+   },
+   {
+    "key": "10.1",
+    "no": "10",
+    "name": "ตรวจสอบ Probe Pin",
+    "row": 22
+   },
+   {
+    "key": "10.2",
+    "no": "10",
+    "name": "1. ตรวจสอบความโค้งงอของ Probe pin",
+    "row": 23
+   },
+   {
+    "key": "10.3",
+    "no": "10",
+    "name": "2. ตรวจสอบความยุบตัวของ Probe pin",
+    "row": 24
+   },
+   {
+    "key": "10.4",
+    "no": "10",
+    "name": "3. ตรวจสอบความสะอาดของ Probe pin",
+    "row": 25
+   },
+   {
+    "key": "10.5",
+    "no": "10",
+    "name": "4. ตรวจสอบความ สูง-ต่ำ ของ Probe pin",
+    "row": 26
+   },
+   {
+    "key": "11",
+    "no": "11",
+    "name": "ตรวจสอบ Spirng",
+    "row": 27
+   },
+   {
+    "key": "12",
+    "no": "12",
+    "name": "ตรวจสอบ Pin support",
+    "row": 28
+   }
+  ]
+ }
+]

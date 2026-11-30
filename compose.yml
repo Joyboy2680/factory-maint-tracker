@@ -1,0 +1,40 @@
+# maint server ใน container — ใช้ได้ทั้ง podman และ docker
+#
+#   podman compose up -d --build       (หรือ docker compose up -d --build)
+#   เปิด http://localhost:3000
+#
+# สำคัญ: container อ่าน traceability.db จาก "สำเนา" (snapshot) เท่านั้น
+#   ห้าม mount ไฟล์ตัวจริงที่โปรแกรม V7 กำลังเขียนอยู่ เพราะ file locking ของ
+#   SQLite ผ่าน bind mount ข้าม VM (podman machine / WSL) ไม่น่าเชื่อถือ
+#   → สร้าง snapshot ด้วย:  python D:\NONNYA\Program_Analysis\v7\publish_snapshot.py
+
+services:
+  maint:
+    build: .
+    image: maint-server:latest
+    container_name: maint
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      TZ: ${TZ:-Asia/Bangkok}
+      # traceability.js จะใช้ path นี้ก่อนตัวอื่น (อ่านอย่างเดียว)
+      TRACE_DB: /data/trace/traceability.db
+    volumes:
+      # ── snapshot ของ traceability.db — read-only ─────────────────
+      - ./trace_snapshot:/data/trace:ro
+
+      # ── ข้อมูลของ maint เอง (ต้องเขียนได้ ห้ามหาย) ────────────────
+      - ./db:/app/db
+      - ./config.local.json:/app/config.local.json
+      - ./uploads:/app/uploads
+      - ./rev_images:/app/rev_images
+      - ./shift_images:/app/shift_images
+      - ./check_images:/app/check_images
+      - ./spare_images:/app/spare_images
+      - "./ALL_QR:/app/ALL_QR"
+
+      # ── template ฟอร์ม (แก้จากข้างนอกได้ ไม่ต้อง build ใหม่) ───────
+      - ./templates:/app/templates
+      - ./templates_low:/app/templates_low
+      - ./templates_xls:/app/templates_xls

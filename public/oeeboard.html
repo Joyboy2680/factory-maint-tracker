@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>OEE AUTOMATION</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/i18n.css" />
+<link rel="stylesheet" href="/oeeboard.css" />
+<script src="/nosave.js"></script>
+<!-- คำแปลอังกฤษโหลดเฉพาะตอนใช้ EN — ก๊อปจาก index.html (กติกาเดียวกับ pickLang() ใน i18n.js) -->
+<script>try{var _l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("dcm_lang");if(_l==="en")document.write("<script src=\"/i18n-dict.js\"><\/script>");}catch(e){}</script>
+<script src="/i18n.js"></script>
+<script>I18N.auto();</script>
+<!-- ธีมก่อนวาด — ไม่ให้จอขาวแวบตอนเปิดในธีมมืด -->
+<script>try{var _t=localStorage.getItem("dcm_theme");if(_t?_t==="dark":matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.classList.add("ob-dark-pre");}catch(e){}</script>
+</head>
+<body>
+<!-- OEE Dashboard ของ AUTOMATION (14 ต.ค. 2026) — แทนหน้า Machine OEE รายสถานี (/station ยังเปิดได้จากลิงก์ "รายสถานี")
+     หน้างาน: "ทำให้มันเป็นหน้า dashboard สวยๆ แทน และไม่ต้องดึงข้อมูลมาแสดงเยอะจนเว็บค้าง เอาแค่ OEE ที่คำนวณตามไฟล์ที่ให้ไป"
+     สูตร = ชีต IEE Daily Report 2026 - Summary · server = oee_board.js · ดู docs/oee-traceability.md -->
+<div class="ob-app">
+  <header class="ob-head">
+    <div class="ob-brand">
+      <span class="ob-logo" aria-hidden="true">⚙️</span>
+      <div><h1>OEE <span>AUTOMATION</span></h1><small>สูตรเดียวกับชีต IEE Daily Report · ชิ้นจากเครื่อง + สาเหตุจาก Line Stop</small></div>
+    </div>
+    <div class="ob-range">
+      <div class="ob-chips" id="obChips" role="tablist"></div>
+      <div class="ob-dates">
+        <button type="button" class="ob-step" id="obPrev" title="ช่วงก่อนหน้า">◀</button>
+        <input type="date" id="obFrom" aria-label="ตั้งแต่" />
+        <span class="ob-to">→</span>
+        <input type="date" id="obTo" aria-label="ถึง" />
+        <button type="button" class="ob-step" id="obNext" title="ช่วงถัดไป">▶</button>
+      </div>
+    </div>
+    <nav class="ob-links">
+      <a id="obLs" href="/linestop?zone=AUTOMATION" class="ob-link"><span>🛑</span> Line Stop</a>
+      <a href="/station" class="ob-link"><span>🔬</span> รายสถานี</a>
+      <!-- สถานะเครื่องจากไฟทาวเวอร์ (IoT · 27 ต.ค. 2026 — iot.js · docs/iot.md) -->
+      <a href="/iot" class="ob-link"><span>📡</span> IoT</a>
+      <div data-lang-switch></div>
+      <button type="button" class="ob-icon" id="obTheme" title="สลับธีมสว่าง/มืด">🌙</button>
+      <a id="obHome" href="/?zone=AUTOMATION" class="ob-icon" title="กลับหน้าหลัก">🏠</a>
+    </nav>
+  </header>
+
+  <main class="ob-main" id="obMain">
+    <div class="ob-status" id="obStatus"></div>
+
+    <section class="ob-top">
+      <article class="ob-hero" id="obHero"></article>
+      <div class="ob-lines" id="obLines"></div>
+    </section>
+
+    <section class="ob-mid">
+      <article class="ob-panel ob-trend">
+        <div class="ob-ph"><h2 id="obTrendT">OEE รายวัน</h2><div class="ob-legend" id="obTrendL"></div></div>
+        <div class="ob-chart" id="obTrend"></div>
+      </article>
+      <article class="ob-panel ob-loss">
+        <div class="ob-ph"><h2 id="obLossT">เวลาตามแผนหายไปไหน</h2></div>
+        <div id="obLoss"></div>
+      </article>
+    </section>
+
+    <article class="ob-panel ob-sheet">
+      <div class="ob-ph"><h2>ตารางแบบชีต Summary</h2><span class="ob-ph-note">นาที · % ของ No load / Plan stop เทียบ Total · ที่เหลือเทียบ Schedule</span></div>
+      <div class="ob-tbl-wrap"><table class="ob-tbl" id="obTbl"></table></div>
+      <div class="ob-foot" id="obFoot"></div>
+    </article>
+  </main>
+</div>
+
+<!-- แก้ CT มาตรฐาน (ผู้ดูแลเท่านั้น) -->
+<div class="ob-modal" id="ctModal" hidden>
+  <div class="ob-mcard" role="dialog" aria-labelledby="ctTitle">
+    <div class="ob-mhead"><h3 id="ctTitle">CT มาตรฐาน (วินาที/ชิ้น)</h3><button type="button" class="ob-x" data-close>✕</button></div>
+    <p class="ob-mnote">Useful Time = ชิ้นดี × CT · ค่าตั้งต้นมาจากชีต Summary ส.ค.–ก.ย. 2026 · เว้นว่าง = ใช้ค่าตั้งต้น</p>
+    <div class="ob-ctgrid" id="ctGrid"></div>
+    <label class="ob-pw">รหัสแอดมิน<input type="password" id="ctPw" autocomplete="off" /></label>
+    <div class="ob-merr" id="ctErr"></div>
+    <div class="ob-mact"><button type="button" class="ob-btn" data-close>ยกเลิก</button><button type="button" class="ob-btn ob-primary" id="ctSave">บันทึก</button></div>
+  </div>
+</div>
+
+<script src="/appver.js"></script>
+<script src="/livesync.js"></script>
+<script src="/oeeboard.js"></script>
+<!-- ถามข้อมูล V7 — วงกลมมุมขวาล่าง (askbot.js · ask_v7.js · docs/ask-v7.md) -->
+<script src="/askbot.js" defer></script>
+<!-- ปุ่มเข้า/ออกจากระบบมุมขวาบน ทุกหน้า (16 พ.ย. 2026) -->
+<script src="/userbar.js" defer></script>
+</body>
+</html>

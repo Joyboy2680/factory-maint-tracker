@@ -1,0 +1,39 @@
+# node_modules ของ Windows ใช้ใน Linux container ไม่ได้ (better-sqlite3 เป็น native)
+node_modules
+npm-debug.log*
+
+# ข้อมูล/ไฟล์ที่ mount เข้ามาตอนรันแทน — ไม่ต้องอบเข้า image
+db/
+uploads/
+rev_images/
+shift_images/
+check_images/
+spare_images/
+ALL_QR/
+trace_snapshot/
+data/
+
+# สำรอง/ของเก่า — ย้ายมารวมที่ _bak/ แล้ว (16 ก.ย. 2026) แต่คงรูปแบบเดิมไว้ด้วยเผื่อมีตกหล่น
+_bak/
+*.bak_*
+*.migrated
+config.local.json
+# ใบรับรอง https ผูกกับชื่อ/IP ของเครื่องนั้น ๆ และมี private key อยู่ในไฟล์
+# คอนเทนเนอร์ต้องสร้างของตัวเอง (หรือ mount เข้ามา) ไม่ใช่อบติดไปกับ image
+certs/
+
+# สคริปต์เฉพาะ Windows (Linux ใช้ LibreOffice แทน)
+xls_fill_excel.ps1
+install_libreoffice.bat
+one_click.bat
+start.bat
+
+.git
+.gitignore
+Dockerfile
+.dockerignore
+compose.yml
+.playwright-mcp/
+
+# คู่มือการใช้งาน + รูปประกอบ (สร้างใหม่ได้ด้วย node make_manual.js)
+man/

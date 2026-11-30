@@ -1,0 +1,8 @@
+# graphify: ignore what is not this app (project skills, backups, graph output)
+.claude/
+_bak/
+graphify-out/
+node_modules/
+# ภาพล้วน: ภาพตัวละคร/เครื่องจักรของหน้า Monitor และภาพประกอบเอกสาร ไม่มีความรู้เรื่องโค้ด
+public/monitor_img/
+docs/img/

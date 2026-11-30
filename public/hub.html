@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>รวมทุกพื้นที่ — Line Stop · Setup</title>
+<link rel="stylesheet" href="/i18n.css" />
+<link rel="stylesheet" href="/hub.css" />
+<script src="/nosave.js"></script>
+<!-- คำแปลอังกฤษโหลดเฉพาะตอนใช้ EN — ก๊อปจาก index.html -->
+<script>try{var _l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("dcm_lang");if(_l==="en")document.write("<script src=\"/i18n-dict.js\"><\/script>");}catch(e){}</script>
+<script src="/i18n.js"></script>
+<script>I18N.auto();</script>
+<script>try{if((localStorage.getItem("dcm_theme")||"")==="dark")document.documentElement.classList.add("hb-dark");}catch(e){}</script>
+</head>
+<body>
+<!-- หน้ารวมทุกพื้นที่ (25 พ.ย. 2026) — Line Stop + Setup ทุกพื้นที่ · ติดดาวพื้นที่ที่ดูแล · แจ้งเตือนบอกพื้นที่ · ใครกำลังทำอะไร (ขวา)
+     หน้างาน: "เวลาคนนึงต้องดูหลาย ZONE มันจะได้ไม่เสียเวลาไปดู ZONE อื่นๆ ดูแค่หน้านี้หน้าเดียว"
+     อ่านอย่างเดียว ไม่ต้องล็อกอิน · server = hub_board.js (/api/hub) · ดู docs/hub.md -->
+<div class="hb-app">
+  <header class="hb-top">
+    <a class="hb-home" id="hbHome" href="/" title="กลับหน้าหลัก" aria-label="กลับหน้าหลัก">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M6 10v10h12V10"/></svg>
+    </a>
+    <div class="hb-title">
+      <h1 id="hbH1">🌐 รวมทุกพื้นที่</h1>
+      <p id="hbSub">Line Stop + Setup ทุกพื้นที่ในหน้าเดียว</p>
+    </div>
+    <div class="hb-tools">
+      <div class="hb-seg" role="tablist" aria-label="พื้นที่ที่แสดง">
+        <button type="button" data-view="star" class="on">⭐ ที่ติดดาว</button>
+        <button type="button" data-view="all">ทุกพื้นที่</button>
+      </div>
+      <div class="hb-bell-wrap">
+        <button type="button" class="hb-btn hb-bell" id="hbBell" title="แจ้งเตือน" aria-label="แจ้งเตือน" aria-expanded="false" aria-controls="hbBellPanel">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span class="hb-bell-n" id="hbBellN" hidden></span>
+        </button>
+        <div class="hb-toast" id="hbToast" hidden></div>
+        <div class="hb-bell-panel" id="hbBellPanel" role="dialog" aria-label="แจ้งเตือน" hidden></div>
+      </div>
+      <button type="button" class="hb-btn" id="hbSound" title="เสียงแจ้งเตือน">🔊 เสียงเปิด</button>
+      <button type="button" class="hb-btn hb-ic" id="hbTheme" title="สลับธีมสว่าง/มืด">🌙</button>
+      <div data-lang-switch></div>
+    </div>
+  </header>
+
+  <!-- แจ้งเตือนอยู่ในกระดิ่งบนแถบหัว (27 พ.ย. 2026) — เดิมเป็นแถบใหญ่ใต้แถบหัว (#hbAlerts) -->
+
+  <main class="hb-main">
+    <section class="hb-left" id="hbLeft">
+      <!-- แท็บ ตอนนี้ / Dashboard รวมทุกพื้นที่ (27 พ.ย. 2026) — hub.js setTab() · จำใน localStorage.hub_tab -->
+      <div class="hb-tabs" role="tablist" aria-label="มุมมอง">
+        <button type="button" role="tab" data-tab="now" class="on">🌐 ตอนนี้</button>
+        <button type="button" role="tab" data-tab="dash">📊 Dashboard</button>
+      </div>
+      <div class="hb-stars-wrap">
+        <div class="hb-stars-h">ติดดาวพื้นที่ที่ดูแล <small>— แจ้งเตือนเฉพาะพื้นที่ที่ติดดาว (จำไว้ในเครื่องนี้)</small></div>
+        <div class="hb-stars" id="hbStars"></div>
+      </div>
+      <!-- Dashboard รวมทุกพื้นที่ — /api/hub/dash · พื้นที่ตามดาวเหมือนส่วนอื่น · ดู docs/hub.md -->
+      <div class="hb-dash" id="hbDash" hidden>
+        <div class="hb-dr" role="group" aria-label="ช่วงวันที่">
+          <button type="button" data-range="today">วันนี้</button>
+          <button type="button" data-range="7">7 วัน</button>
+          <button type="button" data-range="30" class="on">30 วัน</button>
+          <button type="button" data-range="month">เดือนนี้</button>
+          <span class="hb-dr-t" id="hbDrT"></span>
+        </div>
+        <div id="hbDashBody"><p class="hb-loading">กำลังโหลด…</p></div>
+      </div>
+      <div class="hb-kpis hb-now" id="hbKpis"></div>
+      <!-- Fixture ที่ใช้อยู่ (27 พ.ย. 2026) — จากช่อง Fixture name ของใบขอ Setup · /api/setup/fixtures · ดู docs/hub.md
+           28 พ.ย. 2026 ย้ายไปอยู่ MONITOR ของพื้นที่ (/monitor?zone=… = หน้านี้โหมดพื้นที่เดียว html.hb-zm) — หน้า ALL AREAS ซ่อนกล่องนี้ -->
+      <p class="hb-rt-soon hb-now">📡 เครื่องจักรแบบเรียลไทม์ของพื้นที่นี้ — กำลังออกแบบ</p>
+      <div class="hb-fx-wrap hb-now" id="hbFxWrap">
+        <div class="hb-fx-head">
+          <h2 class="hb-h">🧩 Fixture ที่ใช้อยู่ <small id="hbFxSub"></small></h2>
+          <input type="search" id="hbFxQ" class="hb-fx-q" placeholder="ค้นชื่อ Fixture / เครื่อง / รุ่น" aria-label="ค้นชื่อ Fixture / เครื่อง / รุ่น" />
+          <a class="hb-fx-more" id="hbFxMore" href="/fixture-inuse">รายละเอียด →</a>
+        </div>
+        <div class="hb-fx-kpis" id="hbFxKpis"></div>
+        <div class="hb-fx" id="hbFx"></div>
+      </div>
+      <div class="hb-zones hb-now" id="hbZones"><p class="hb-loading">กำลังโหลด…</p></div>
+      <div class="hb-feed-wrap hb-now">
+        <h2 class="hb-h">📋 รายการวันนี้ <small id="hbFeedSub"></small></h2>
+        <div class="hb-feed" id="hbFeed"></div>
+      </div>
+    </section>
+    <aside class="hb-right" aria-live="polite">
+      <h2 class="hb-h">👷 ใครกำลังทำอะไร</h2>
+      <div class="hb-people" id="hbPeople"></div>
+    </aside>
+  </main>
+</div>
+
+<script src="/appver.js"></script>
+<script src="/livesync.js"></script>
+<script src="/hub.js"></script>
+<!-- ปุ่มเข้า/ออกจากระบบมุมขวาบน ทุกหน้า (16 พ.ย. 2026) -->
+<script src="/userbar.js" defer></script>
+</body>
+</html>

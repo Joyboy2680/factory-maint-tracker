@@ -1,0 +1,15 @@
+{
+  "name": "machine-maintenance-tracker",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "node --max-old-space-size=8192 server.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.10.0",
+    "exceljs": "^4.4.0",
+    "express": "^5.2.1",
+    "jimp": "^0.22.12",
+    "jszip": "^3.10.1",
+    "nodemailer": "^9.0.3"
+  }
+}

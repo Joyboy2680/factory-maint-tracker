@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ตัวอย่างเมล</title>
+<!--
+  หน้าดูตัวอย่างเมล — เปิดจากปุ่ม "ดู" ในหน้าตั้งค่าเมล (Daily Check → อื่นๆ → อีเมลแจ้งเตือน)
+  ทำไมต้องมีหน้านี้: /api/mail-preview ต้องส่ง token มาใน header ซึ่ง window.open ทำไม่ได้
+  จึงเปิดหน้านี้ก่อน แล้วให้หน้านี้ยิง fetch พร้อม token ที่ติดมากับ sessionStorage
+  (แท็บที่เปิดด้วย window.open จากหน้าเดียวกัน จะได้ sessionStorage ติดไปด้วย)
+  เนื้อเมลวางใน <iframe srcdoc> เพื่อไม่ให้ style ของเมลมาชนกับหน้านี้
+-->
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Segoe UI',Tahoma,sans-serif;background:#eef2f7;color:#1e293b;}
+  .bar{background:#fff;border-bottom:1px solid #cbd5e1;padding:12px 20px;
+       display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+  .bar h1{font-size:17px;font-weight:800;color:#1e3a8a;letter-spacing:.2px;}
+  .bar .tag{display:inline-block;background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;
+            border-radius:20px;padding:3px 11px;font-size:13px;font-weight:700;}
+  /* class selector ชนะกฎ [hidden] ของเบราว์เซอร์ — ต้องเขียนเองไม่งั้นป้ายเปล่าโผล่ */
+  [hidden]{display:none !important;}
+  .bar .spacer{flex:1;}
+  .bar button{font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;
+              border:1px solid #cbd5e1;background:#fff;color:#475569;
+              border-radius:8px;padding:7px 14px;}
+  .bar button:hover{border-color:#2563eb;color:#2563eb;}
+  .note{max-width:920px;margin:16px auto 0;padding:0 16px;font-size:13px;color:#64748b;}
+  .frame-wrap{max-width:920px;margin:12px auto 40px;padding:0 16px;}
+  iframe{width:100%;border:0;background:transparent;display:block;}
+  .msg{max-width:920px;margin:40px auto;padding:20px;text-align:center;color:#64748b;font-size:17px;line-height:1.6;}
+</style>
+<link rel="stylesheet" href="/i18n.css" />
+<script src="/nosave.js"></script>
+<!-- คำแปลอังกฤษ 300 KB โหลดเฉพาะตอนใช้ภาษาอังกฤษ (30 ก.ย. 2026) — เดิมโหลดทุกหน้าแม้ใช้ภาษาไทย
+     ⚠ ต้องเป็น document.write (ไม่ใช่ async) — i18n.js/I18N.auto() ข้างล่างต้องได้ I18N_DICT ก่อนเริ่มแปล
+     กติกาเลือกภาษาต้องตรงกับ pickLang() ใน i18n.js: ?lang= มาก่อน แล้วค่อย localStorage.dcm_lang -->
+<script>try{var _l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("dcm_lang");if(_l==="en")document.write("<script src=\"/i18n-dict.js\"><\/script>");}catch(e){}</script>
+<script src="/i18n.js"></script>
+<script>I18N.auto();</script>
+</head>
+<body>
+<div data-lang-switch style="position:fixed;top:12px;right:12px;z-index:20"></div>
+  <div class="bar">
+    <h1>👁 ตัวอย่างเมล</h1>
+    <span class="tag" id="tagType">—</span>
+    <span class="tag" id="tagZone" hidden></span>
+    <span class="spacer"></span>
+    <button type="button" id="btnReload">โหลดใหม่</button>
+    <button type="button" id="btnClose">ปิดหน้าต่าง</button>
+  </div>
+  <div class="note">ยังไม่ได้ส่งออกไปหาใคร — หน้านี้แค่วาดเมลด้วยข้อมูลจริงของตอนนี้ให้ดู</div>
+  <div class="frame-wrap"><iframe id="frame" title="ตัวอย่างเมล"></iframe></div>
+  <div class="msg" id="msg" hidden></div>
+
+<script>
+(function(){
+  var TYPE_LABEL = {
+    link:"ลิงก์ Approve", pm:"เตือน PM", weekly:"สรุปสัปดาห์",
+    spare:"สั่งซื้ออะไหล่", test:"ทดสอบ",
+  };
+  var q = new URLSearchParams(location.search);
+  var type = q.get("type") || "link";
+  var zone = q.get("zone") || "";
+  document.getElementById("tagType").textContent = TYPE_LABEL[type] || type;
+  if (zone) { var tz = document.getElementById("tagZone"); tz.textContent = zone; tz.hidden = false; }
+  document.title = "ตัวอย่างเมล — " + (TYPE_LABEL[type] || type) + (zone ? " · " + zone : "");
+
+  var frame = document.getElementById("frame");
+  var msg = document.getElementById("msg");
+  function fail(t){ frame.parentNode.hidden = true; msg.hidden = false; msg.textContent = t; }
+
+  function load(){
+    var token = "";
+    try { token = sessionStorage.getItem("dcm_token") || ""; } catch (e) {}
+    if (!token) return fail("เปิดหน้านี้จากปุ่ม “ดู” ในหน้าตั้งค่าเมลนะครับ (หน้านี้ต้องใช้สิทธิ์ผู้ดูแลระบบ)");
+    var url = "/api/mail-preview?type=" + encodeURIComponent(type) + (zone ? "&zone=" + encodeURIComponent(zone) : "");
+    fetch(url, { headers: { "x-auth-token": token } })
+      .then(function (r) { return r.text().then(function (t) { return { ok: r.ok, t: t }; }); })
+      .then(function (r) {
+        if (!r.ok) return fail(r.t || "เปิดตัวอย่างไม่สำเร็จ");
+        frame.parentNode.hidden = false; msg.hidden = true;
+        frame.srcdoc = r.t;
+        // ยืดความสูง iframe ตามเนื้อเมล จะได้ไม่มี scrollbar ซ้อน
+        frame.onload = function () {
+          try { frame.style.height = (frame.contentDocument.body.scrollHeight + 40) + "px"; } catch (e) { frame.style.height = "1200px"; }
+        };
+      })
+      .catch(function () { fail("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้"); });
+  }
+  document.getElementById("btnReload").onclick = load;
+  document.getElementById("btnClose").onclick = function(){ window.close(); };
+  load();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1427 @@
+{
+  "source": "Check sheet\\ALL_MACHINE\\ICT\\01. Check sheet machine ICT ( F-EN-001 ) Rev.01 ( ใช้งาน ).xlsx",
+  "brands": [
+    {
+      "code": "FOCUS",
+      "label": "FOCUS",
+      "color": "#0ea5e9"
+    },
+    {
+      "code": "WILLTECH",
+      "label": "WILLTECH",
+      "color": "#22c55e"
+    },
+    {
+      "code": "ALMAX",
+      "label": "ALMAX",
+      "color": "#f97316"
+    },
+    {
+      "code": "OKANO",
+      "label": "OKANO",
+      "color": "#a855f7"
+    },
+    {
+      "code": "TRI",
+      "label": "TRI",
+      "color": "#ec4899"
+    }
+  ],
+  "machines": [
+    {
+      "code": "FOCUS1",
+      "name": "FOCUS 1",
+      "brand": "FOCUS",
+      "no": 1,
+      "tpl": "am_ict_focus",
+      "sheets": null,
+      "cl": "FOCUS",
+      "color": "#0ea5e9"
+    },
+    {
+      "code": "FOCUS2",
+      "name": "FOCUS 2",
+      "brand": "FOCUS",
+      "no": 2,
+      "tpl": "am_ict_focus",
+      "sheets": null,
+      "cl": "FOCUS",
+      "color": "#0ea5e9"
+    },
+    {
+      "code": "FOCUS3",
+      "name": "FOCUS 3",
+      "brand": "FOCUS",
+      "no": 3,
+      "tpl": "am_ict_focus",
+      "sheets": null,
+      "cl": "FOCUS",
+      "color": "#0ea5e9"
+    },
+    {
+      "code": "WILLTECH1",
+      "name": "WILLTECH 1",
+      "brand": "WILLTECH",
+      "no": 1,
+      "tpl": "am_ict_willtech",
+      "sheets": null,
+      "cl": "WILLTECH",
+      "color": "#22c55e"
+    },
+    {
+      "code": "WILLTECH2",
+      "name": "WILLTECH 2",
+      "brand": "WILLTECH",
+      "no": 2,
+      "tpl": "am_ict_willtech",
+      "sheets": null,
+      "cl": "WILLTECH",
+      "color": "#22c55e"
+    },
+    {
+      "code": "WILLTECH3",
+      "name": "WILLTECH 3",
+      "brand": "WILLTECH",
+      "no": 3,
+      "tpl": "am_ict_willtech",
+      "sheets": null,
+      "cl": "WILLTECH",
+      "color": "#22c55e"
+    },
+    {
+      "code": "WILLTECH4",
+      "name": "WILLTECH 4",
+      "brand": "WILLTECH",
+      "no": 4,
+      "tpl": "am_ict_willtech",
+      "sheets": null,
+      "cl": "WILLTECH",
+      "color": "#22c55e"
+    },
+    {
+      "code": "WILLTECH5",
+      "name": "WILLTECH 5",
+      "brand": "WILLTECH",
+      "no": 5,
+      "tpl": "am_ict_willtech",
+      "sheets": null,
+      "cl": "WILLTECH",
+      "color": "#22c55e"
+    },
+    {
+      "code": "WILLTECH6",
+      "name": "WILLTECH 6",
+      "brand": "WILLTECH",
+      "no": 6,
+      "tpl": "am_ict_willtech",
+      "sheets": null,
+      "cl": "WILLTECH",
+      "color": "#22c55e"
+    },
+    {
+      "code": "WILLTECH7",
+      "name": "WILLTECH 7",
+      "brand": "WILLTECH",
+      "no": 7,
+      "tpl": "am_ict_willtech",
+      "sheets": null,
+      "cl": "WILLTECH",
+      "color": "#22c55e"
+    },
+    {
+      "code": "WILLTECH8",
+      "name": "WILLTECH 8",
+      "brand": "WILLTECH",
+      "no": 8,
+      "tpl": "am_ict_willtech",
+      "sheets": null,
+      "cl": "WILLTECH",
+      "color": "#22c55e"
+    },
+    {
+      "code": "WILLTECH9",
+      "name": "WILLTECH 9",
+      "brand": "WILLTECH",
+      "no": 9,
+      "tpl": "am_ict_willtech",
+      "sheets": null,
+      "cl": "WILLTECH",
+      "color": "#22c55e"
+    },
+    {
+      "code": "WILLTECH10",
+      "name": "WILLTECH 10",
+      "brand": "WILLTECH",
+      "no": 10,
+      "tpl": "am_ict_willtech",
+      "sheets": null,
+      "cl": "WILLTECH",
+      "color": "#22c55e"
+    },
+    {
+      "code": "WILLTECH11",
+      "name": "WILLTECH 11",
+      "brand": "WILLTECH",
+      "no": 11,
+      "tpl": "am_ict_willtech",
+      "sheets": null,
+      "cl": "WILLTECH",
+      "color": "#22c55e"
+    },
+    {
+      "code": "WILLTECH12",
+      "name": "WILLTECH 12",
+      "brand": "WILLTECH",
+      "no": 12,
+      "tpl": "am_ict_willtech",
+      "sheets": null,
+      "cl": "WILLTECH",
+      "color": "#22c55e"
+    },
+    {
+      "code": "WILLTECH13",
+      "name": "WILLTECH 13",
+      "brand": "WILLTECH",
+      "no": 13,
+      "tpl": "am_ict_willtech",
+      "sheets": null,
+      "cl": "WILLTECH",
+      "color": "#22c55e"
+    },
+    {
+      "code": "WILLTECH14",
+      "name": "WILLTECH 14",
+      "brand": "WILLTECH",
+      "no": 14,
+      "tpl": "am_ict_willtech",
+      "sheets": null,
+      "cl": "WILLTECH",
+      "color": "#22c55e"
+    },
+    {
+      "code": "WILLTECH15",
+      "name": "WILLTECH 15",
+      "brand": "WILLTECH",
+      "no": 15,
+      "tpl": "am_ict_willtech",
+      "sheets": null,
+      "cl": "WILLTECH",
+      "color": "#22c55e"
+    },
+    {
+      "code": "WILLTECH16",
+      "name": "WILLTECH 16",
+      "brand": "WILLTECH",
+      "no": 16,
+      "tpl": "am_ict_willtech",
+      "sheets": null,
+      "cl": "WILLTECH",
+      "color": "#22c55e"
+    },
+    {
+      "code": "WILLTECH17",
+      "name": "WILLTECH 17",
+      "brand": "WILLTECH",
+      "no": 17,
+      "tpl": "am_ict_willtech",
+      "sheets": null,
+      "cl": "WILLTECH",
+      "color": "#22c55e"
+    },
+    {
+      "code": "WILLTECH18",
+      "name": "WILLTECH 18",
+      "brand": "WILLTECH",
+      "no": 18,
+      "tpl": "am_ict_willtech",
+      "sheets": null,
+      "cl": "WILLTECH",
+      "color": "#22c55e"
+    },
+    {
+      "code": "WILLTECH19",
+      "name": "WILLTECH 19",
+      "brand": "WILLTECH",
+      "no": 19,
+      "tpl": "am_ict_willtech",
+      "sheets": null,
+      "cl": "WILLTECH",
+      "color": "#22c55e"
+    },
+    {
+      "code": "ALMAX1",
+      "name": "ALMAX 1",
+      "brand": "ALMAX",
+      "no": 1,
+      "tpl": "am_ict_almax",
+      "sheets": null,
+      "cl": "ALMAX",
+      "color": "#f97316"
+    },
+    {
+      "code": "ALMAX2",
+      "name": "ALMAX 2",
+      "brand": "ALMAX",
+      "no": 2,
+      "tpl": "am_ict_almax",
+      "sheets": null,
+      "cl": "ALMAX",
+      "color": "#f97316"
+    },
+    {
+      "code": "ALMAX3",
+      "name": "ALMAX 3",
+      "brand": "ALMAX",
+      "no": 3,
+      "tpl": "am_ict_almax",
+      "sheets": null,
+      "cl": "ALMAX",
+      "color": "#f97316"
+    },
+    {
+      "code": "ALMAX4",
+      "name": "ALMAX 4",
+      "brand": "ALMAX",
+      "no": 4,
+      "tpl": "am_ict_almax",
+      "sheets": null,
+      "cl": "ALMAX",
+      "color": "#f97316"
+    },
+    {
+      "code": "ALMAX5",
+      "name": "ALMAX 5",
+      "brand": "ALMAX",
+      "no": 5,
+      "tpl": "am_ict_almax",
+      "sheets": null,
+      "cl": "ALMAX",
+      "color": "#f97316"
+    },
+    {
+      "code": "ALMAX6",
+      "name": "ALMAX 6",
+      "brand": "ALMAX",
+      "no": 6,
+      "tpl": "am_ict_almax",
+      "sheets": null,
+      "cl": "ALMAX",
+      "color": "#f97316"
+    },
+    {
+      "code": "ALMAX7",
+      "name": "ALMAX 7",
+      "brand": "ALMAX",
+      "no": 7,
+      "tpl": "am_ict_almax",
+      "sheets": null,
+      "cl": "ALMAX",
+      "color": "#f97316"
+    },
+    {
+      "code": "ALMAX8",
+      "name": "ALMAX 8",
+      "brand": "ALMAX",
+      "no": 8,
+      "tpl": "am_ict_almax",
+      "sheets": null,
+      "cl": "ALMAX",
+      "color": "#f97316"
+    },
+    {
+      "code": "ALMAX9",
+      "name": "ALMAX 9",
+      "brand": "ALMAX",
+      "no": 9,
+      "tpl": "am_ict_almax",
+      "sheets": null,
+      "cl": "ALMAX",
+      "color": "#f97316"
+    },
+    {
+      "code": "ALMAX10",
+      "name": "ALMAX 10",
+      "brand": "ALMAX",
+      "no": 10,
+      "tpl": "am_ict_almax",
+      "sheets": null,
+      "cl": "ALMAX",
+      "color": "#f97316"
+    },
+    {
+      "code": "ALMAX11",
+      "name": "ALMAX 11",
+      "brand": "ALMAX",
+      "no": 11,
+      "tpl": "am_ict_almax",
+      "sheets": null,
+      "cl": "ALMAX",
+      "color": "#f97316"
+    },
+    {
+      "code": "ALMAX12",
+      "name": "ALMAX 12",
+      "brand": "ALMAX",
+      "no": 12,
+      "tpl": "am_ict_almax",
+      "sheets": null,
+      "cl": "ALMAX",
+      "color": "#f97316"
+    },
+    {
+      "code": "OKANO1",
+      "name": "OKANO 1",
+      "brand": "OKANO",
+      "no": 1,
+      "tpl": "am_ict_okano",
+      "sheets": null,
+      "cl": "OKANO",
+      "color": "#a855f7"
+    },
+    {
+      "code": "OKANO2",
+      "name": "OKANO 2",
+      "brand": "OKANO",
+      "no": 2,
+      "tpl": "am_ict_okano",
+      "sheets": null,
+      "cl": "OKANO",
+      "color": "#a855f7"
+    },
+    {
+      "code": "TRI1",
+      "name": "TRI 1",
+      "brand": "TRI",
+      "no": 1,
+      "tpl": "am_ict_tri",
+      "sheets": null,
+      "cl": "TRI",
+      "color": "#ec4899"
+    },
+    {
+      "code": "TRI2",
+      "name": "TRI 2",
+      "brand": "TRI",
+      "no": 2,
+      "tpl": "am_ict_tri",
+      "sheets": null,
+      "cl": "TRI",
+      "color": "#ec4899"
+    },
+    {
+      "code": "TRI3",
+      "name": "TRI 3",
+      "brand": "TRI",
+      "no": 3,
+      "tpl": "am_ict_tri",
+      "sheets": null,
+      "cl": "TRI",
+      "color": "#ec4899"
+    }
+  ],
+  "checklists": {
+    "FOCUS": [
+      {
+        "no": 1,
+        "item": "ตรวจสอบเครื่อง Printer",
+        "spec": "ไม่เกิดการเสียหาย / หมึกปกติ",
+        "method": "Visual"
+      },
+      {
+        "no": 2,
+        "item": "ตรวจสอบ Condition data program",
+        "spec": "Test mode auto",
+        "method": "Visual"
+      },
+      {
+        "no": 3,
+        "item": "ตรวจสอบ System machine ( Self test )",
+        "spec": "Measure board / Relay board",
+        "method": "Test",
+        "subs": [
+          {
+            "no": "3.1",
+            "label": "Measure board"
+          },
+          {
+            "no": "3.2",
+            "label": "Relay board"
+          }
+        ]
+      },
+      {
+        "no": 4,
+        "item": "ตรวจสอบ Fixture / Program",
+        "spec": "ถูกต้องตรงกัน กับรุ่นที่ผลิต",
+        "method": "Visual"
+      },
+      {
+        "no": 5,
+        "item": "ตรวจสอบและ ทำความสะอาดส่วนต่างๆ ของตัวเครื่อง",
+        "spec": "ต้องไม่มีฝุ่นและ สิ่งแปลกปลอม",
+        "method": "Visual"
+      },
+      {
+        "no": 6,
+        "item": "ตรวจสอบแรงดันลม",
+        "spec": "0.4 - 0.6 Mpa",
+        "method": "Visual"
+      },
+      {
+        "no": 7,
+        "item": "Test master \" OK \"",
+        "spec": "ปกติ / PASS",
+        "method": "Test"
+      },
+      {
+        "no": 8,
+        "item": "Test master \" NG \"",
+        "spec": "ปกติ / NG",
+        "method": "Test"
+      }
+    ],
+    "WILLTECH": [
+      {
+        "no": 1,
+        "item": "ตรวจสอบเครื่อง Printer",
+        "spec": "ไม่เกิดการเสียหาย / หมึกปกติ",
+        "method": "Visual"
+      },
+      {
+        "no": 2,
+        "item": "ตรวจสอบ Condition data program",
+        "spec": "Test mode auto",
+        "method": "Visual"
+      },
+      {
+        "no": 3,
+        "item": "ตรวจสอบ System machine ( Self test )",
+        "spec": "Measure board / Relay board",
+        "method": "Test",
+        "subs": [
+          {
+            "no": "3.1",
+            "label": "Measure board"
+          },
+          {
+            "no": "3.2",
+            "label": "Relay board"
+          }
+        ]
+      },
+      {
+        "no": 4,
+        "item": "ตรวจสอบ Fixture / Program",
+        "spec": "ถูกต้องตรงกัน กับรุ่นที่ผลิต",
+        "method": "Visual"
+      },
+      {
+        "no": 5,
+        "item": "ตรวจสอบการทำงานของเครื่อง",
+        "spec": "ขณะกดขึ้น/ลง ไม่มีอาการสะดุด หรือไม่มีการกระแทก",
+        "method": "Test / Visual"
+      },
+      {
+        "no": 6,
+        "item": "ตรวจสอบระบบ Sensor",
+        "spec": "ยื่นมือเข้าไปเครื่องต้องหยุดทำงาน",
+        "method": "Test"
+      },
+      {
+        "no": 7,
+        "item": "ตรวจสอบและ ทำความสะอาดส่วนต่างๆ ของตัวเครื่อง",
+        "spec": "ต้องไม่มีฝุ่น และสิ่งแปลกปลอม",
+        "method": "Test / Visual"
+      },
+      {
+        "no": 8,
+        "item": "Test master \" OK \"",
+        "spec": "ปกติ / PASS",
+        "method": "Test"
+      },
+      {
+        "no": 9,
+        "item": "Test master \" NG \"",
+        "spec": "ปกติ / NG",
+        "method": "Test"
+      }
+    ],
+    "ALMAX": [
+      {
+        "no": 1,
+        "item": "ตรวจสอบ System machine (Saif test)",
+        "spec": "Measure board / Relay board",
+        "method": "Salf test",
+        "subs": [
+          {
+            "no": "1.1",
+            "label": "Measure board"
+          },
+          {
+            "no": "1.2",
+            "label": "Relay board"
+          }
+        ]
+      },
+      {
+        "no": 2,
+        "item": "ตรวจสอบ Fixture / program",
+        "spec": "ถูกต้องตรงกับรุ่นที่ผลิต",
+        "method": "Visual"
+      },
+      {
+        "no": 3,
+        "item": "ตรวจสอบลม",
+        "spec": "0.4-0.6 Mpa.",
+        "method": "Visual"
+      },
+      {
+        "no": 4,
+        "item": "ตรวจสอบ Scan barcode",
+        "spec": "Barcode OK ต้อง Scan ได้ / Barcode NG ต้อง Scan ไม่ได้",
+        "method": "Test",
+        "subs": [
+          {
+            "no": "4.1",
+            "label": "OK"
+          },
+          {
+            "no": "4.2",
+            "label": "NG"
+          }
+        ]
+      },
+      {
+        "no": 5,
+        "item": "ตรวจสอบ Printer",
+        "spec": "ต้อง Print กระดาษได้เมื่อมีอาการ NG.",
+        "method": "Test"
+      },
+      {
+        "no": 6,
+        "item": "ตรวจสอบ Sensor",
+        "spec": "Sensor ทุกจุดต้องทำงานปกติ",
+        "method": "Visual",
+        "subs": [
+          {
+            "no": "6.1",
+            "label": "จุดที่ 1"
+          },
+          {
+            "no": "6.2",
+            "label": "จุดที่ 2"
+          },
+          {
+            "no": "6.3",
+            "label": "จุดที่ 3"
+          },
+          {
+            "no": "6.4",
+            "label": "จุดที่ 4"
+          }
+        ]
+      },
+      {
+        "no": 7,
+        "item": "ตรวจสอบ Cylender",
+        "spec": "กดปุ่ม P.DN / P.UP ขึ้น-ลง Cylinder ต้องเลื่อน ขึ้น-ลง ได้",
+        "method": "Test"
+      },
+      {
+        "no": 8,
+        "item": "ตรวจสอบ Stopper",
+        "spec": "กดปุ่ม STOPR Stopper ต้องเลื่อน เข้า-ออก ได้",
+        "method": "Test"
+      },
+      {
+        "no": 9,
+        "item": "ตรวจสอบ Signal tower",
+        "spec": "ไฟต้องติดตามสถานะเครื่อง",
+        "method": "Visual"
+      },
+      {
+        "no": 10,
+        "item": "ตรวจสอบุ่ม Emergency stop",
+        "spec": "กดปุ่ม เครื่องหยุดทำงาน",
+        "method": "Push SW."
+      },
+      {
+        "no": 11,
+        "item": "ตรวจสอบความสะอาดของตัวเครื่อง",
+        "spec": "ต้องสะอาดไม่มีฝุ่นไม่มีสิ่งแปลกปลอม",
+        "method": "Visual / Touch"
+      },
+      {
+        "no": 12,
+        "item": "ตรวจสอบและทำความสะอาด Fixture",
+        "spec": "ต้องไม่มีฝุ่นและสิ่งแปลกปลอมและต้องไม่มี Part drop",
+        "method": "Visual / Touch",
+        "subs": [
+          {
+            "no": "12.1",
+            "label": "Have"
+          },
+          {
+            "no": "12.2",
+            "label": "No have"
+          }
+        ]
+      },
+      {
+        "no": 13,
+        "item": "Test master OK",
+        "spec": "ปกติ / PASS",
+        "method": "Test"
+      },
+      {
+        "no": 14,
+        "item": "Test master NG",
+        "spec": "ปกติ / NG",
+        "method": "Test"
+      }
+    ],
+    "OKANO": [
+      {
+        "no": 1,
+        "item": "ตรวจสอบเครื่อง Printer",
+        "spec": "ไม่เกิดการเสียหาย / หมึกปกติ",
+        "method": "Visual"
+      },
+      {
+        "no": 2,
+        "item": "ตรวจสอบ Condition data program",
+        "spec": "Test mode auto",
+        "method": "Visual"
+      },
+      {
+        "no": 3,
+        "item": "ตรวจสอบ System machine ( Self test )",
+        "spec": "Measure board / Relay board",
+        "method": "Test",
+        "subs": [
+          {
+            "no": "3.1",
+            "label": "Measure board"
+          },
+          {
+            "no": "3.2",
+            "label": "Relay board"
+          }
+        ]
+      },
+      {
+        "no": 4,
+        "item": "ตรวจสอบ Fixture / Program",
+        "spec": "ถูกต้องตรงกัน กับรุ่นที่ผลิต",
+        "method": "Visual"
+      },
+      {
+        "no": 5,
+        "item": "ตรวจสอบการทำงานของเครื่อง",
+        "spec": "ขณะกดขึ้น/ลง ไม่มีอาการสะดุด หรือไม่มีการกระแทก",
+        "method": "Visual"
+      },
+      {
+        "no": 6,
+        "item": "ตรวจสอบระบบ Sensor",
+        "spec": "ยื่นมือเข้าไปเครื่องต้องหยุดทำงาน",
+        "method": "Visual"
+      },
+      {
+        "no": 7,
+        "item": "ตรวจสอบและ ทำความสะอาดส่วนต่างๆ ของตัวเครื่อง",
+        "spec": "ต้องไม่มีฝุ่น และสิ่งแปลกปลอม",
+        "method": "Visual"
+      },
+      {
+        "no": 8,
+        "item": "Test master \" OK \"",
+        "spec": "ปกติ / PASS",
+        "method": "Test"
+      },
+      {
+        "no": 9,
+        "item": "Test master \" NG \"",
+        "spec": "ปกติ / NG",
+        "method": "Test"
+      }
+    ],
+    "TRI": [
+      {
+        "no": 1,
+        "item": "ตรวจสอบ System machine (Saif test)",
+        "spec": "Measure board / Relay board",
+        "method": "Salf test"
+      },
+      {
+        "no": 2,
+        "item": "ตรวจสอบ Fixture / program",
+        "spec": "ถูกต้องตรงกับรุ่นที่ผลิต",
+        "method": "Visual"
+      },
+      {
+        "no": 3,
+        "item": "ตรวจสอบลม",
+        "spec": "0.4-0.6 Mpa.",
+        "method": "Visual"
+      },
+      {
+        "no": 4,
+        "item": "ตรวจสอบ Scan barcode",
+        "spec": "Barcode Ok ต้อง Scan ได้ / Barcode NGvต้อง Scan ไม่ได้",
+        "method": "Test",
+        "subs": [
+          {
+            "no": "4.1",
+            "label": "OK"
+          },
+          {
+            "no": "4.2",
+            "label": "NG"
+          }
+        ]
+      },
+      {
+        "no": 5,
+        "item": "ตรวจสอบ Printer",
+        "spec": "ต้อง Print กระดาษได้เมื่อมีอาการ NG.",
+        "method": "Test"
+      },
+      {
+        "no": 6,
+        "item": "ตรวจสอบ Sensor",
+        "spec": "Sensor ทุกจุดต้องทำงานปกติ",
+        "method": "Visual",
+        "subs": [
+          {
+            "no": "6.1",
+            "label": "จุดที่ 1"
+          },
+          {
+            "no": "6.2",
+            "label": "จุดที่ 2"
+          },
+          {
+            "no": "6.3",
+            "label": "จุดที่ 3"
+          },
+          {
+            "no": "6.4",
+            "label": "จุดที่ 4"
+          },
+          {
+            "no": "6.5",
+            "label": "จุดที่ 5"
+          },
+          {
+            "no": "6.6",
+            "label": "จุดที่ 6"
+          },
+          {
+            "no": "6.7",
+            "label": "จุดที่ 7"
+          },
+          {
+            "no": "6.8",
+            "label": "จุดที่ 8"
+          },
+          {
+            "no": "6.9",
+            "label": "จุดที่ 9"
+          },
+          {
+            "no": "6.10",
+            "label": "จุดที่ 10"
+          }
+        ]
+      },
+      {
+        "no": 7,
+        "item": "ตรวจสอบ Signal tower",
+        "spec": "ไฟต้องติดตามสถานะเครื่อง",
+        "method": "Visual"
+      },
+      {
+        "no": 8,
+        "item": "ตรวจสอบุ่ม Emergency stop",
+        "spec": "กดปุ่ม เครื่องหยุดทำงาน",
+        "method": "Push SW."
+      },
+      {
+        "no": 9,
+        "item": "ตรวจสอบความสะอาดของตัวเครื่อง",
+        "spec": "ต้องสะอาดไม่มีฝุ่นไม่มีสิ่งแปลกปลอม",
+        "method": "Visual / Touch"
+      },
+      {
+        "no": 10,
+        "item": "ตรวจสอบและทำความสะอาด Fixture",
+        "spec": "ต้องไม่มีฝุ่นและสิ่งแปลกปลอม",
+        "method": "Visual / Touch"
+      },
+      {
+        "no": 11,
+        "item": "ตรวจสอบ Part drop",
+        "spec": "ต้องไม่มี Part drop",
+        "method": "Visual / Touch",
+        "subs": [
+          {
+            "no": "11.1",
+            "label": "Have"
+          },
+          {
+            "no": "11.2",
+            "label": "No have"
+          }
+        ]
+      },
+      {
+        "no": 12,
+        "item": "Test master OK",
+        "spec": "ปกติ / PASS",
+        "method": "Test"
+      },
+      {
+        "no": 13,
+        "item": "Test master NG",
+        "spec": "ปกติ / NG",
+        "method": "Test"
+      }
+    ]
+  },
+  "tpls": {
+    "am_ict_focus": {
+      "file": "am_ict_focus.xlsx",
+      "src": [
+        "Focus1",
+        "Focus2"
+      ],
+      "sheets": [
+        {
+          "name": "Focus1",
+          "sheetIndex": 0,
+          "hr": 10,
+          "day1col": 14,
+          "dayStart": 1,
+          "dayEnd": 15,
+          "itemRow": {
+            "1": 11,
+            "2": 12,
+            "3": 13,
+            "4": 15,
+            "5": 16,
+            "6": 17,
+            "7": 18,
+            "8": 19
+          },
+          "subRows": {
+            "3.1": 13,
+            "3.2": 14
+          },
+          "cbRow": 20,
+          "leaderRow": 21,
+          "supRow": 22,
+          "noCell": {
+            "row": 5,
+            "col": 5
+          },
+          "yearCell": {
+            "row": 4,
+            "col": 17
+          },
+          "brandCell": {
+            "row": 5,
+            "col": 1
+          }
+        },
+        {
+          "name": "Focus2",
+          "sheetIndex": 1,
+          "hr": 10,
+          "day1col": 14,
+          "dayStart": 16,
+          "dayEnd": 31,
+          "itemRow": {
+            "1": 11,
+            "2": 12,
+            "3": 13,
+            "4": 15,
+            "5": 16,
+            "6": 17,
+            "7": 18,
+            "8": 19
+          },
+          "subRows": {
+            "3.1": 13,
+            "3.2": 14
+          },
+          "cbRow": 20,
+          "leaderRow": 21,
+          "supRow": 22,
+          "noCell": {
+            "row": 5,
+            "col": 5
+          },
+          "yearCell": {
+            "row": 4,
+            "col": 17
+          },
+          "brandCell": {
+            "row": 5,
+            "col": 1
+          }
+        }
+      ]
+    },
+    "am_ict_willtech": {
+      "file": "am_ict_willtech.xlsx",
+      "src": [
+        " Willtech1",
+        " Willtech2"
+      ],
+      "sheets": [
+        {
+          "name": " Willtech1",
+          "sheetIndex": 0,
+          "hr": 10,
+          "day1col": 14,
+          "dayStart": 1,
+          "dayEnd": 15,
+          "itemRow": {
+            "1": 11,
+            "2": 12,
+            "3": 13,
+            "4": 15,
+            "5": 16,
+            "6": 17,
+            "7": 18,
+            "8": 19,
+            "9": 20
+          },
+          "subRows": {
+            "3.1": 13,
+            "3.2": 14
+          },
+          "cbRow": 21,
+          "leaderRow": 22,
+          "supRow": 23,
+          "noCell": {
+            "row": 5,
+            "col": 5
+          },
+          "yearCell": {
+            "row": 4,
+            "col": 17
+          },
+          "brandCell": {
+            "row": 5,
+            "col": 1
+          }
+        },
+        {
+          "name": " Willtech2",
+          "sheetIndex": 1,
+          "hr": 10,
+          "day1col": 14,
+          "dayStart": 16,
+          "dayEnd": 31,
+          "itemRow": {
+            "1": 11,
+            "2": 12,
+            "3": 13,
+            "4": 15,
+            "5": 16,
+            "6": 17,
+            "7": 18,
+            "8": 19,
+            "9": 20
+          },
+          "subRows": {
+            "3.1": 13,
+            "3.2": 14
+          },
+          "cbRow": 21,
+          "leaderRow": 22,
+          "supRow": 23,
+          "noCell": {
+            "row": 5,
+            "col": 5
+          },
+          "yearCell": {
+            "row": 4,
+            "col": 17
+          },
+          "brandCell": {
+            "row": 5,
+            "col": 1
+          }
+        }
+      ]
+    },
+    "am_ict_almax": {
+      "file": "am_ict_almax.xlsx",
+      "src": [
+        "Almax1 ",
+        "Almax2"
+      ],
+      "sheets": [
+        {
+          "name": "Almax1 ",
+          "sheetIndex": 0,
+          "hr": 10,
+          "day1col": 14,
+          "dayStart": 1,
+          "dayEnd": 15,
+          "itemRow": {
+            "1": 11,
+            "2": 13,
+            "3": 14,
+            "4": 15,
+            "5": 17,
+            "6": 18,
+            "7": 22,
+            "8": 23,
+            "9": 24,
+            "10": 25,
+            "11": 26,
+            "12": 27,
+            "13": 29,
+            "14": 30
+          },
+          "subRows": {
+            "1.1": 11,
+            "1.2": 12,
+            "4.1": 15,
+            "4.2": 16,
+            "6.1": 18,
+            "6.2": 19,
+            "6.3": 20,
+            "6.4": 21,
+            "12.1": 27,
+            "12.2": 28
+          },
+          "cbRow": 31,
+          "leaderRow": 32,
+          "supRow": 33,
+          "noCell": {
+            "row": 5,
+            "col": 5
+          },
+          "yearCell": {
+            "row": 4,
+            "col": 17
+          },
+          "brandCell": {
+            "row": 5,
+            "col": 1
+          }
+        },
+        {
+          "name": "Almax2",
+          "sheetIndex": 1,
+          "hr": 10,
+          "day1col": 14,
+          "dayStart": 16,
+          "dayEnd": 31,
+          "itemRow": {
+            "1": 11,
+            "2": 13,
+            "3": 14,
+            "4": 15,
+            "5": 17,
+            "6": 18,
+            "7": 22,
+            "8": 23,
+            "9": 24,
+            "10": 25,
+            "11": 26,
+            "12": 27,
+            "13": 29,
+            "14": 30
+          },
+          "subRows": {
+            "1.1": 11,
+            "1.2": 12,
+            "4.1": 15,
+            "4.2": 16,
+            "6.1": 18,
+            "6.2": 19,
+            "6.3": 20,
+            "6.4": 21,
+            "12.1": 27,
+            "12.2": 28
+          },
+          "cbRow": 31,
+          "leaderRow": 32,
+          "supRow": 33,
+          "noCell": {
+            "row": 5,
+            "col": 5
+          },
+          "yearCell": {
+            "row": 4,
+            "col": 17
+          },
+          "brandCell": {
+            "row": 5,
+            "col": 1
+          }
+        }
+      ]
+    },
+    "am_ict_okano": {
+      "file": "am_ict_okano.xlsx",
+      "src": [
+        "OKano1",
+        "OKano2"
+      ],
+      "sheets": [
+        {
+          "name": "OKano1",
+          "sheetIndex": 0,
+          "hr": 10,
+          "day1col": 14,
+          "dayStart": 1,
+          "dayEnd": 15,
+          "itemRow": {
+            "1": 11,
+            "2": 12,
+            "3": 13,
+            "4": 15,
+            "5": 16,
+            "6": 17,
+            "7": 18,
+            "8": 19,
+            "9": 20
+          },
+          "subRows": {
+            "3.1": 13,
+            "3.2": 14
+          },
+          "cbRow": 21,
+          "leaderRow": 22,
+          "supRow": 23,
+          "noCell": {
+            "row": 5,
+            "col": 5
+          },
+          "yearCell": {
+            "row": 4,
+            "col": 17
+          },
+          "brandCell": {
+            "row": 5,
+            "col": 1
+          }
+        },
+        {
+          "name": "OKano2",
+          "sheetIndex": 1,
+          "hr": 10,
+          "day1col": 14,
+          "dayStart": 16,
+          "dayEnd": 31,
+          "itemRow": {
+            "1": 11,
+            "2": 12,
+            "3": 13,
+            "4": 15,
+            "5": 16,
+            "6": 17,
+            "7": 18,
+            "8": 19,
+            "9": 20
+          },
+          "subRows": {
+            "3.1": 13,
+            "3.2": 14
+          },
+          "cbRow": 21,
+          "leaderRow": 22,
+          "supRow": 23,
+          "noCell": {
+            "row": 5,
+            "col": 5
+          },
+          "yearCell": {
+            "row": 4,
+            "col": 17
+          },
+          "brandCell": {
+            "row": 5,
+            "col": 1
+          }
+        }
+      ]
+    },
+    "am_ict_tri": {
+      "file": "am_ict_tri.xlsx",
+      "src": [
+        "TRI1",
+        "TRI2"
+      ],
+      "sheets": [
+        {
+          "name": "TRI1",
+          "sheetIndex": 0,
+          "hr": 10,
+          "day1col": 14,
+          "dayStart": 1,
+          "dayEnd": 15,
+          "itemRow": {
+            "1": 11,
+            "2": 12,
+            "3": 13,
+            "4": 14,
+            "5": 16,
+            "6": 17,
+            "7": 27,
+            "8": 28,
+            "9": 29,
+            "10": 30,
+            "11": 31,
+            "12": 33,
+            "13": 34
+          },
+          "subRows": {
+            "4.1": 14,
+            "4.2": 15,
+            "6.1": 17,
+            "6.2": 18,
+            "6.3": 19,
+            "6.4": 20,
+            "6.5": 21,
+            "6.6": 22,
+            "6.7": 23,
+            "6.8": 24,
+            "6.9": 25,
+            "6.10": 26,
+            "11.1": 31,
+            "11.2": 32
+          },
+          "cbRow": 35,
+          "leaderRow": 36,
+          "supRow": 37,
+          "noCell": {
+            "row": 5,
+            "col": 5
+          },
+          "yearCell": {
+            "row": 4,
+            "col": 17
+          },
+          "brandCell": {
+            "row": 5,
+            "col": 1
+          }
+        },
+        {
+          "name": "TRI2",
+          "sheetIndex": 1,
+          "hr": 10,
+          "day1col": 14,
+          "dayStart": 16,
+          "dayEnd": 31,
+          "itemRow": {
+            "1": 11,
+            "2": 12,
+            "3": 13,
+            "4": 14,
+            "5": 16,
+            "6": 17,
+            "7": 27,
+            "8": 28,
+            "9": 29,
+            "10": 30,
+            "11": 31,
+            "12": 33,
+            "13": 34
+          },
+          "subRows": {
+            "4.1": 14,
+            "4.2": 15,
+            "6.1": 17,
+            "6.2": 18,
+            "6.3": 19,
+            "6.4": 20,
+            "6.5": 21,
+            "6.6": 22,
+            "6.7": 23,
+            "6.8": 24,
+            "6.9": 25,
+            "6.10": 26,
+            "11.1": 31,
+            "11.2": 32
+          },
+          "cbRow": 35,
+          "leaderRow": 36,
+          "supRow": 37,
+          "noCell": {
+            "row": 5,
+            "col": 5
+          },
+          "yearCell": {
+            "row": 4,
+            "col": 17
+          },
+          "brandCell": {
+            "row": 5,
+            "col": 1
+          }
+        }
+      ]
+    }
+  },
+  "_sum": [
+    {
+      "label": "FOCUS",
+      "count": 3,
+      "items": 8,
+      "sheets": [
+        "Focus1",
+        "Focus2"
+      ],
+      "file": "am_ict_focus.xlsx"
+    },
+    {
+      "label": "WILLTECH",
+      "count": 19,
+      "items": 9,
+      "sheets": [
+        " Willtech1",
+        " Willtech2"
+      ],
+      "file": "am_ict_willtech.xlsx"
+    },
+    {
+      "label": "ALMAX",
+      "count": 12,
+      "items": 14,
+      "sheets": [
+        "Almax1 ",
+        "Almax2"
+      ],
+      "file": "am_ict_almax.xlsx"
+    },
+    {
+      "label": "OKANO",
+      "count": 2,
+      "items": 9,
+      "sheets": [
+        "OKano1",
+        "OKano2"
+      ],
+      "file": "am_ict_okano.xlsx"
+    },
+    {
+      "label": "TRI",
+      "count": 3,
+      "items": 13,
+      "sheets": [
+        "TRI1",
+        "TRI2"
+      ],
+      "file": "am_ict_tri.xlsx"
+    }
+  ]
+}

@@ -1,0 +1,428 @@
+/* ===== บันทึกหยุดไลน์ (Line Stop) — 25 ก.ย. 2026 =====
+   ยืม sx-* ของ sx-kit.css (การ์ด ปุ่มเลือก ชิป ใบกรอก) · ของหน้านี้ขึ้นต้น ls-
+   สีประเภทหยุด = สีเดียวกับรหัสสาเหตุของหน้า Machine OEE (OEE_DEFAULT_REASONS ใน server.js)
+   ธีมมืดใช้สีทึบเท่านั้น และคืนสีแถบซ้ายทีละสถานะ (กฎของ public/CLAUDE.md) */
+
+/* ---- แถบบน: ไลน์ + วันที่ (ติดบนเสมอ ไม่ต้องเลื่อนกลับขึ้นไปหา) ---- */
+.ls-bar{position:sticky;top:-26px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+  margin:-26px -30px 12px;padding:14px 30px 12px;background:var(--bg,#f1f5f9);border-bottom:1px solid var(--line);}
+.ls-lines{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 420px;}
+.ls-line{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;
+  padding:6px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);
+  font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;line-height:1.2;}
+.ls-line small{font-size:10.5px;font-weight:600;color:var(--muted);}
+.ls-line.on{border-color:#dc2626;background:#fef2f2;color:#991b1b;box-shadow:0 0 0 1px #dc2626 inset;}
+.ls-badge{position:absolute;top:-7px;right:-7px;min-width:20px;height:20px;padding:0 6px;border-radius:99px;
+  background:#f59e0b;color:#fff;font-style:normal;font-size:11.5px;font-weight:800;display:grid;place-items:center;}
+.ls-badge[hidden]{display:none;}
+.ls-date{display:flex;align-items:center;gap:6px;}
+.ls-date input{height:42px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font-size:14px;}
+.ls-nav,.ls-today{height:42px;min-width:42px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);
+  color:var(--ink);font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;}
+.ls-nav:disabled{opacity:.4;cursor:not-allowed;}
+.ls-today.on{background:#dbeafe;border-color:#93c5fd;color:#1d4ed8;}
+/* แยกดูกะ (6 ต.ค. 2026) — กะเช้า 07–19 · กะดึก 19–07 · ทั้งวัน · ตัวเลขมุม = ยังไม่ใส่สาเหตุของกะนั้น */
+.ls-shift{display:flex;gap:6px;}
+.ls-sbtn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;height:42px;padding:0 12px;border-radius:10px;
+  border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;line-height:1.15;white-space:nowrap;}
+.ls-sbtn small{font-size:10.5px;font-weight:600;color:var(--muted);}
+.ls-sbtn.on{background:#1e293b;border-color:#1e293b;color:#fff;}
+.ls-sbtn.on small{color:#cbd5e1;}
+.ls-sbtn[data-sh=A].on{background:#fef3c7;border-color:#d97706;color:#92400e;box-shadow:0 0 0 1px #d97706 inset;}
+.ls-sbtn[data-sh=A].on small{color:#b45309;}
+.ls-sbtn[data-sh=C].on{background:#e0e7ff;border-color:#4f46e5;color:#3730a3;box-shadow:0 0 0 1px #4f46e5 inset;}
+.ls-sbtn[data-sh=C].on small{color:#4338ca;}
+/* ปุ่มอาการที่เพิ่งพิมพ์จากหน้าเว็บ (6 ต.ค. 2026) */
+.ls-new{font-style:normal;font-size:10px;font-weight:800;color:#fff;background:#16a34a;border-radius:99px;padding:1px 6px;margin-right:5px;vertical-align:1px;}
+
+.ls-status{font-size:13px;color:var(--muted);margin:0 2px 10px;line-height:1.5;}
+.ls-status b{color:var(--ink);}
+.ls-st-i{margin-right:2px;}
+.ls-st-s{font-size:12px;}
+/* ไลน์หยุดอยู่ตอนนี้ (real time · 26 พ.ย. 2026) */
+.ls-live{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 10px;padding:10px 14px;border-radius:12px;
+  background:#fef2f2;border:2px solid #ef4444;color:#991b1b;font-size:14px;}
+.ls-live[hidden]{display:none;}
+.ls-live-dot{width:12px;height:12px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 0 rgba(239,68,68,.6);animation:lsLivePulse 1.4s infinite;}
+.ls-live-t{font-variant-numeric:tabular-nums;font-size:16px;}
+.ls-live-s{flex:1 1 100%;font-size:12.5px;color:#7f1d1d;}
+@keyframes lsLivePulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.6);}70%{box-shadow:0 0 0 10px rgba(239,68,68,0);}100%{box-shadow:0 0 0 0 rgba(239,68,68,0);}}
+@media (prefers-reduced-motion:reduce){.ls-live-dot{animation:none;}}
+body.dark .ls-live{background:#3d151a;border-color:#ef4444;color:#fecaca;} body.dark .ls-live-s{color:#fca5a5;}
+
+/* ---- สรุปวัน ---- */
+.ls-sum{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin-bottom:10px;}
+.ls-kpi{display:flex;flex-direction:column;justify-content:center;min-width:120px;padding:9px 14px;border-radius:12px;
+  background:var(--panel);border:1px solid var(--line);}
+.ls-kpi b{font-size:20px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;}
+.ls-kpi span{font-size:12px;color:var(--muted);font-weight:600;}
+.ls-kpi.warn{background:#fffbeb;border-color:#fde68a;}
+.ls-kpi.warn b{color:#b45309;}
+.ls-kpi.ok{background:#f0fdf4;border-color:#bbf7d0;}
+.ls-kpi.ok b{color:#15803d;}
+.ls-bylos{display:flex;flex-wrap:wrap;align-content:center;gap:6px;flex:1 1 260px;}
+
+/* ---- ประเภทหยุด (ป้ายเล็ก) — สีตามหน้า Machine OEE ---- */
+.ls-lp{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:800;
+  white-space:nowrap;background:#f1f5f9;color:#334155;border:1px solid #e2e8f0;}
+.lp-BREAKDOWN{background:#fee2e2;color:#991b1b;border-color:#fecaca;}
+.lp-UNKNOWN{background:#f1f5f9;color:#334155;border-color:#cbd5e1;}
+.lp-WAITMAT{background:#dbeafe;color:#1e40af;border-color:#bfdbfe;}
+.lp-CHANGEOVER{background:#fef9c3;color:#854d0e;border-color:#fde68a;}
+.lp-PLANSTOP{background:#ffe4e6;color:#9f1239;border-color:#fecdd3;}
+.lp-QUALITY{background:#f3e8ff;color:#6b21a8;border-color:#e9d5ff;}
+.lp-NOLOAD{background:#e2e8f0;color:#1e293b;border-color:#cbd5e1;}
+.lp-PLANSTART{background:#ccfbf1;color:#115e59;border-color:#99f6e4;}
+/* Plan Stop ไม่ใส่เวลาจบ / Plan Start (17 ต.ค. 2026) */
+.ls-plan-tag{font-size:12px;font-weight:800;color:#9f1239;}
+.ls-plan-tag.go{color:#0f766e;}
+.ls-plan{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:10px;padding:10px 14px;border-radius:12px;
+  background:#fff1f2;border:1px solid #fecdd3;border-left:5px solid #e11d48;color:#881337;}
+.ls-plan[hidden]{display:none;}
+.ls-plan-t{display:flex;flex-direction:column;gap:2px;flex:1 1 240px;min-width:0;font-size:14px;line-height:1.45;}
+.ls-plan-t small{font-size:12px;color:#9f1239;font-weight:600;}
+.ls-plan-go{min-height:42px;background:#0f766e;border-color:#0f766e;color:#fff;}
+
+/* ---- เครื่องมือ ---- */
+.ls-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:10px;}
+.ls-min{display:flex;flex-wrap:wrap;align-items:center;gap:4px;}
+.ls-min:empty{display:none;}
+.ls-min-l{font-size:12.5px;font-weight:700;color:var(--muted);margin-right:2px;}
+.ls-mbtn{min-height:34px;padding:0 11px;border-radius:99px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);
+  font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;}
+.ls-mbtn.on{background:#2563eb;border-color:#2563eb;color:#fff;}
+.ls-only{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;min-height:34px;}
+.ls-only input{width:18px;height:18px;}
+.ls-add{margin-left:auto;min-height:42px;}
+
+/* ---- รายการหยุด ---- */
+.ls-list{display:flex;flex-direction:column;gap:8px;padding-bottom:20px;}
+.ls-row{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:12px;width:100%;text-align:left;
+  padding:10px 14px;border-radius:12px;border:1px solid var(--line);border-left:5px solid #94a3b8;background:var(--panel);
+  color:var(--ink);font-family:inherit;cursor:pointer;}
+.ls-row:hover{box-shadow:0 4px 12px rgba(15,23,42,.1);}
+.ls-row.st-todo{border-left-color:#f59e0b;background:#fffbeb;}
+.ls-row.st-done{border-left-color:#22c55e;}
+.ls-row.st-wait{border-left-color:#3b82f6;}
+.ls-row.st-nomatch,.ls-row.st-manual{border-left-color:#94a3b8;}
+.ls-row.st-qty{border-left-color:#a855f7;}
+.ls-row.st-start{border-left-color:#14b8a6;}
+/* หัวหมวด ยังไม่ปิด / ปิดแล้ว (Line Stop แบบ SIS · 27 พ.ย. 2026) */
+.ls-sec-h{display:flex;align-items:center;gap:8px;margin:6px 2px 0;font-size:14px;font-weight:800;color:var(--muted);}
+.ls-sec-h:first-child{margin-top:0;}
+.ls-sec-h b{min-width:24px;padding:1px 8px;border-radius:999px;text-align:center;font-variant-numeric:tabular-nums;background:#e2e8f0;color:#334155;}
+.ls-sec-h.open{color:#b91c1c;} .ls-sec-h.open b{background:#fee2e2;color:#b91c1c;}
+.ls-sec-h.done{color:#15803d;} .ls-sec-h.done b{background:#dcfce7;color:#15803d;}
+body.dark .ls-sec-h.open{color:#fca5a5;} body.dark .ls-sec-h.open b{background:#3d151a;color:#fecaca;}
+body.dark .ls-sec-h.done{color:#86efac;} body.dark .ls-sec-h.done b{background:#14321f;color:#bbf7d0;}
+.ls-t{display:flex;flex-direction:column;font-variant-numeric:tabular-nums;line-height:1.2;}
+.ls-t b{font-size:17px;font-weight:800;}
+.ls-t small{font-size:12px;color:var(--muted);font-weight:600;}
+.ls-m{display:flex;flex-direction:column;gap:3px;min-width:0;}
+.ls-l1{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
+.ls-dur{font-size:12.5px;font-weight:800;color:var(--muted);}
+.ls-issue{font-size:14px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.ls-l3{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);}
+.ls-follow{color:#b45309;font-weight:700;}
+.ls-by{margin-left:auto;}
+.ls-go{font-size:13px;font-weight:800;color:#2563eb;white-space:nowrap;}
+.ls-row.st-todo .ls-go{color:#fff;background:#f59e0b;padding:7px 12px;border-radius:10px;}
+.ls-pill-grey{background:#f1f5f9;color:#475569;}
+.ls-hid{font-size:12.5px;color:var(--muted);text-align:center;padding:6px;}
+
+/* ---- ใบกรอก ---- */
+.ls-form{width:640px;}
+.ls-sub{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.5;}
+.ls-hint{font-size:12px;color:var(--muted);margin:4px 0 0;line-height:1.5;}
+.ls-loss .sx-opt{flex:1 1 128px;min-height:52px;}
+.ls-loss .sx-opt b{font-size:13.5px;}
+/* เครื่องที่หยุดก่อนจริง / ช่วงหยุดใกล้เวลาที่จด (1 ต.ค. 2026) */
+.ls-cause .sx-opt{flex:1 1 118px;min-height:44px;}
+.ls-cause .sx-opt b{font-size:12.5px;}
+/* ก่อนหน้า · ตาม log · ถัดไป เรียงแถวเดียวตามทิศงานไหล แม้จอมือถือ (26 ต.ค. 2026) */
+#smCause .sx-opt{flex-basis:80px;padding:7px 6px;}   /* จอ 360 กล่องกว้างแค่ 291px — 3×80 + ช่องว่าง พอดีแถวเดียว */
+/* เลือกเครื่องในใบเพิ่มเอง (6 ต.ค. 2026) — ปุ่มชุดเดียวกับ "เครื่องที่หยุดก่อนจริง" */
+.ls-mcbox{margin:2px 0 12px;}
+.ls-mcbox .sx-lbl{display:block;margin-bottom:6px;}
+.ls-mcbox.hidden{display:none;}
+/* ปุ่มประเภท: ยังไม่เลือก = กลาง ๆ · เลือกแล้ว = สีของประเภทนั้น (สีเดียวกับป้าย lp-*) — ถ้าทาสีทุกปุ่มไว้ก่อน แยกไม่ออกว่าเลือกอันไหน */
+.ls-lo.on[data-loss=BREAKDOWN]{background:#fee2e2;color:#991b1b;border-color:#dc2626;box-shadow:0 0 0 1px #dc2626 inset;}
+.ls-lo.on[data-loss=UNKNOWN]{background:#f1f5f9;color:#1e293b;border-color:#64748b;box-shadow:0 0 0 1px #64748b inset;}
+.ls-lo.on[data-loss=WAITMAT]{background:#dbeafe;color:#1e40af;border-color:#2563eb;box-shadow:0 0 0 1px #2563eb inset;}
+.ls-lo.on[data-loss=CHANGEOVER]{background:#fef9c3;color:#854d0e;border-color:#ca8a04;box-shadow:0 0 0 1px #ca8a04 inset;}
+.ls-lo.on[data-loss=PLANSTOP]{background:#ffe4e6;color:#9f1239;border-color:#e11d48;box-shadow:0 0 0 1px #e11d48 inset;}
+.ls-lo.on[data-loss=QUALITY]{background:#f3e8ff;color:#6b21a8;border-color:#9333ea;box-shadow:0 0 0 1px #9333ea inset;}
+.ls-lo.on[data-loss=NOLOAD]{background:#e2e8f0;color:#0f172a;border-color:#475569;box-shadow:0 0 0 1px #475569 inset;}
+.ls-lo.on[data-loss=PLANSTART]{background:#ccfbf1;color:#115e59;border-color:#0d9488;box-shadow:0 0 0 1px #0d9488 inset;}
+.ls-issues{max-height:150px;margin-bottom:6px;}
+.ls-issues .sx-chip{min-height:34px;font-size:12.5px;font-weight:600;max-width:100%;}
+.modal-body .ls-qty{margin-top:10px;}
+.modal-body .ls-qty input{padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font-size:16px;max-width:180px;}
+.modal-body .ls-who{display:flex;margin:4px 0 0;}
+.ls-err{color:#dc2626;font-size:13.5px;font-weight:700;min-height:18px;margin-top:8px;}
+.ls-sp{flex:1;}
+.ls-del{color:#dc2626;border-color:#fecaca;}
+.ls-sel{padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font-size:14px;}
+.ls-dl{display:inline-flex;align-items:center;text-decoration:none;}
+.ls-form .hidden,.ls-qty.hidden{display:none!important;}
+
+/* ---- ROBOT SOLDERING: ใบเดียวสองส่วน (2 ต.ค. 2026) — บน Production · ล่าง เทคนิค ----
+   แยกด้วยกรอบ + แถบซ้ายคนละสี ให้รู้ทันทีว่ากำลังกรอกส่วนของใคร */
+.ls-part{border:1px solid var(--line);border-left:5px solid #f59e0b;border-radius:12px;padding:10px 12px 12px;margin-bottom:12px;}
+.ls-part-tech{border-left-color:#2563eb;scroll-margin-top:8px;}
+.ls-part-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:8px;}
+.ls-part-h span{font-size:15px;font-weight:800;color:var(--ink);}
+.ls-part-h small{font-size:12px;color:var(--muted);font-weight:600;}
+.ls-part .sx-step{margin-bottom:10px;}
+.modal-body .ls-in{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font-size:14px;}
+.ls-techname{display:flex;flex-direction:column;gap:4px;justify-content:flex-end;}
+.ls-techname span{font-size:13px;font-weight:700;}
+.ls-tn{display:flex;align-items:center;min-height:40px;padding:0 12px;border-radius:10px;background:#f1f5f9;color:var(--muted);font-size:15px;font-weight:800;}
+.ls-tn.ok{background:#dcfce7;color:#166534;}
+.ls-tn.bad{background:#fee2e2;color:#991b1b;font-size:13px;}
+.ls-mc{font-size:14.5px;}
+.ls-fixline{color:#1d4ed8;}
+
+/* ---- ธีมมืด: สีทึบ + คืนสีแถบซ้ายทุกสถานะ ---- */
+body.dark .ls-part{border-color:#2c3849;border-left-color:#f59e0b;}
+body.dark .ls-part-tech{border-left-color:#3b82f6;}
+body.dark .modal-body .ls-in{background:#1a2332;border-color:#2c3849;color:#e5eaf2;}
+body.dark .ls-tn{background:#1e293b;color:#94a3b8;}
+body.dark .ls-tn.ok{background:#123322;color:#86efac;}
+body.dark .ls-tn.bad{background:#450a0a;color:#fca5a5;}
+body.dark .ls-fixline{color:#93c5fd;}
+body.dark .ls-bar{background:#0f1520;border-color:#2c3849;}
+body.dark .ls-line,body.dark .ls-nav,body.dark .ls-today,body.dark .ls-date input,body.dark .ls-kpi,body.dark .ls-mbtn,
+body.dark .ls-row,body.dark .ls-sel,body.dark .modal-body .ls-qty input{background:#1a2332;border-color:#2c3849;color:#e5eaf2;}
+body.dark .ls-line.on{background:#3d151a;border-color:#ef4444;color:#fca5a5;box-shadow:0 0 0 1px #ef4444 inset;}
+body.dark .ls-today.on{background:#172554;border-color:#1e3a8a;color:#93c5fd;}
+body.dark .ls-mbtn.on{background:#2563eb;border-color:#2563eb;color:#fff;}
+body.dark .ls-sbtn{background:#1a2332;border-color:#2c3849;color:#e5eaf2;}
+body.dark .ls-sbtn.on{background:#e5eaf2;border-color:#e5eaf2;color:#0f1520;}
+body.dark .ls-sbtn.on small{color:#475569;}
+body.dark .ls-sbtn[data-sh=A].on{background:#3a2c0b;border-color:#f59e0b;color:#fcd34d;box-shadow:0 0 0 1px #f59e0b inset;}
+body.dark .ls-sbtn[data-sh=A].on small{color:#fbbf24;}
+body.dark .ls-sbtn[data-sh=C].on{background:#1e1b4b;border-color:#818cf8;color:#c7d2fe;box-shadow:0 0 0 1px #818cf8 inset;}
+body.dark .ls-sbtn[data-sh=C].on small{color:#a5b4fc;}
+body.dark .ls-new{background:#15803d;}
+body.dark .ls-kpi.warn{background:#3a2c0b;border-color:#8a6410;}
+body.dark .ls-kpi.warn b{color:#fcd34d;}
+body.dark .ls-kpi.ok{background:#123322;border-color:#256b3f;}
+body.dark .ls-kpi.ok b{color:#86efac;}
+body.dark .ls-row{border-left-color:#64748b;}
+body.dark .ls-row.st-todo{background:#3a2c0b;border-color:#8a6410;border-left-color:#f59e0b;}
+body.dark .ls-row.st-done{border-left-color:#22c55e;}
+body.dark .ls-row.st-wait{border-left-color:#3b82f6;}
+body.dark .ls-row.st-nomatch,body.dark .ls-row.st-manual{border-left-color:#64748b;}
+body.dark .ls-row.st-qty{border-left-color:#a855f7;}
+body.dark .ls-row.st-start{border-left-color:#14b8a6;}
+body.dark .ls-follow{color:#fcd34d;}
+body.dark .ls-go{color:#93c5fd;}
+body.dark .ls-row.st-todo .ls-go{color:#1a1206;background:#f59e0b;}
+body.dark .ls-pill-grey{background:#1e293b;color:#cbd5e1;}
+body.dark .ls-lp{background:#1e293b;color:#cbd5e1;border-color:#334155;}
+body.dark .lp-BREAKDOWN{background:#450a0a;color:#fca5a5;border-color:#7f1d1d;}
+body.dark .lp-UNKNOWN{background:#1e293b;color:#cbd5e1;border-color:#475569;}
+body.dark .lp-WAITMAT{background:#172554;color:#93c5fd;border-color:#1e3a8a;}
+body.dark .lp-CHANGEOVER{background:#3a2e05;color:#fde047;border-color:#713f12;}
+body.dark .lp-PLANSTOP{background:#4c0519;color:#fda4af;border-color:#881337;}
+body.dark .lp-QUALITY{background:#2e1065;color:#d8b4fe;border-color:#581c87;}
+body.dark .lp-NOLOAD{background:#0f172a;color:#e2e8f0;border-color:#334155;}
+body.dark .lp-PLANSTART{background:#042f2e;color:#5eead4;border-color:#115e59;}
+body.dark .ls-plan-tag{color:#fda4af;}
+body.dark .ls-plan-tag.go{color:#5eead4;}
+body.dark .ls-plan{background:#3b0a16;border-color:#881337;border-left-color:#f43f5e;color:#fecdd3;}
+body.dark .ls-plan-t small{color:#fda4af;}
+body.dark .ls-del{color:#fca5a5;border-color:#7f1d1d;}
+body.dark .ls-lo.on[data-loss=BREAKDOWN]{background:#450a0a;color:#fca5a5;border-color:#ef4444;box-shadow:0 0 0 1px #ef4444 inset;}
+body.dark .ls-lo.on[data-loss=UNKNOWN]{background:#1e293b;color:#e2e8f0;border-color:#94a3b8;box-shadow:0 0 0 1px #94a3b8 inset;}
+body.dark .ls-lo.on[data-loss=WAITMAT]{background:#172554;color:#93c5fd;border-color:#3b82f6;box-shadow:0 0 0 1px #3b82f6 inset;}
+body.dark .ls-lo.on[data-loss=CHANGEOVER]{background:#3a2e05;color:#fde047;border-color:#eab308;box-shadow:0 0 0 1px #eab308 inset;}
+body.dark .ls-lo.on[data-loss=PLANSTOP]{background:#4c0519;color:#fda4af;border-color:#f43f5e;box-shadow:0 0 0 1px #f43f5e inset;}
+body.dark .ls-lo.on[data-loss=QUALITY]{background:#2e1065;color:#d8b4fe;border-color:#a855f7;box-shadow:0 0 0 1px #a855f7 inset;}
+body.dark .ls-lo.on[data-loss=NOLOAD]{background:#0f172a;color:#e2e8f0;border-color:#64748b;box-shadow:0 0 0 1px #64748b inset;}
+body.dark .ls-lo.on[data-loss=PLANSTART]{background:#042f2e;color:#5eead4;border-color:#14b8a6;box-shadow:0 0 0 1px #14b8a6 inset;}
+
+/* ---- จอแคบ (มือถือหน้าไลน์) ---- */
+@media(max-width:860px){
+  .ls-bar{top:-13px;margin:-13px -13px 10px;padding:10px 13px;}
+  .ls-lines{flex-basis:100%;flex-wrap:nowrap;overflow-x:auto;padding:8px 2px 2px;}
+  .ls-line{flex:none;}
+  .ls-date{flex:1 1 100%;}
+  .ls-date input{flex:1;min-width:0;}
+  .ls-shift{flex:1 1 100%;}
+  .ls-sbtn{flex:1 1 0;min-width:0;padding:0 6px;}
+  .ls-add{margin-left:0;flex:1 1 100%;}
+  .ls-row{grid-template-columns:54px 1fr;}
+  .ls-go{grid-column:1/-1;justify-self:end;}
+  .ls-kpi{flex:1 1 100px;min-width:0;}
+  .ls-form{width:auto;}
+}
+
+/* ตัวกรองเครื่องของใบแจ้ง (ROBOT SOLDERING 12 · SIS 13 เครื่อง) — ช่องค้นหา + dropdown แถวเดียว (19 พ.ย. 2026)
+   เดิมเป็นปุ่มเรียงตามความยาวชื่อ SIS ขึ้น 4 แถว หน้างาน: "รกและไม่เป็นระเบียบ … เอาเป็น dropdown และช่องค้นหา"
+   จอคอมอยู่แถวเดียวกับวันที่ · มือถือเต็มแถว · .on = เลือกเครื่องอยู่ (กรอบแดงแบบแท็บที่เลือก) */
+.ls-lines.ls-mcf{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;flex:1 1 460px;min-width:0;}
+.ls-mcq{display:flex;align-items:center;gap:6px;flex:1 1 180px;min-width:0;height:42px;padding:0 10px;
+  border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--muted);cursor:text;}
+.ls-mcq input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:var(--ink);font-family:inherit;font-size:14px;}
+.ls-mcq:focus-within{border-color:#93c5fd;box-shadow:0 0 0 2px #dbeafe;}
+.ls-mcpick{flex:1 1 260px;min-width:0;height:42px;padding:0 10px;border:1.5px solid var(--line);border-radius:10px;
+  background:var(--panel);color:var(--ink);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;}
+.ls-mcpick.on{border-color:#dc2626;box-shadow:0 0 0 1px #dc2626 inset;color:#991b1b;}
+body.dark .ls-mcq,body.dark .ls-mcpick{background:#1a2332;border-color:#2c3849;color:#e5eaf2;}
+body.dark .ls-mcq input,.ls-mcq input{background:transparent;border:0;box-shadow:none;padding:0;}
+body.dark .ls-mcq input{color:#e5eaf2;}   /* กรอบอยู่ที่ .ls-mcq — กฎ input ของ style.css ห้ามวาดกล่องซ้อนข้างใน */
+body.dark .ls-mcq:focus-within{border-color:#3b82f6;box-shadow:0 0 0 2px #172554;}
+body.dark .ls-mcpick.on{border-color:#ef4444;box-shadow:0 0 0 1px #ef4444 inset;color:#fca5a5;}
+@media(max-width:860px){
+  .ls-lines.ls-mcf{flex-basis:100%;padding:0;overflow:visible;}
+}
+@media(max-width:480px){
+  .ls-lines.ls-mcf{flex-wrap:wrap;}
+  .ls-mcq,.ls-mcpick{flex:1 1 100%;}
+}
+
+/* Export: ช่อง "แถวที่เอาออก" ซ่อนในหน้า ROBOT SOLDERING — .sx-f ตั้ง display ชนะ [hidden] (8 ต.ค. 2026) */
+#exRowsF[hidden]{display:none;}
+#exGo.ls-dl-off{opacity:.45;pointer-events:none;}
+
+/* เข้าสู่ระบบ (26 ต.ค. 2026) — หน้าต่างลอยแบบ /setup (.su-login) · ไม่ล็อกอินก็ใช้หน้านี้ได้ */
+.ls-login{position:fixed;inset:0;z-index:70;min-height:0;}
+.ls-login .login-card{max-width:calc(100vw - 32px);}
+.ls-login-x{position:absolute;top:12px;right:14px;background:none;border:0;font-size:20px;color:var(--muted);cursor:pointer;}
+.ls-login-btn{background:#2563eb;color:#fff;border-color:#2563eb;}
+.ls-reg-link{display:block;margin:12px auto 0;text-align:center;text-decoration:none;}
+#regBox .login-sub{margin-bottom:10px;}
+/* ล็อกอินอยู่ = ช่องชื่อผู้บันทึกเป็นชื่อบัญชี แก้ไม่ได้ */
+#smName[readonly]{background:var(--panel2,#f1f5f9);color:var(--muted);cursor:not-allowed;}
+/* ===== Dashboard ใบแจ้งเครื่องหยุด (24 พ.ย. 2026 · linestop.js openDash) ===== */
+body.ls-dash-on .ls-bar,body.ls-dash-on .ls-status,body.ls-dash-on .ls-plan,body.ls-dash-on .ls-sum,body.ls-dash-on .ls-tools,body.ls-dash-on #lsList{display:none!important;}
+.ls-dash[hidden]{display:none;}
+.ld-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:12px;}
+.ld-title{font-size:18px;font-weight:800;color:var(--ink);margin-right:auto;}
+.ld-seg{display:flex;flex-wrap:wrap;gap:4px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--panel);}
+.ld-seg button{font:inherit;font-size:13px;font-weight:700;min-height:32px;padding:0 12px;border:0;border-radius:7px;background:transparent;color:var(--muted);cursor:pointer;}
+.ld-seg button.on{background:var(--brand);color:#fff;}
+.ld-d{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--muted);}
+.ld-d input{font:inherit;font-size:13px;min-height:34px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);}
+.ld-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px;}
+.ld-kpi{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);min-width:0;}
+.ld-kpi span{font-size:12.5px;font-weight:700;color:var(--muted);}
+.ld-kpi b{font-size:24px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2;}
+.ld-kpi small{font-size:11.5px;color:var(--muted);}
+.ld-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+.ld-card{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);min-width:0;}
+.ld-card.ld-wide{grid-column:1/-1;}
+.ld-card h3{margin:0;font-size:15px;font-weight:800;color:var(--ink);}
+.ld-sub{margin:2px 0 10px;font-size:12px;color:var(--muted);}
+.ld-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px;}
+.ld-l1{display:flex;align-items:baseline;gap:6px;min-width:0;}
+.ld-l1 b,.ld-iss{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;color:var(--ink);}
+.ld-iss{font-weight:600;}
+.ld-n{margin-left:auto;flex:none;font-size:13px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;}
+.ld-no{flex:none;font-size:11px;color:var(--muted);}
+.ld-rank{flex:none;width:20px;height:20px;border-radius:10px;background:#e0e7ff;color:#3730a3;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;}
+.ld-track{display:block;height:8px;margin-top:4px;border-radius:4px;background:#eef2f7;overflow:hidden;}
+.ld-fill{display:block;height:100%;border-radius:4px;background:#2563eb;}
+.ld-l3{margin-top:3px;font-size:11.5px;color:var(--muted);}
+.ld-none{font-size:13px;color:var(--muted);padding:8px 0;}
+.ld-chart{display:flex;align-items:flex-end;gap:2px;height:120px;padding:4px 0;border-bottom:1px solid var(--line);}
+.ld-col{flex:1 1 0;min-width:0;height:100%;display:flex;align-items:flex-end;}
+.ld-colbar{display:block;width:100%;min-height:2px;border-radius:3px 3px 0 0;background:#f97316;}
+.ld-colbar.zero{background:var(--line);}
+.ld-axis{display:flex;justify-content:space-between;margin-top:4px;font-size:11.5px;color:var(--muted);}
+.ld-tw{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:10px;}
+.ld-tbl{width:100%;border-collapse:collapse;font-size:13px;}
+.ld-tbl th{position:sticky;top:0;background:var(--bg);color:var(--muted);font-size:12px;font-weight:800;text-align:left;padding:8px 10px;white-space:nowrap;}
+.ld-tbl td{padding:8px 10px;border-top:1px solid var(--line);color:var(--ink);vertical-align:top;}
+.ld-tbl td.iss small{display:block;color:var(--muted);margin-top:2px;}
+.ld-tbl .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.ld-tbl tr.open td{background:#fff7ed;}
+.ld-wait{display:inline-block;padding:1px 8px;border-radius:999px;background:#ffedd5;color:#9a3412;font-size:11.5px;font-weight:800;white-space:nowrap;}
+body.dark .ld-rank{background:#312e81;color:#e0e7ff;}
+body.dark .ld-track{background:#243041;}
+body.dark .ld-fill{background:#3b82f6;}
+body.dark .ld-tbl tr.open td{background:#3b1d0e;}
+body.dark .ld-wait{background:#7c2d12;color:#fed7aa;}
+@media (max-width:1100px){.ld-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media (max-width:720px){.ld-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}.ld-grid{grid-template-columns:minmax(0,1fr);}.ld-title{width:100%;}}
+@media (max-width:480px){.ld-seg{width:100%;}.ld-seg button{flex:1 1 auto;padding:0 6px;}.ld-d{flex:1 1 40%;}.ld-d input{width:100%;min-width:0;}.ld-kpi b{font-size:20px;}}
+
+/* ---- รถส่งของ (lsrobot.js · 25 พ.ย. 2026) — แถบตำแหน่งรถ + หน้าต่างเรียกรถ · สีแผนที่ตามหน้า /robot ---- */
+body{--lr-st:#0e7490;--lr-home:#15803d;--lr-pt:#94a3b8;--lr-edge:#64748b;--lr-route:#0ea5e9;--lr-call:#dc2626;--lr-car:#7c3aed;--lr-floor:#f8fafc;}
+body.dark{--lr-st:#22d3ee;--lr-home:#4ade80;--lr-pt:#64748b;--lr-edge:#7b8ba0;--lr-route:#38bdf8;--lr-call:#f87171;--lr-car:#a78bfa;--lr-floor:#0f1722;}
+.ls-rb{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;margin-bottom:10px;padding:8px 12px;border-radius:12px;
+  background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--lr-st);}
+.ls-rb.st-off{border-left-color:#94a3b8;}
+.ls-rb.st-warn{border-left-color:#f59e0b;}
+.ls-rb.st-bad{border-left-color:#ef4444;}
+.ls-rb-ic{font-size:24px;line-height:1;}
+.ls-rb-t{display:flex;flex-direction:column;gap:1px;flex:1 1 220px;min-width:0;font-size:14px;line-height:1.4;}
+.ls-rb-t small{color:var(--muted);font-size:12px;}
+.ls-rb-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#22c55e;vertical-align:middle;}
+.st-off .ls-rb-dot{background:#94a3b8;}
+.st-warn .ls-rb-dot{background:#f59e0b;}
+.st-bad .ls-rb-dot{background:#ef4444;}
+.ls-rb-go{min-height:40px;white-space:nowrap;}
+.ls-rb-card{max-width:640px;}
+.ls-rb-now{display:flex;align-items:center;gap:8px;font-size:15px;margin-bottom:8px;}
+.ls-rb-warn{margin-bottom:8px;padding:8px 10px;border-radius:9px;background:#fef3c7;color:#92400e;font-size:13px;}
+.ls-rb-warn.bad{background:#fee2e2;color:#991b1b;}
+body.dark .ls-rb-warn{background:#3b2a0a;color:#fcd34d;}
+body.dark .ls-rb-warn.bad{background:#3d151a;color:#fca5a5;}
+.ls-rb-rel{display:flex;flex-direction:column;align-items:center;width:100%;min-height:52px;margin-bottom:10px;background:#0f766e;border-color:#0f766e;color:#fff;}
+.ls-rb-rel small{font-weight:500;opacity:.85;}
+.ls-rb-map{width:100%;max-height:42dvh;margin-bottom:10px;border:1px solid var(--line);border-radius:10px;background:var(--lr-floor);overflow:hidden;}
+.ls-rb-map svg{display:block;width:100%;height:100%;}
+.lr-edge{stroke:var(--lr-edge);stroke-linecap:round;}
+.lr-edge.route{stroke:var(--lr-route);}
+.lr-node circle,.lr-node rect{fill:var(--panel);stroke:var(--lr-pt);}
+.lr-node.st rect{stroke:var(--lr-st);}
+.lr-node.home rect{fill:var(--lr-home);stroke:var(--lr-home);}
+.lr-node .lr-ring{fill:none;stroke:var(--lr-call);}
+.lr-hmi{text-anchor:middle;font-weight:800;fill:var(--ink);}
+.lr-node.home .lr-hmi{fill:#fff;}
+.lr-label{text-anchor:middle;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--lr-floor);stroke-width:.25em;}
+.lr-car rect{fill:var(--lr-car);stroke:#fff;}
+.lr-car.off rect{fill:#94a3b8;}
+.lr-nose{fill:#fff;}
+.lr-ico{text-anchor:middle;}
+.ls-rb-login{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;padding:8px 10px;border-radius:9px;
+  background:var(--bg);color:var(--muted);font-size:13px;}
+.ls-rb-list{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:6px;}
+.ls-rb-list li{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);}
+.ls-rb-no{flex:0 0 30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:var(--lr-st);color:#fff;font-weight:800;}
+body.dark .ls-rb-no{color:#0f1722;}
+.ls-rb-nm{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-width:0;font-size:14px;}
+.ls-rb-here{font-size:12px;font-weight:700;color:var(--lr-car);}
+.ls-rb-q{font-size:12px;font-weight:700;color:var(--lr-call);}
+.ls-rb-call,.ls-rb-x{min-height:40px;white-space:nowrap;}
+.ls-rb-none{color:var(--muted);font-size:13px;}
+.ls-rb-full{font-size:13px;}
+@media (max-width:560px){
+  .ls-rb-go{flex:1 1 100%;}
+  .ls-rb-list li{flex-wrap:wrap;}
+  .ls-rb-call,.ls-rb-x{flex:1 1 100%;}
+}
+
+/* ===== เพิ่มเครื่องของไลน์ (25 พ.ย. 2026 · linestop.js openMc) ===== */
+.ls-mcm{width:min(560px,100%)}
+.ls-mcm .modal-body{display:flex;flex-direction:column;gap:10px}
+.ls-mcm-row{display:flex;align-items:center;gap:8px;font-weight:700}
+.ls-mcm-row select{flex:1;min-width:0;font:inherit;padding:9px 10px;border-radius:10px;border:1px solid var(--border,#cbd5e1);background:var(--card,#fff);color:inherit}
+.ls-mcm-line{font-size:14px}
+.ls-mcm-add{display:flex;gap:8px;flex-wrap:wrap}
+.ls-mcm-add input{flex:1 1 180px;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:2px solid #94a3b8;background:var(--card,#fff);color:inherit}
+.ls-mcm-add .btn-primary{flex:0 0 auto;min-height:44px}
+.ls-mcm-h{font-size:13px;font-weight:800;color:var(--muted,#64748b);margin-top:4px}
+.ls-mcm-list{display:flex;flex-direction:column;gap:6px}
+.ls-mcm-it{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border,#e2e8f0);border-radius:10px;background:var(--card,#fff)}
+.ls-mcm-it.extra{border-left:4px solid #16a34a}
+.ls-mcm-n{flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere}
+.ls-mcm-n small,.ls-mcm-tag{font-weight:600;color:var(--muted,#64748b);font-size:12px}
+.ls-mcm-del{border:1px solid #fecaca;background:#fff1f2;border-radius:8px;padding:4px 8px;cursor:pointer;font-size:15px}
+body.dark .ls-mcm-it{background:#1a2332;border-color:#2c3849}
+body.dark .ls-mcm-it.extra{border-left-color:#22c55e}
+body.dark .ls-mcm-add input,body.dark .ls-mcm-row select{background:#0b1220;border-color:#475569;color:#f1f5f9}
+body.dark .ls-mcm-del{background:#3d151a;border-color:#7f1d1d}

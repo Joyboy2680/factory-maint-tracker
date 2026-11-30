@@ -1,0 +1,1377 @@
+{
+ "source": "Check sheet/ALL_MACHINE/CUTTING",
+ "brands": [
+  {
+   "code": "AUO3000",
+   "label": "Aurotek AUO3000",
+   "color": "#0ea5e9"
+  },
+  {
+   "code": "AUO4000",
+   "label": "Aurotek AUO4000",
+   "color": "#3b82f6"
+  },
+  {
+   "code": "SAMCT22S",
+   "label": "Sayaka SAM-CT22S",
+   "color": "#f97316"
+  },
+  {
+   "code": "SAMCT23NJ",
+   "label": "Sayaka SAM-CT23NJ",
+   "color": "#22c55e"
+  },
+  {
+   "code": "SAMCT23V",
+   "label": "Sayaka SAM-CT23V",
+   "color": "#a855f7"
+  },
+  {
+   "code": "SAMCT23ZL",
+   "label": "Sayaka SAM-CT23ZL",
+   "color": "#ec4899"
+  }
+ ],
+ "machines": [
+  {
+   "code": "CUT18",
+   "name": "Sayaka SAM-CT22S No.18",
+   "brand": "SAMCT22S",
+   "no": 18,
+   "tpl": "am_cutting_05_03_check_sheet_cutting_sam-ct22s_-9",
+   "sheets": [
+    "no.18"
+   ],
+   "cl": "CUT18",
+   "color": "#f97316",
+   "srcFile": "Cutting machine\\03. Check sheet cutting ( SAM-CT22S ) -9.xls",
+   "days": "1-31",
+   "itemRowsExcel": {
+    "1": 11,
+    "2": 12,
+    "3": 13,
+    "4": 14,
+    "5": 15
+   },
+   "headSheet": "no.18"
+  },
+  {
+   "code": "CUT26",
+   "name": "Sayaka SAM-CT23V No.26",
+   "brand": "SAMCT23V",
+   "no": 26,
+   "tpl": "am_cutting_06_04_check_sheet_cutting_sam-ct23v_-1_no_26",
+   "sheets": [
+    "no.26"
+   ],
+   "cl": "CUT26",
+   "color": "#a855f7",
+   "srcFile": "Cutting machine\\04. Check sheet cutting ( SAM-CT23V ) -1  no.26.xlsx",
+   "days": "1-31",
+   "itemRowsExcel": {
+    "1": 11,
+    "2": 12,
+    "3": 13,
+    "4": 14
+   },
+   "headSheet": "no.26"
+  },
+  {
+   "code": "CUT27",
+   "name": "Sayaka SAM-CT23NJ No.27",
+   "brand": "SAMCT23NJ",
+   "no": 27,
+   "tpl": "am_cutting_03_02_check_sheet_cutting_sam-ct23nj_-_no_27_32",
+   "sheets": [
+    "No.27-1",
+    "No.27-2"
+   ],
+   "cl": "CUT27",
+   "color": "#22c55e",
+   "srcFile": "Cutting machine\\02. Check sheet cutting ( SAM-CT23NJ ) - no.27,32.xls",
+   "days": "1-15,16-31",
+   "itemRowsExcel": {
+    "1": 11,
+    "3": 12,
+    "4": 19,
+    "5": 20,
+    "6": 21,
+    "3.1": 12,
+    "3.2": 13,
+    "3.3": 14,
+    "3.4": 15,
+    "3.5": 16,
+    "3.6": 17,
+    "3.7": 18
+   },
+   "headSheet": "No.27-1"
+  },
+  {
+   "code": "CUT32",
+   "name": "Sayaka SAM-CT23NJ No.32",
+   "brand": "SAMCT23NJ",
+   "no": 32,
+   "tpl": "am_cutting_03_02_check_sheet_cutting_sam-ct23nj_-_no_27_32",
+   "sheets": [
+    "No.32-1",
+    "No.32-2"
+   ],
+   "cl": "CUT32",
+   "color": "#22c55e",
+   "srcFile": "Cutting machine\\02. Check sheet cutting ( SAM-CT23NJ ) - no.27,32.xls",
+   "days": "1-15,16-31",
+   "itemRowsExcel": {
+    "1": 11,
+    "3": 12,
+    "4": 19,
+    "5": 20,
+    "6": 21,
+    "3.1": 12,
+    "3.2": 13,
+    "3.3": 14,
+    "3.4": 15,
+    "3.5": 16,
+    "3.6": 17,
+    "3.7": 18
+   },
+   "headSheet": "No.32-1"
+  },
+  {
+   "code": "CUT36",
+   "name": "Sayaka SAM-CT23ZL No.36",
+   "brand": "SAMCT23ZL",
+   "no": 36,
+   "tpl": "am_cutting_07_05_check_sheet_cutting_sam-ct23zl_-1_no_36",
+   "sheets": [
+    "Sheet1",
+    "Sheet1 (2)"
+   ],
+   "cl": "CUT36",
+   "color": "#ec4899",
+   "srcFile": "Cutting machine\\05. Check sheet cutting ( SAM-CT23ZL ) -1 no.36.xls",
+   "days": "1-15,16-31",
+   "itemRowsExcel": {
+    "1": 11,
+    "2": 12,
+    "3": 13,
+    "4": 14,
+    "5": 16,
+    "6": 19,
+    "4.1": 14,
+    "4.2": 15,
+    "5.1": 16,
+    "5.2": 17,
+    "5.3": 18
+   },
+   "headSheet": "Sheet1"
+  },
+  {
+   "code": "CUT37",
+   "name": "Aurotek AUO3000 No.37",
+   "brand": "AUO3000",
+   "no": 37,
+   "tpl": "am_cutting_08_06_check_sheet_cutting_auo3000_no_37",
+   "sheets": [
+    "1",
+    "2"
+   ],
+   "cl": "CUT37",
+   "color": "#0ea5e9",
+   "srcFile": "Cutting machine\\06. Check sheet cutting ( AUO3000 )  no.37.xls",
+   "days": "1-15,16-31",
+   "itemRowsExcel": {
+    "1": 12,
+    "2": 13,
+    "3": 14,
+    "4": 19,
+    "5": 25,
+    "6": 26,
+    "7": 27,
+    "8": 29,
+    "9": 31,
+    "10": 32,
+    "11": 33,
+    "4.1": 19,
+    "4.2": 20,
+    "7.1": 27,
+    "7.2": 28,
+    "8.1": 29,
+    "8.2": 30
+   },
+   "headSheet": "1"
+  },
+  {
+   "code": "CUT39",
+   "name": "Aurotek AUO4000 No.39",
+   "brand": "AUO4000",
+   "no": 39,
+   "tpl": "am_cutting_01_01_check_sheet_cutting_auo4000_-_no_39",
+   "sheets": [
+    "1",
+    "2"
+   ],
+   "cl": "CUT39",
+   "color": "#3b82f6",
+   "srcFile": "Cutting machine\\01. Check sheet cutting ( AUO4000 ) - no.39.xls",
+   "days": "1-15,16-31",
+   "itemRowsExcel": {
+    "1": 12,
+    "2": 13,
+    "3": 14,
+    "4": 17,
+    "5": 22,
+    "6": 23,
+    "7": 24,
+    "8": 26,
+    "9": 28,
+    "10": 29,
+    "11": 30,
+    "4.1": 17,
+    "4.2": 18,
+    "4.3": 19,
+    "7.1": 24,
+    "7.2": 25,
+    "8.1": 26,
+    "8.2": 27
+   },
+   "headSheet": "1"
+  }
+ ],
+ "checklists": {
+  "CUT39": [
+   {
+    "no": 1,
+    "item": "ตรวจสอบ แกน X,Y,Z",
+    "spec": "เคลื่อนไหวได้ดีและไม่มีเสียง",
+    "method": ""
+   },
+   {
+    "no": 2,
+    "item": "ตรวจสอบ แผงควบคุมการทำงาน",
+    "spec": "สามารถใช้งานได้",
+    "method": ""
+   },
+   {
+    "no": 3,
+    "item": "ตรวจสอบ Jig cutting",
+    "spec": "สะอาด ไม่มีฝุ่น",
+    "method": ""
+   },
+   {
+    "no": 4,
+    "item": "ตรวจสอบ ระบบ Sensor",
+    "spec": "LED ทุกตัวต้องติดสว่าง / LED ทุกตัวต้องติดสว่าง / LED ทุกตัวต้องติดสว่าง",
+    "method": "",
+    "subs": [
+     {
+      "no": "4.1",
+      "label": "LED ทุกตัวต้องติดสว่าง"
+     },
+     {
+      "no": "4.2",
+      "label": "LED ทุกตัวต้องติดสว่าง"
+     },
+     {
+      "no": "4.3",
+      "label": "LED ทุกตัวต้องติดสว่าง"
+     }
+    ]
+   },
+   {
+    "no": 5,
+    "item": "ตรวจสอบ Air pressure",
+    "spec": "ต้องอยู่ระหว่าง 0.5-0.6 Mpa.",
+    "method": ""
+   },
+   {
+    "no": 6,
+    "item": "ตรวจสอบ Vaccum check",
+    "spec": "ต้องอยู่ระหว่าง 2-6 Kpa.",
+    "method": ""
+   },
+   {
+    "no": 7,
+    "item": "ตรวจสอบ Ionizer",
+    "spec": "ต้องอยู่ระหว่าง 0.012-0.017 Mpa. / ต้องอยู่ระหว่าง 0±50 V.",
+    "method": "",
+    "subs": [
+     {
+      "no": "7.1",
+      "label": "ต้องอยู่ระหว่าง 0.012-0.017 Mpa."
+     },
+     {
+      "no": "7.2",
+      "label": "ต้องอยู่ระหว่าง 0±50 V."
+     }
+    ]
+   },
+   {
+    "no": 8,
+    "item": "ตรวจสอบ สิ่งแปลกปลอมภายในเครื่อง",
+    "spec": "ต้องไม่มีสิ่งแปลกปลอม ตกหล่นอยู่ภายใน Jig / ต้องไม่มีสิ่งแปลกปลอม ตกหล่นอยู่ภายใน Jig",
+    "method": "",
+    "subs": [
+     {
+      "no": "8.1",
+      "label": "ต้องไม่มีสิ่งแปลกปลอม ตกหล่นอยู่ภายใน Jig"
+     },
+     {
+      "no": "8.2",
+      "label": "ต้องไม่มีสิ่งแปลกปลอม ตกหล่นอยู่ภายใน Jig"
+     }
+    ]
+   },
+   {
+    "no": 9,
+    "item": "ตรวจสอบ และทำความสะอาดตะแกรงของท่อดูดฝุ่น",
+    "spec": "ต้องไม่มีสิ่งแปลกปลอมกีดขวาง",
+    "method": ""
+   },
+   {
+    "no": 10,
+    "item": "ตรวจสอบ คุณภาพของใส้กรองฝุ่น",
+    "spec": "Dust Collector Pressure ต้องมากกว่า -1.00 kPa",
+    "method": ""
+   },
+   {
+    "no": 11,
+    "item": "คันโยกเขย่าฝุ่น",
+    "spec": "ต้องโยกคันโยก ซ้าย 10 ครั้ง และ ขวา 10 ครั้ง",
+    "method": ""
+   }
+  ],
+  "CUT27": [
+   {
+    "no": 1,
+    "item": "Camera ต้องไม่มีฝุ่น ใช้ผ้าเช็ดทำความสะอาดบริเวณรอบกล้อง",
+    "spec": "",
+    "method": ""
+   },
+   {
+    "no": 3,
+    "item": "X-Y teble unit เครื่องต้องไปอยู่ที่ตำแหน่งเริ่มต้น และไม่มี error กดปุ่ม Origin",
+    "spec": "",
+    "method": "",
+    "subs": [
+     {
+      "no": "3.1",
+      "label": "X-Y teble unit เครื่องต้องไปอยู่ที่ตำแหน่งเริ่มต้น และไม่มี error กดปุ่ม Origin"
+     },
+     {
+      "no": "3.2",
+      "label": "Control panel LED สีเขียวกระพริบ ปุ่ม Start"
+     },
+     {
+      "no": "3.3",
+      "label": "Control panel ON Inter lock"
+     },
+     {
+      "no": "3.4",
+      "label": "Control panel LED สีส้ม ติดสว่าง Power on"
+     },
+     {
+      "no": "3.5",
+      "label": "Control panel ไฟ LED สีแดง ที่ปุ่ม ติดสว่าง"
+     },
+     {
+      "no": "3.6",
+      "label": "Control panel Buzzer มีเสียงดัง Push emergency stop"
+     },
+     {
+      "no": "3.7",
+      "label": "Control panel หน้าจอ Show error"
+     }
+    ]
+   },
+   {
+    "no": 4,
+    "item": "Cutting unit ต้องไม่มีฝุ่น ใช้ผ้าเช็ดทำความสะอาด",
+    "spec": "",
+    "method": ""
+   },
+   {
+    "no": 5,
+    "item": "Check แรงดันลม 0.45-0.55 Mpa. Visual check",
+    "spec": "",
+    "method": ""
+   },
+   {
+    "no": 6,
+    "item": "ตรวจสอบ Vacuum check ต้องอยู่ระหว่าง 1.0-3.0 Kpa. Visual",
+    "spec": "",
+    "method": ""
+   }
+  ],
+  "CUT32": [
+   {
+    "no": 1,
+    "item": "Camera ต้องไม่มีฝุ่น ใช้ผ้าเช็ดทำความสะอาดบริเวณรอบกล้อง",
+    "spec": "",
+    "method": ""
+   },
+   {
+    "no": 3,
+    "item": "X-Y teble unit เครื่องต้องไปอยู่ที่ตำแหน่งเริ่มต้น และไม่มี error กดปุ่ม Origin",
+    "spec": "",
+    "method": "",
+    "subs": [
+     {
+      "no": "3.1",
+      "label": "X-Y teble unit เครื่องต้องไปอยู่ที่ตำแหน่งเริ่มต้น และไม่มี error กดปุ่ม Origin"
+     },
+     {
+      "no": "3.2",
+      "label": "Control panel LED สีเขียวกระพริบ ปุ่ม Start"
+     },
+     {
+      "no": "3.3",
+      "label": "Control panel ON Inter lock"
+     },
+     {
+      "no": "3.4",
+      "label": "Control panel LED สีส้ม ติดสว่าง Power on"
+     },
+     {
+      "no": "3.5",
+      "label": "Control panel ไฟ LED สีแดง ที่ปุ่ม ติดสว่าง"
+     },
+     {
+      "no": "3.6",
+      "label": "Control panel Buzzer มีเสียงดัง Push emergency stop"
+     },
+     {
+      "no": "3.7",
+      "label": "Control panel หน้าจอ Show error"
+     }
+    ]
+   },
+   {
+    "no": 4,
+    "item": "Cutting unit ต้องไม่มีฝุ่น ใช้ผ้าเช็ดทำความสะอาด",
+    "spec": "",
+    "method": ""
+   },
+   {
+    "no": 5,
+    "item": "Check แรงดันลม 0.45-0.55 Mpa. Visual check",
+    "spec": "",
+    "method": ""
+   },
+   {
+    "no": 6,
+    "item": "ตรวจสอบ Vacuum check ต้องอยู่ระหว่าง 1.0-3.0 Kpa. Visual",
+    "spec": "",
+    "method": ""
+   }
+  ],
+  "CUT18": [
+   {
+    "no": 1,
+    "item": "Camera ต้องไม่มีฝุ่น ใช้ผ้าเช็ดทำความสะอาดบริเวณรอบกล้อง",
+    "spec": "",
+    "method": ""
+   },
+   {
+    "no": 2,
+    "item": "X-Y teble unit เครื่องต้องไปอยู่ที่ตำแหน่งเริ่มต้น และไม่มี error กดปุ่ม Origin",
+    "spec": "",
+    "method": ""
+   },
+   {
+    "no": 3,
+    "item": "Cutting unit ต้องไม่มีฝุ่น ใช้ผ้าเช็ดทำความสะอาด",
+    "spec": "",
+    "method": ""
+   },
+   {
+    "no": 4,
+    "item": "Emergency เครื่องต้องหยุดเมื่อกด กด",
+    "spec": "",
+    "method": ""
+   },
+   {
+    "no": 5,
+    "item": "Vaccum check 2 - 5. Kpa. สายตา",
+    "spec": "",
+    "method": ""
+   }
+  ],
+  "CUT26": [
+   {
+    "no": 1,
+    "item": "X-Y teble unit เคลื่อนไหวได้ดีและไม่มีเสียงรบกวน Push",
+    "spec": "",
+    "method": ""
+   },
+   {
+    "no": 2,
+    "item": "Cutting unit ต้องไม่มีฝุ่น ใช้ผ้าเช็ดทำความสะอาด",
+    "spec": "",
+    "method": ""
+   },
+   {
+    "no": 3,
+    "item": "Operation panal ทำงานได้ปกติ Push",
+    "spec": "",
+    "method": ""
+   },
+   {
+    "no": 4,
+    "item": "Sensor safty emergency เครื่องต้องหยุดเมื่อกด Push",
+    "spec": "",
+    "method": ""
+   }
+  ],
+  "CUT36": [
+   {
+    "no": 1,
+    "item": "Nuts lock ตำแหน่ง mark ต้องไม่เคลื่อน ใช้ mark ที่ตำแหน่งหัวน๊อต",
+    "spec": "",
+    "method": ""
+   },
+   {
+    "no": 2,
+    "item": "X-Y teble unit เครื่องต้องไปอยู่ที่ตำแหน่งเริ่มต้น และไม่มี error กดปุ่ม Origin",
+    "spec": "",
+    "method": ""
+   },
+   {
+    "no": 3,
+    "item": "Cutting unit ต้องไม่มีฝุ่น ใช้ผ้าเช็ดทำความสะอาด",
+    "spec": "",
+    "method": ""
+   },
+   {
+    "no": 4,
+    "item": "Check แรงดันลม DWN ต้องอยู่ที่ 0.03-0.06 Mpa Visual check",
+    "spec": "",
+    "method": "",
+    "subs": [
+     {
+      "no": "4.1",
+      "label": "Check แรงดันลม DWN ต้องอยู่ที่ 0.03-0.06 Mpa Visual check"
+     },
+     {
+      "no": "4.2",
+      "label": "Check แรงดันลม UP ต้องอยู่ที่ 0.13-0.18 Mpa Visual check"
+     }
+    ]
+   },
+   {
+    "no": 5,
+    "item": "Control panel LED สีเขียวกระพริบ ปุ่ม Start",
+    "spec": "",
+    "method": "",
+    "subs": [
+     {
+      "no": "5.1",
+      "label": "Control panel LED สีเขียวกระพริบ ปุ่ม Start"
+     },
+     {
+      "no": "5.2",
+      "label": "Control panel ON Inter lock"
+     },
+     {
+      "no": "5.3",
+      "label": "Control panel ไฟ LED สีแดง ที่ปุ่ม ติดสว่าง Push emergency stop"
+     }
+    ]
+   },
+   {
+    "no": 6,
+    "item": "Check แรงดันลม 0.4-0.6 Mpa. Visual check",
+    "spec": "",
+    "method": ""
+   }
+  ],
+  "CUT37": [
+   {
+    "no": 1,
+    "item": "ตรวจสอบ แกน X,Y,Z",
+    "spec": "เคลื่อนไหวได้ดีและไม่มีเสียง",
+    "method": ""
+   },
+   {
+    "no": 2,
+    "item": "ตรวจสอบ แผงควบคุมการทำงาน",
+    "spec": "สามารถใช้งานได้",
+    "method": ""
+   },
+   {
+    "no": 3,
+    "item": "ตรวจสอบ Jig cutting",
+    "spec": "สะอาด ไม่มีฝุ่น",
+    "method": ""
+   },
+   {
+    "no": 4,
+    "item": "ตรวจสอบ ระบบ Sensor",
+    "spec": "LED ทุกตัวต้องติดสว่าง / LED ทุกตัวต้องติดสว่าง",
+    "method": "",
+    "subs": [
+     {
+      "no": "4.1",
+      "label": "LED ทุกตัวต้องติดสว่าง"
+     },
+     {
+      "no": "4.2",
+      "label": "LED ทุกตัวต้องติดสว่าง"
+     }
+    ]
+   },
+   {
+    "no": 5,
+    "item": "ตรวจสอบ Air pressure",
+    "spec": "ต้องอยู่ระหว่าง 0.5-0.6 Mpa.",
+    "method": ""
+   },
+   {
+    "no": 6,
+    "item": "ตรวจสอบ Vaccum check",
+    "spec": "ต้องอยู่ระหว่าง 2-6 Kpa.",
+    "method": ""
+   },
+   {
+    "no": 7,
+    "item": "ตรวจสอบ Ionizer",
+    "spec": "ต้องอยู่ระหว่าง 0.012-0.017 Mpa. / ต้องอยู่ระหว่าง 0±50 V.",
+    "method": "",
+    "subs": [
+     {
+      "no": "7.1",
+      "label": "ต้องอยู่ระหว่าง 0.012-0.017 Mpa."
+     },
+     {
+      "no": "7.2",
+      "label": "ต้องอยู่ระหว่าง 0±50 V."
+     }
+    ]
+   },
+   {
+    "no": 8,
+    "item": "ตรวจสอบ สิ่งแปลกปลอมภายในเครื่อง",
+    "spec": "ต้องไม่มีสิ่งแปลกปลอม ตกหล่นอยู่ภายใน Jig / ต้องไม่มีสิ่งแปลกปลอม ตกหล่นอยู่ภายใน Jig",
+    "method": "",
+    "subs": [
+     {
+      "no": "8.1",
+      "label": "ต้องไม่มีสิ่งแปลกปลอม ตกหล่นอยู่ภายใน Jig"
+     },
+     {
+      "no": "8.2",
+      "label": "ต้องไม่มีสิ่งแปลกปลอม ตกหล่นอยู่ภายใน Jig"
+     }
+    ]
+   },
+   {
+    "no": 9,
+    "item": "ตรวจสอบ และทำความสะอาดตะแกรงของท่อดูดฝุ่น",
+    "spec": "ต้องไม่มีสิ่งแปลกปลอมกีดขวาง",
+    "method": ""
+   },
+   {
+    "no": 10,
+    "item": "ตรวจสอบ คุณภาพของใส้กรองฝุ่น",
+    "spec": "Dust Collector Pressure ต้องมากกว่า -1.00 kPa",
+    "method": ""
+   },
+   {
+    "no": 11,
+    "item": "คันโยกเขย่าฝุ่น",
+    "spec": "ต้องโยกคันโยก ซ้าย 10 ครั้ง และ ขวา 10 ครั้ง",
+    "method": ""
+   }
+  ]
+ },
+ "tpls": {
+  "am_cutting_01_01_check_sheet_cutting_auo4000_-_no_39": {
+   "file": "am_cutting/01_01_check_sheet_cutting_auo4000_-_no_39.xlsx",
+   "src": "Cutting machine\\01. Check sheet cutting ( AUO4000 ) - no.39.xls",
+   "sheets": [
+    {
+     "name": "1",
+     "hr": 10,
+     "day1col": 14,
+     "dayStart": 1,
+     "dayEnd": 15,
+     "itemRow": {
+      "1": 11,
+      "2": 12,
+      "3": 13,
+      "4": 16,
+      "5": 21,
+      "6": 22,
+      "7": 23,
+      "8": 25,
+      "9": 27,
+      "10": 28,
+      "11": 29
+     },
+     "subRows": {
+      "4.1": 16,
+      "4.2": 17,
+      "4.3": 18,
+      "7.1": 23,
+      "7.2": 24,
+      "8.1": 25,
+      "8.2": 26
+     },
+     "cbRow": 30,
+     "leaderRow": 31,
+     "leaderCols": [
+      14,
+      22
+     ],
+     "yearCell": null,
+     "sheetIndex": 0,
+     "supRow": 32
+    },
+    {
+     "name": "2",
+     "hr": 10,
+     "day1col": 14,
+     "dayStart": 16,
+     "dayEnd": 31,
+     "itemRow": {
+      "1": 11,
+      "2": 12,
+      "3": 13,
+      "4": 16,
+      "5": 21,
+      "6": 22,
+      "7": 23,
+      "8": 25,
+      "9": 27,
+      "10": 28,
+      "11": 29
+     },
+     "subRows": {
+      "4.1": 16,
+      "4.2": 17,
+      "4.3": 18,
+      "7.1": 23,
+      "7.2": 24,
+      "8.1": 25,
+      "8.2": 26
+     },
+     "cbRow": 30,
+     "leaderRow": 31,
+     "leaderCols": [
+      14,
+      22
+     ],
+     "yearCell": null,
+     "sheetIndex": 1,
+     "supRow": 32
+    }
+   ]
+  },
+  "am_cutting_02_01_check_sheet_cutting_auo4000_-7": {
+   "file": "am_cutting/02_01_check_sheet_cutting_auo4000_-7.xlsx",
+   "src": "Cutting machine\\01. Check sheet cutting ( AUO4000 ) -7.xls",
+   "sheets": [
+    {
+     "name": "1",
+     "hr": 10,
+     "day1col": 14,
+     "dayStart": 1,
+     "dayEnd": 15,
+     "itemRow": {
+      "1": 11,
+      "2": 12,
+      "3": 13,
+      "4": 16,
+      "5": 21,
+      "6": 22,
+      "7": 23,
+      "8": 25,
+      "9": 27,
+      "10": 28,
+      "11": 29
+     },
+     "subRows": {
+      "4.1": 16,
+      "4.2": 17,
+      "4.3": 18,
+      "7.1": 23,
+      "7.2": 24,
+      "8.1": 25,
+      "8.2": 26
+     },
+     "cbRow": 30,
+     "leaderRow": 31,
+     "leaderCols": [
+      14,
+      22
+     ],
+     "yearCell": null,
+     "sheetIndex": 0,
+     "supRow": 32
+    },
+    {
+     "name": "2",
+     "hr": 10,
+     "day1col": 14,
+     "dayStart": 16,
+     "dayEnd": 31,
+     "itemRow": {
+      "1": 11,
+      "2": 12,
+      "3": 13,
+      "4": 16,
+      "5": 21,
+      "6": 22,
+      "7": 23,
+      "8": 25,
+      "9": 27,
+      "10": 28,
+      "11": 29
+     },
+     "subRows": {
+      "4.1": 16,
+      "4.2": 17,
+      "4.3": 18,
+      "7.1": 23,
+      "7.2": 24,
+      "8.1": 25,
+      "8.2": 26
+     },
+     "cbRow": 30,
+     "leaderRow": 31,
+     "leaderCols": [
+      14,
+      22
+     ],
+     "yearCell": null,
+     "sheetIndex": 1,
+     "supRow": 32
+    }
+   ]
+  },
+  "am_cutting_03_02_check_sheet_cutting_sam-ct23nj_-_no_27_32": {
+   "file": "am_cutting/03_02_check_sheet_cutting_sam-ct23nj_-_no_27_32.xlsx",
+   "src": "Cutting machine\\02. Check sheet cutting ( SAM-CT23NJ ) - no.27,32.xls",
+   "sheets": [
+    {
+     "name": "No.27-1",
+     "hr": 9,
+     "day1col": 14,
+     "dayStart": 1,
+     "dayEnd": 15,
+     "itemRow": {
+      "1": 10,
+      "3": 11,
+      "4": 18,
+      "5": 19,
+      "6": 20
+     },
+     "subRows": {
+      "3.1": 11,
+      "3.2": 12,
+      "3.3": 13,
+      "3.4": 14,
+      "3.5": 15,
+      "3.6": 16,
+      "3.7": 17
+     },
+     "cbRow": 21,
+     "leaderRow": 22,
+     "leaderCols": [
+      14,
+      22
+     ],
+     "yearCell": null,
+     "sheetIndex": 0,
+     "supRow": 23
+    },
+    {
+     "name": "No.27-2",
+     "hr": 9,
+     "day1col": 13,
+     "dayStart": 16,
+     "dayEnd": 31,
+     "itemRow": {
+      "1": 10,
+      "3": 11,
+      "4": 18,
+      "5": 19,
+      "6": 20
+     },
+     "subRows": {
+      "3.1": 11,
+      "3.2": 12,
+      "3.3": 13,
+      "3.4": 14,
+      "3.5": 15,
+      "3.6": 16,
+      "3.7": 17
+     },
+     "cbRow": 21,
+     "leaderRow": 22,
+     "leaderCols": [
+      13,
+      21
+     ],
+     "yearCell": null,
+     "sheetIndex": 1,
+     "supRow": 23
+    },
+    {
+     "name": "No.32-1",
+     "hr": 9,
+     "day1col": 14,
+     "dayStart": 1,
+     "dayEnd": 15,
+     "itemRow": {
+      "1": 10,
+      "3": 11,
+      "4": 18,
+      "5": 19,
+      "6": 20
+     },
+     "subRows": {
+      "3.1": 11,
+      "3.2": 12,
+      "3.3": 13,
+      "3.4": 14,
+      "3.5": 15,
+      "3.6": 16,
+      "3.7": 17
+     },
+     "cbRow": 21,
+     "leaderRow": 22,
+     "leaderCols": [
+      14,
+      22
+     ],
+     "yearCell": null,
+     "sheetIndex": 2,
+     "supRow": 23
+    },
+    {
+     "name": "No.32-2",
+     "hr": 9,
+     "day1col": 13,
+     "dayStart": 16,
+     "dayEnd": 31,
+     "itemRow": {
+      "1": 10,
+      "3": 11,
+      "4": 18,
+      "5": 19,
+      "6": 20
+     },
+     "subRows": {
+      "3.1": 11,
+      "3.2": 12,
+      "3.3": 13,
+      "3.4": 14,
+      "3.5": 15,
+      "3.6": 16,
+      "3.7": 17
+     },
+     "cbRow": 21,
+     "leaderRow": 22,
+     "leaderCols": [
+      13,
+      21
+     ],
+     "yearCell": null,
+     "sheetIndex": 3,
+     "supRow": 23
+    }
+   ]
+  },
+  "am_cutting_04_02_check_sheet_cutting_sam-ct23nj_-7": {
+   "file": "am_cutting/04_02_check_sheet_cutting_sam-ct23nj_-7.xlsx",
+   "src": "Cutting machine\\02. Check sheet cutting ( SAM-CT23NJ ) -7.xls",
+   "sheets": [
+    {
+     "name": "Sheet1",
+     "hr": 9,
+     "day1col": 14,
+     "dayStart": 1,
+     "dayEnd": 15,
+     "itemRow": {
+      "1": 10,
+      "3": 11,
+      "4": 18,
+      "5": 19
+     },
+     "subRows": {
+      "3.1": 11,
+      "3.2": 12,
+      "3.3": 13,
+      "3.4": 14,
+      "3.5": 15,
+      "3.6": 16,
+      "3.7": 17
+     },
+     "cbRow": 20,
+     "leaderRow": 21,
+     "leaderCols": [
+      14,
+      22
+     ],
+     "yearCell": null,
+     "sheetIndex": 0,
+     "supRow": 22
+    },
+    {
+     "name": "Sheet1 (4)",
+     "hr": 9,
+     "day1col": 13,
+     "dayStart": 16,
+     "dayEnd": 31,
+     "itemRow": {
+      "1": 10,
+      "3": 11,
+      "4": 18,
+      "5": 19
+     },
+     "subRows": {
+      "3.1": 11,
+      "3.2": 12,
+      "3.3": 13,
+      "3.4": 14,
+      "3.5": 15,
+      "3.6": 16,
+      "3.7": 17
+     },
+     "cbRow": 20,
+     "leaderRow": 21,
+     "leaderCols": [
+      13,
+      21
+     ],
+     "yearCell": null,
+     "sheetIndex": 1,
+     "supRow": 22
+    }
+   ]
+  },
+  "am_cutting_05_03_check_sheet_cutting_sam-ct22s_-9": {
+   "file": "am_cutting/05_03_check_sheet_cutting_sam-ct22s_-9.xlsx",
+   "src": "Cutting machine\\03. Check sheet cutting ( SAM-CT22S ) -9.xls",
+   "sheets": [
+    {
+     "name": "all - 8",
+     "hr": 9,
+     "day1col": 13,
+     "dayStart": 1,
+     "dayEnd": 31,
+     "itemRow": {
+      "1": 10,
+      "2": 11,
+      "3": 12,
+      "4": 13
+     },
+     "subRows": {},
+     "cbRow": 14,
+     "leaderRow": 15,
+     "leaderCols": [
+      13,
+      21,
+      29,
+      37
+     ],
+     "yearCell": null,
+     "sheetIndex": 0,
+     "supRow": 16
+    },
+    {
+     "name": "no.18",
+     "hr": 9,
+     "day1col": 13,
+     "dayStart": 1,
+     "dayEnd": 31,
+     "itemRow": {
+      "1": 10,
+      "2": 11,
+      "3": 12,
+      "4": 13,
+      "5": 14
+     },
+     "subRows": {},
+     "cbRow": 15,
+     "leaderRow": 16,
+     "leaderCols": [
+      13,
+      21,
+      29,
+      37
+     ],
+     "yearCell": null,
+     "sheetIndex": 1,
+     "supRow": 17
+    }
+   ]
+  },
+  "am_cutting_06_04_check_sheet_cutting_sam-ct23v_-1_no_26": {
+   "file": "am_cutting/06_04_check_sheet_cutting_sam-ct23v_-1_no_26.xlsx",
+   "src": "Cutting machine\\04. Check sheet cutting ( SAM-CT23V ) -1  no.26.xlsx",
+   "sheets": [
+    {
+     "name": "no.26",
+     "hr": 9,
+     "day1col": 13,
+     "dayStart": 1,
+     "dayEnd": 31,
+     "itemRow": {
+      "1": 10,
+      "2": 11,
+      "3": 12,
+      "4": 13
+     },
+     "subRows": {},
+     "cbRow": 14,
+     "leaderRow": 15,
+     "leaderCols": [
+      13,
+      21,
+      29,
+      37
+     ],
+     "yearCell": null,
+     "sheetIndex": 1,
+     "supRow": 16
+    }
+   ]
+  },
+  "am_cutting_07_05_check_sheet_cutting_sam-ct23zl_-1_no_36": {
+   "file": "am_cutting/07_05_check_sheet_cutting_sam-ct23zl_-1_no_36.xlsx",
+   "src": "Cutting machine\\05. Check sheet cutting ( SAM-CT23ZL ) -1 no.36.xls",
+   "sheets": [
+    {
+     "name": "Sheet1",
+     "hr": 9,
+     "day1col": 14,
+     "dayStart": 1,
+     "dayEnd": 15,
+     "itemRow": {
+      "1": 10,
+      "2": 11,
+      "3": 12,
+      "4": 13,
+      "5": 15,
+      "6": 18
+     },
+     "subRows": {
+      "4.1": 13,
+      "4.2": 14,
+      "5.1": 15,
+      "5.2": 16,
+      "5.3": 17
+     },
+     "cbRow": 19,
+     "leaderRow": 20,
+     "leaderCols": [
+      14,
+      22
+     ],
+     "yearCell": null,
+     "sheetIndex": 0,
+     "supRow": 21
+    },
+    {
+     "name": "Sheet1 (2)",
+     "hr": 9,
+     "day1col": 13,
+     "dayStart": 16,
+     "dayEnd": 31,
+     "itemRow": {
+      "1": 10,
+      "2": 11,
+      "3": 12,
+      "4": 13,
+      "5": 15,
+      "6": 18
+     },
+     "subRows": {
+      "4.1": 13,
+      "4.2": 14,
+      "5.1": 15,
+      "5.2": 16,
+      "5.3": 17
+     },
+     "cbRow": 19,
+     "leaderRow": 20,
+     "leaderCols": [
+      13,
+      14,
+      22
+     ],
+     "yearCell": null,
+     "sheetIndex": 1,
+     "supRow": 21
+    }
+   ]
+  },
+  "am_cutting_08_06_check_sheet_cutting_auo3000_no_37": {
+   "file": "am_cutting/08_06_check_sheet_cutting_auo3000_no_37.xlsx",
+   "src": "Cutting machine\\06. Check sheet cutting ( AUO3000 )  no.37.xls",
+   "sheets": [
+    {
+     "name": "1",
+     "hr": 10,
+     "day1col": 14,
+     "dayStart": 1,
+     "dayEnd": 15,
+     "itemRow": {
+      "1": 11,
+      "2": 12,
+      "3": 13,
+      "4": 18,
+      "5": 24,
+      "6": 25,
+      "7": 26,
+      "8": 28,
+      "9": 30,
+      "10": 31,
+      "11": 32
+     },
+     "subRows": {
+      "4.1": 18,
+      "4.2": 19,
+      "7.1": 26,
+      "7.2": 27,
+      "8.1": 28,
+      "8.2": 29
+     },
+     "cbRow": 33,
+     "leaderRow": 34,
+     "leaderCols": [
+      14,
+      22
+     ],
+     "yearCell": null,
+     "sheetIndex": 0,
+     "supRow": 35
+    },
+    {
+     "name": "2",
+     "hr": 10,
+     "day1col": 14,
+     "dayStart": 16,
+     "dayEnd": 31,
+     "itemRow": {
+      "1": 11,
+      "2": 12,
+      "3": 13,
+      "4": 18,
+      "5": 24,
+      "6": 25,
+      "7": 26,
+      "8": 28,
+      "9": 30,
+      "10": 31,
+      "11": 32
+     },
+     "subRows": {
+      "4.1": 18,
+      "4.2": 19,
+      "7.1": 26,
+      "7.2": 27,
+      "8.1": 28,
+      "8.2": 29
+     },
+     "cbRow": 33,
+     "leaderRow": 34,
+     "leaderCols": [
+      14,
+      22
+     ],
+     "yearCell": null,
+     "sheetIndex": 1,
+     "supRow": 35
+    }
+   ]
+  },
+  "am_cutting_09_07_check_sheet_cutting_blead_-4_cm-ps-f001": {
+   "file": "am_cutting/09_07_check_sheet_cutting_blead_-4_cm-ps-f001.xlsx",
+   "src": "Cutting machine\\07. Check sheet cutting blead -4  ( CM-PS-F001 )..xlsx",
+   "sheets": [
+    {
+     "name": "blade-2",
+     "hr": 9,
+     "day1col": 5,
+     "dayStart": 1,
+     "dayEnd": 31,
+     "itemRow": {
+      "1": 10,
+      "2": 11,
+      "3": 12,
+      "4": 13,
+      "5": 14,
+      "6": 15,
+      "7": 16,
+      "8": 17
+     },
+     "subRows": {},
+     "cbRow": 18,
+     "leaderRow": 19,
+     "leaderCols": null,
+     "yearCell": null,
+     "sheetIndex": 1,
+     "supRow": 20
+    }
+   ]
+  }
+ },
+ "skipped": [
+  {
+   "file": "Cutting machine\\04. Check sheet cutting ( SAM-CT23V ) -1  no.26.xlsx",
+   "sheet": "0000",
+   "why": "ไม่เจอแถวหัวช่องวันที่ (ไม่ใช่ใบเช็คแบบตารางวัน)"
+  },
+  {
+   "file": "Cutting machine\\07. Check sheet cutting blead -4  ( CM-PS-F001 )..xlsx",
+   "sheet": "0000",
+   "why": "ไม่เจอแถวหัวช่องวันที่ (ไม่ใช่ใบเช็คแบบตารางวัน)"
+  }
+ ],
+ "pending": [
+  {
+   "file": "Cutting machine\\01. Check sheet cutting ( AUO4000 ) -7.xls",
+   "sheet": "1",
+   "mach": "Aurotek : AUO4000",
+   "items": 11,
+   "why": "ช่อง No. ในหัวใบว่าง — ยังไม่รู้เลขเครื่อง"
+  },
+  {
+   "file": "Cutting machine\\01. Check sheet cutting ( AUO4000 ) -7.xls",
+   "sheet": "2",
+   "mach": "Aurotek : AUO4000",
+   "items": 11,
+   "why": "ช่อง No. ในหัวใบว่าง — ยังไม่รู้เลขเครื่อง"
+  },
+  {
+   "file": "Cutting machine\\02. Check sheet cutting ( SAM-CT23NJ ) -7.xls",
+   "sheet": "Sheet1",
+   "mach": "Sayaka : SAM-CT23NJ",
+   "items": 4,
+   "why": "ช่อง No. ในหัวใบว่าง — ยังไม่รู้เลขเครื่อง"
+  },
+  {
+   "file": "Cutting machine\\02. Check sheet cutting ( SAM-CT23NJ ) -7.xls",
+   "sheet": "Sheet1 (4)",
+   "mach": "Sayaka : SAM-CT23NJ",
+   "items": 4,
+   "why": "ช่อง No. ในหัวใบว่าง — ยังไม่รู้เลขเครื่อง"
+  },
+  {
+   "file": "Cutting machine\\03. Check sheet cutting ( SAM-CT22S ) -9.xls",
+   "sheet": "all - 8",
+   "mach": "Sayaka : SAM-CT22S",
+   "items": 4,
+   "why": "ช่อง No. ในหัวใบว่าง — ยังไม่รู้เลขเครื่อง"
+  },
+  {
+   "file": "Cutting machine\\07. Check sheet cutting blead -4  ( CM-PS-F001 )..xlsx",
+   "sheet": "blade-2",
+   "mach": "dPM Series : DPM3400L",
+   "items": 8,
+   "why": "ช่อง No. ในหัวใบว่าง — ยังไม่รู้เลขเครื่อง"
+  }
+ ]
+}

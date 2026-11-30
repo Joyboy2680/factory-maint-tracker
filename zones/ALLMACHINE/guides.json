@@ -1,0 +1,2748 @@
+{
+ "FCTAIRCOOLER": {
+  "3.5": [
+   "guide_am_fct1_1.jpg"
+  ]
+ },
+ "FCTAPOLLO": {
+  "10": [
+   "guide_am_fct70_1.jpg"
+  ],
+  "7.2": [
+   "guide_am_fct70_2.jpg",
+   "guide_am_fct70_3.jpg"
+  ]
+ },
+ "FCTJAPANUNIX": {
+  "8.2": [
+   "guide_am_fct70_2.jpg",
+   "guide_am_fct71_1.jpg"
+  ]
+ },
+ "FCTJAPANUNIXB": {
+  "7.2": [
+   "guide_am_fct70_2.jpg",
+   "guide_am_fct71_1.jpg"
+  ]
+ },
+ "FCTCUTTINGMACHI": {
+  "1": [
+   "guide_am_fct73_1.jpg"
+  ]
+ },
+ "FCT7000": {
+  "1": [
+   "guide_am_fct74_18.jpg"
+  ],
+  "2": [
+   "guide_am_fct74_9.jpg",
+   "guide_am_fct74_20.jpg"
+  ],
+  "3": [
+   "guide_am_fct74_1.jpg"
+  ],
+  "4": [
+   "guide_am_fct74_2.jpg"
+  ],
+  "5": [
+   "guide_am_fct74_16.jpg"
+  ],
+  "6": [
+   "guide_am_fct74_15.jpg"
+  ],
+  "7": [
+   "guide_am_fct74_12.jpg",
+   "guide_am_fct74_12.jpg"
+  ],
+  "8": [
+   "guide_am_fct74_3.jpg"
+  ],
+  "9": [
+   "guide_am_fct74_7.jpg",
+   "guide_am_fct74_19.jpg"
+  ],
+  "10": [
+   "guide_am_fct74_10.jpg"
+  ],
+  "12": [
+   "guide_am_fct74_5.jpg"
+  ],
+  "13": [
+   "guide_am_fct74_6.jpg"
+  ],
+  "14": [
+   "guide_am_fct74_8.jpg"
+  ],
+  "15": [
+   "guide_am_fct74_14.jpg"
+  ],
+  "16": [
+   "guide_am_fct74_13.jpg"
+  ],
+  "17": [
+   "guide_am_fct74_11.jpg"
+  ],
+  "7.3": [
+   "guide_am_fct74_17.jpg"
+  ],
+  "10.5": [
+   "guide_am_fct74_4.jpg"
+  ]
+ },
+ "FCT2002": {
+  "1": [
+   "guide_am_fct78_2.jpg"
+  ],
+  "2": [
+   "guide_am_fct78_3.jpg",
+   "guide_am_fct78_4.jpg",
+   "guide_am_fct78_6.jpg"
+  ],
+  "3": [
+   "guide_am_fct78_7.jpg",
+   "guide_am_fct78_8.jpg"
+  ],
+  "4": [
+   "guide_am_fct78_1.jpg"
+  ],
+  "5": [
+   "guide_am_fct78_5.jpg"
+  ]
+ },
+ "FCT2003": {
+  "1": [
+   "guide_am_fct79_2.jpg"
+  ],
+  "2": [
+   "guide_am_fct79_3.jpg"
+  ],
+  "3": [
+   "guide_am_fct79_6.jpg"
+  ],
+  "4": [
+   "guide_am_fct79_1.jpg"
+  ],
+  "5": [
+   "guide_am_fct79_5.jpg"
+  ],
+  "2.2": [
+   "guide_am_fct79_4.jpg",
+   "guide_am_fct79_7.jpg"
+  ]
+ },
+ "FCT2004": {
+  "1": [
+   "guide_am_fct80_4.jpg"
+  ],
+  "2": [
+   "guide_am_fct80_2.jpg",
+   "guide_am_fct80_3.jpg"
+  ],
+  "3": [
+   "guide_am_fct80_6.jpg"
+  ],
+  "4": [
+   "guide_am_fct80_5.jpg"
+  ],
+  "5": [
+   "guide_am_fct80_7.jpg"
+  ],
+  "2.2": [
+   "guide_am_fct80_1.jpg",
+   "guide_am_fct80_1.jpg",
+   "guide_am_fct80_8.jpg"
+  ]
+ },
+ "FCT2024": {
+  "1": [
+   "guide_am_fct81_3.jpg"
+  ],
+  "2": [
+   "guide_am_fct81_2.jpg"
+  ],
+  "3": [
+   "guide_am_fct81_4.jpg"
+  ],
+  "4": [
+   "guide_am_fct80_5.jpg"
+  ],
+  "5": [
+   "guide_am_fct81_1.jpg"
+  ],
+  "2.2": [
+   "guide_am_fct81_3.jpg"
+  ]
+ },
+ "FCT2025": {
+  "1": [
+   "guide_am_fct82_1.jpg"
+  ],
+  "2": [
+   "guide_am_fct81_2.jpg"
+  ],
+  "3": [
+   "guide_am_fct82_2.jpg"
+  ],
+  "4": [
+   "guide_am_fct80_5.jpg"
+  ],
+  "5": [
+   "guide_am_fct81_1.jpg"
+  ],
+  "2.2": [
+   "guide_am_fct82_1.jpg"
+  ]
+ },
+ "FCT2026": {
+  "1": [
+   "guide_am_fct83_2.jpg"
+  ],
+  "2": [
+   "guide_am_fct83_1.jpg"
+  ],
+  "3": [
+   "guide_am_fct80_6.jpg"
+  ],
+  "4": [
+   "guide_am_fct80_5.jpg"
+  ],
+  "5": [
+   "guide_am_fct81_1.jpg"
+  ],
+  "2.2": [
+   "guide_am_fct83_2.jpg"
+  ],
+  "5.2": [
+   "guide_am_fct81_1.jpg"
+  ]
+ },
+ "FCT2028": {
+  "1": [
+   "guide_am_fct84_1.jpg"
+  ],
+  "2": [
+   "guide_am_fct81_2.jpg"
+  ],
+  "3": [
+   "guide_am_fct84_2.jpg"
+  ],
+  "4": [
+   "guide_am_fct80_5.jpg"
+  ],
+  "5": [
+   "guide_am_fct81_1.jpg"
+  ],
+  "2.2": [
+   "guide_am_fct79_7.jpg"
+  ]
+ },
+ "FCT2029": {
+  "1": [
+   "guide_am_fct79_2.jpg"
+  ],
+  "2": [
+   "guide_am_fct79_3.jpg"
+  ],
+  "3": [
+   "guide_am_fct85_1.jpg"
+  ],
+  "4": [
+   "guide_am_fct79_1.jpg"
+  ],
+  "5": [
+   "guide_am_fct85_2.jpg"
+  ],
+  "2.2": [
+   "guide_am_fct79_4.jpg",
+   "guide_am_fct79_7.jpg"
+  ]
+ },
+ "FCT1721": {
+  "1": [
+   "guide_am_fct116_2.jpg"
+  ],
+  "2": [
+   "guide_am_fct116_3.jpg"
+  ],
+  "3": [
+   "guide_am_fct116_12.jpg"
+  ],
+  "4": [
+   "guide_am_fct116_11.jpg"
+  ],
+  "5": [
+   "guide_am_fct116_5.jpg"
+  ],
+  "6": [
+   "guide_am_fct116_4.jpg"
+  ],
+  "7": [
+   "guide_am_fct116_6.jpg"
+  ],
+  "8": [
+   "guide_am_fct116_7.jpg"
+  ],
+  "9": [
+   "guide_am_fct116_10.jpg",
+   "guide_am_fct116_10.jpg"
+  ],
+  "10": [
+   "guide_am_fct116_8.jpg"
+  ],
+  "11": [
+   "guide_am_fct116_1.jpg"
+  ],
+  "12": [
+   "guide_am_fct116_9.jpg",
+   "guide_am_fct116_9.jpg"
+  ],
+  "13": [
+   "guide_am_fct116_13.jpg"
+  ]
+ },
+ "FCT1595": {
+  "1": [
+   "guide_am_fct116_2.jpg"
+  ],
+  "2": [
+   "guide_am_fct116_3.jpg"
+  ],
+  "3": [
+   "guide_am_fct116_12.jpg"
+  ],
+  "4": [
+   "guide_am_fct116_11.jpg"
+  ],
+  "5": [
+   "guide_am_fct116_5.jpg"
+  ],
+  "6": [
+   "guide_am_fct116_4.jpg"
+  ],
+  "7": [
+   "guide_am_fct116_6.jpg"
+  ],
+  "8": [
+   "guide_am_fct116_7.jpg"
+  ],
+  "9": [
+   "guide_am_fct116_10.jpg",
+   "guide_am_fct116_10.jpg"
+  ],
+  "10": [
+   "guide_am_fct116_8.jpg"
+  ],
+  "11": [
+   "guide_am_fct116_1.jpg"
+  ],
+  "12": [
+   "guide_am_fct116_9.jpg",
+   "guide_am_fct116_9.jpg"
+  ],
+  "13": [
+   "guide_am_fct118_1.jpg"
+  ]
+ },
+ "FCT1818": {
+  "1": [
+   "guide_am_fct119_2.jpg"
+  ],
+  "2": [
+   "guide_am_fct119_3.jpg"
+  ],
+  "3": [
+   "guide_am_fct119_11.jpg"
+  ],
+  "4": [
+   "guide_am_fct119_10.jpg"
+  ],
+  "5": [
+   "guide_am_fct119_5.jpg"
+  ],
+  "6": [
+   "guide_am_fct119_4.jpg"
+  ],
+  "7": [
+   "guide_am_fct119_6.jpg"
+  ],
+  "8": [
+   "guide_am_fct119_7.jpg"
+  ],
+  "9": [
+   "guide_am_fct119_9.jpg",
+   "guide_am_fct116_10.jpg"
+  ],
+  "10": [
+   "guide_am_fct119_8.jpg"
+  ],
+  "11": [
+   "guide_am_fct119_1.jpg"
+  ],
+  "12": [
+   "guide_am_fct116_9.jpg",
+   "guide_am_fct116_9.jpg"
+  ],
+  "13": [
+   "guide_am_fct118_1.jpg"
+  ]
+ },
+ "FCT1752": {
+  "1": [
+   "guide_am_fct142_1.jpg"
+  ],
+  "2": [
+   "guide_am_fct142_8.jpg",
+   "guide_am_fct142_9.jpg"
+  ],
+  "3": [
+   "guide_am_fct142_10.jpg"
+  ],
+  "4": [
+   "guide_am_fct142_3.jpg"
+  ],
+  "5": [
+   "guide_am_fct142_4.jpg"
+  ],
+  "6": [
+   "guide_am_fct142_11.jpg",
+   "guide_am_fct142_12.jpg"
+  ],
+  "7": [
+   "guide_am_fct142_2.jpg"
+  ],
+  "8": [
+   "guide_am_fct142_5.jpg"
+  ],
+  "9": [
+   "guide_am_fct142_6.jpg"
+  ],
+  "10": [
+   "guide_am_fct142_7.jpg"
+  ]
+ },
+ "FCT1754": {
+  "1": [
+   "guide_am_fct143_1.jpg"
+  ],
+  "2": [
+   "guide_am_fct143_5.jpg",
+   "guide_am_fct143_10.jpg"
+  ],
+  "3": [
+   "guide_am_fct143_4.jpg"
+  ],
+  "4": [
+   "guide_am_fct143_3.jpg"
+  ],
+  "5": [
+   "guide_am_fct143_6.jpg"
+  ],
+  "6": [
+   "guide_am_fct143_7.jpg",
+   "guide_am_fct143_8.jpg"
+  ],
+  "7": [
+   "guide_am_fct143_9.jpg"
+  ],
+  "8": [
+   "guide_am_fct143_2.jpg"
+  ],
+  "9": [
+   "guide_am_fct143_11.jpg"
+  ]
+ },
+ "FCT2048": {
+  "1": [
+   "guide_am_fct144_12.jpg",
+   "guide_am_fct144_13.jpg"
+  ],
+  "2": [
+   "guide_am_fct144_12.jpg",
+   "guide_am_fct144_14.jpg"
+  ],
+  "3": [
+   "guide_am_fct144_10.jpg",
+   "guide_am_fct144_15.jpg"
+  ],
+  "4": [
+   "guide_am_fct144_1.jpg"
+  ],
+  "5": [
+   "guide_am_fct144_3.jpg"
+  ],
+  "6": [
+   "guide_am_fct144_17.jpg"
+  ],
+  "7": [
+   "guide_am_fct144_4.jpg"
+  ],
+  "8": [
+   "guide_am_fct144_11.jpg"
+  ],
+  "9": [
+   "guide_am_fct144_5.jpg"
+  ],
+  "10": [
+   "guide_am_fct144_8.jpg"
+  ],
+  "11": [
+   "guide_am_fct144_6.jpg"
+  ],
+  "12": [
+   "guide_am_fct144_7.jpg"
+  ],
+  "3.2": [
+   "guide_am_fct144_9.jpg",
+   "guide_am_fct144_16.jpg"
+  ],
+  "3.3": [
+   "guide_am_fct144_2.jpg"
+  ]
+ },
+ "FCT2049": {
+  "1": [
+   "guide_am_fct145_2.jpg"
+  ],
+  "2": [
+   "guide_am_fct145_1.jpg"
+  ],
+  "3": [
+   "guide_am_fct145_3.jpg"
+  ],
+  "4": [
+   "guide_am_fct145_4.jpg"
+  ],
+  "5": [
+   "guide_am_fct145_5.jpg"
+  ],
+  "6": [
+   "guide_am_fct145_6.jpg"
+  ],
+  "7": [
+   "guide_am_fct145_7.jpg"
+  ],
+  "8": [
+   "guide_am_fct145_8.jpg"
+  ],
+  "9": [
+   "guide_am_fct145_9.jpg"
+  ]
+ },
+ "FCT2050": {
+  "1": [
+   "guide_am_fct146_1.jpg"
+  ],
+  "2": [
+   "guide_am_fct146_5.jpg"
+  ],
+  "3": [
+   "guide_am_fct146_2.jpg"
+  ],
+  "4": [
+   "guide_am_fct146_3.jpg"
+  ],
+  "5": [
+   "guide_am_fct146_4.jpg"
+  ],
+  "6": [
+   "guide_am_fct146_7.jpg"
+  ],
+  "7": [
+   "guide_am_fct146_8.jpg"
+  ],
+  "8": [
+   "guide_am_fct146_6.jpg"
+  ]
+ },
+ "FCTAUTOSOLDERIN": {
+  "1": [
+   "guide_am_fct145_2.jpg"
+  ],
+  "2": [
+   "guide_am_fct147_7.jpg",
+   "guide_am_fct142_9.jpg"
+  ],
+  "3": [
+   "guide_am_fct142_10.jpg"
+  ],
+  "4": [
+   "guide_am_fct147_2.jpg"
+  ],
+  "5": [
+   "guide_am_fct147_3.jpg"
+  ],
+  "6": [
+   "guide_am_fct147_1.jpg"
+  ],
+  "7": [
+   "guide_am_fct147_4.jpg"
+  ],
+  "8": [
+   "guide_am_fct147_5.jpg"
+  ],
+  "9": [
+   "guide_am_fct147_6.jpg"
+  ]
+ },
+ "FCT1704": {
+  "1": [
+   "guide_am_fct189_1.jpg"
+  ]
+ },
+ "FCT1705": {
+  "1": [
+   "guide_am_fct189_1.jpg"
+  ]
+ },
+ "FCT1706": {
+  "1": [
+   "guide_am_fct191_8.jpg",
+   "guide_am_fct191_11.jpg"
+  ],
+  "2": [
+   "guide_am_fct191_7.jpg"
+  ],
+  "3": [
+   "guide_am_fct191_5.jpg"
+  ],
+  "4": [
+   "guide_am_fct191_2.jpg",
+   "guide_am_fct191_12.jpg"
+  ],
+  "5": [
+   "guide_am_fct191_3.jpg"
+  ],
+  "6": [
+   "guide_am_fct191_10.jpg"
+  ],
+  "7": [
+   "guide_am_fct191_4.jpg"
+  ],
+  "8": [
+   "guide_am_fct191_6.jpg"
+  ],
+  "9": [
+   "guide_am_fct191_9.jpg"
+  ],
+  "10": [
+   "guide_am_fct189_1.jpg"
+  ],
+  "11": [
+   "guide_am_fct191_1.jpg"
+  ],
+  "12": [
+   "guide_am_fct191_13.jpg"
+  ],
+  "13": [
+   "guide_am_fct191_14.jpg"
+  ]
+ },
+ "FCT1707": {
+  "1": [
+   "guide_am_fct192_8.jpg",
+   "guide_am_fct192_11.jpg"
+  ],
+  "2": [
+   "guide_am_fct192_7.jpg"
+  ],
+  "3": [
+   "guide_am_fct192_5.jpg"
+  ],
+  "4": [
+   "guide_am_fct192_2.jpg",
+   "guide_am_fct192_12.jpg"
+  ],
+  "5": [
+   "guide_am_fct192_3.jpg"
+  ],
+  "6": [
+   "guide_am_fct192_10.jpg"
+  ],
+  "7": [
+   "guide_am_fct192_4.jpg"
+  ],
+  "8": [
+   "guide_am_fct192_6.jpg"
+  ],
+  "9": [
+   "guide_am_fct192_9.jpg"
+  ],
+  "10": [
+   "guide_am_fct192_1.jpg"
+  ],
+  "11": [
+   "guide_am_fct191_1.jpg"
+  ],
+  "12": [
+   "guide_am_fct192_13.jpg"
+  ],
+  "13": [
+   "guide_am_fct192_14.jpg"
+  ]
+ },
+ "FCT1708": {
+  "1": [
+   "guide_am_fct193_1.jpg"
+  ],
+  "2": [
+   "guide_am_fct193_2.jpg"
+  ],
+  "3": [
+   "guide_am_fct193_3.jpg"
+  ],
+  "4": [
+   "guide_am_fct193_4.jpg"
+  ],
+  "5": [
+   "guide_am_fct193_8.jpg"
+  ],
+  "6": [
+   "guide_am_fct193_7.jpg"
+  ],
+  "7": [
+   "guide_am_fct193_5.jpg"
+  ],
+  "8": [
+   "guide_am_fct193_5.jpg"
+  ],
+  "9": [
+   "guide_am_fct193_6.jpg"
+  ],
+  "10": [
+   "guide_am_fct193_10.jpg"
+  ],
+  "11": [
+   "guide_am_fct193_11.jpg"
+  ],
+  "12": [
+   "guide_am_fct193_12.jpg"
+  ],
+  "13": [
+   "guide_am_fct193_14.jpg"
+  ],
+  "14": [
+   "guide_am_fct193_15.jpg"
+  ],
+  "15": [
+   "guide_am_fct193_13.jpg"
+  ],
+  "4.2": [
+   "guide_am_fct193_9.jpg"
+  ]
+ },
+ "FCT1709": {
+  "1": [
+   "guide_am_fct193_1.jpg"
+  ],
+  "2": [
+   "guide_am_fct193_2.jpg"
+  ],
+  "3": [
+   "guide_am_fct193_3.jpg"
+  ],
+  "4": [
+   "guide_am_fct193_4.jpg"
+  ],
+  "5": [
+   "guide_am_fct193_8.jpg"
+  ],
+  "6": [
+   "guide_am_fct193_7.jpg"
+  ],
+  "7": [
+   "guide_am_fct193_5.jpg"
+  ],
+  "8": [
+   "guide_am_fct193_5.jpg"
+  ],
+  "9": [
+   "guide_am_fct193_6.jpg"
+  ],
+  "10": [
+   "guide_am_fct193_10.jpg"
+  ],
+  "11": [
+   "guide_am_fct193_11.jpg"
+  ],
+  "12": [
+   "guide_am_fct193_12.jpg"
+  ],
+  "13": [
+   "guide_am_fct193_14.jpg"
+  ],
+  "14": [
+   "guide_am_fct193_15.jpg"
+  ],
+  "15": [
+   "guide_am_fct193_13.jpg"
+  ],
+  "4.2": [
+   "guide_am_fct193_9.jpg"
+  ]
+ },
+ "FCT1863": {
+  "1": [
+   "guide_am_fct189_1.jpg"
+  ]
+ },
+ "FCT1864": {
+  "1": [
+   "guide_am_fct189_1.jpg"
+  ]
+ },
+ "FCT1865": {
+  "1": [
+   "guide_am_fct191_8.jpg",
+   "guide_am_fct191_11.jpg"
+  ],
+  "2": [
+   "guide_am_fct191_7.jpg"
+  ],
+  "3": [
+   "guide_am_fct191_5.jpg"
+  ],
+  "4": [
+   "guide_am_fct191_2.jpg",
+   "guide_am_fct191_12.jpg"
+  ],
+  "5": [
+   "guide_am_fct191_3.jpg"
+  ],
+  "6": [
+   "guide_am_fct191_10.jpg"
+  ],
+  "7": [
+   "guide_am_fct191_4.jpg"
+  ],
+  "8": [
+   "guide_am_fct191_6.jpg"
+  ],
+  "9": [
+   "guide_am_fct191_9.jpg"
+  ],
+  "10": [
+   "guide_am_fct189_1.jpg"
+  ],
+  "11": [
+   "guide_am_fct191_1.jpg"
+  ],
+  "12": [
+   "guide_am_fct191_13.jpg"
+  ],
+  "13": [
+   "guide_am_fct191_14.jpg"
+  ]
+ },
+ "FCT1866": {
+  "1": [
+   "guide_am_fct191_8.jpg",
+   "guide_am_fct191_11.jpg"
+  ],
+  "2": [
+   "guide_am_fct191_7.jpg"
+  ],
+  "3": [
+   "guide_am_fct191_5.jpg"
+  ],
+  "4": [
+   "guide_am_fct191_2.jpg",
+   "guide_am_fct191_12.jpg"
+  ],
+  "5": [
+   "guide_am_fct191_3.jpg"
+  ],
+  "6": [
+   "guide_am_fct191_10.jpg"
+  ],
+  "7": [
+   "guide_am_fct191_4.jpg"
+  ],
+  "8": [
+   "guide_am_fct191_6.jpg"
+  ],
+  "9": [
+   "guide_am_fct191_9.jpg"
+  ],
+  "10": [
+   "guide_am_fct189_1.jpg"
+  ],
+  "11": [
+   "guide_am_fct191_1.jpg"
+  ],
+  "12": [
+   "guide_am_fct191_13.jpg"
+  ],
+  "13": [
+   "guide_am_fct191_14.jpg"
+  ]
+ },
+ "FCT1867": {
+  "1": [
+   "guide_am_fct193_1.jpg"
+  ],
+  "2": [
+   "guide_am_fct193_2.jpg"
+  ],
+  "3": [
+   "guide_am_fct193_3.jpg"
+  ],
+  "4": [
+   "guide_am_fct193_4.jpg"
+  ],
+  "5": [
+   "guide_am_fct193_8.jpg"
+  ],
+  "6": [
+   "guide_am_fct193_7.jpg"
+  ],
+  "7": [
+   "guide_am_fct193_5.jpg"
+  ],
+  "8": [
+   "guide_am_fct193_5.jpg"
+  ],
+  "9": [
+   "guide_am_fct193_6.jpg"
+  ],
+  "10": [
+   "guide_am_fct193_10.jpg"
+  ],
+  "11": [
+   "guide_am_fct193_11.jpg"
+  ],
+  "12": [
+   "guide_am_fct199_1.jpg"
+  ],
+  "13": [
+   "guide_am_fct193_14.jpg"
+  ],
+  "14": [
+   "guide_am_fct193_15.jpg"
+  ],
+  "15": [
+   "guide_am_fct193_13.jpg"
+  ],
+  "4.2": [
+   "guide_am_fct193_9.jpg"
+  ]
+ },
+ "FCT1868": {
+  "1": [
+   "guide_am_fct193_1.jpg"
+  ],
+  "2": [
+   "guide_am_fct193_2.jpg"
+  ],
+  "3": [
+   "guide_am_fct193_3.jpg"
+  ],
+  "4": [
+   "guide_am_fct193_4.jpg"
+  ],
+  "5": [
+   "guide_am_fct193_8.jpg"
+  ],
+  "6": [
+   "guide_am_fct193_7.jpg"
+  ],
+  "7": [
+   "guide_am_fct193_5.jpg"
+  ],
+  "8": [
+   "guide_am_fct193_5.jpg"
+  ],
+  "9": [
+   "guide_am_fct193_6.jpg"
+  ],
+  "10": [
+   "guide_am_fct193_10.jpg"
+  ],
+  "11": [
+   "guide_am_fct193_11.jpg"
+  ],
+  "12": [
+   "guide_am_fct199_1.jpg"
+  ],
+  "13": [
+   "guide_am_fct193_14.jpg"
+  ],
+  "14": [
+   "guide_am_fct193_15.jpg"
+  ],
+  "15": [
+   "guide_am_fct193_13.jpg"
+  ],
+  "4.2": [
+   "guide_am_fct193_9.jpg"
+  ]
+ },
+ "FCT1940": {
+  "1": [
+   "guide_am_fct193_1.jpg"
+  ],
+  "2": [
+   "guide_am_fct193_2.jpg"
+  ],
+  "3": [
+   "guide_am_fct193_3.jpg"
+  ],
+  "4": [
+   "guide_am_fct193_4.jpg"
+  ],
+  "5": [
+   "guide_am_fct193_8.jpg"
+  ],
+  "6": [
+   "guide_am_fct193_7.jpg"
+  ],
+  "7": [
+   "guide_am_fct193_5.jpg"
+  ],
+  "8": [
+   "guide_am_fct193_5.jpg"
+  ],
+  "9": [
+   "guide_am_fct193_6.jpg"
+  ],
+  "10": [
+   "guide_am_fct193_10.jpg"
+  ],
+  "11": [
+   "guide_am_fct193_11.jpg"
+  ],
+  "12": [
+   "guide_am_fct201_1.jpg"
+  ],
+  "13": [
+   "guide_am_fct193_14.jpg"
+  ],
+  "14": [
+   "guide_am_fct193_15.jpg"
+  ],
+  "15": [
+   "guide_am_fct193_13.jpg"
+  ],
+  "4.2": [
+   "guide_am_fct193_9.jpg"
+  ]
+ },
+ "FCT1941": {
+  "1": [
+   "guide_am_fct193_1.jpg"
+  ],
+  "2": [
+   "guide_am_fct193_2.jpg"
+  ],
+  "3": [
+   "guide_am_fct193_3.jpg"
+  ],
+  "4": [
+   "guide_am_fct193_4.jpg"
+  ],
+  "5": [
+   "guide_am_fct193_8.jpg"
+  ],
+  "6": [
+   "guide_am_fct193_7.jpg"
+  ],
+  "7": [
+   "guide_am_fct193_5.jpg"
+  ],
+  "8": [
+   "guide_am_fct193_5.jpg"
+  ],
+  "9": [
+   "guide_am_fct193_6.jpg"
+  ],
+  "10": [
+   "guide_am_fct193_10.jpg"
+  ],
+  "11": [
+   "guide_am_fct193_11.jpg"
+  ],
+  "12": [
+   "guide_am_fct201_1.jpg"
+  ],
+  "13": [
+   "guide_am_fct193_14.jpg"
+  ],
+  "14": [
+   "guide_am_fct193_15.jpg"
+  ],
+  "15": [
+   "guide_am_fct193_13.jpg"
+  ],
+  "4.2": [
+   "guide_am_fct193_9.jpg"
+  ]
+ },
+ "FCT1942": {
+  "1": [
+   "guide_am_fct189_1.jpg"
+  ]
+ },
+ "FCT1943": {
+  "1": [
+   "guide_am_fct189_1.jpg"
+  ]
+ },
+ "FCT1944": {
+  "1": [
+   "guide_am_fct191_8.jpg",
+   "guide_am_fct191_11.jpg"
+  ],
+  "2": [
+   "guide_am_fct191_7.jpg"
+  ],
+  "3": [
+   "guide_am_fct191_5.jpg"
+  ],
+  "4": [
+   "guide_am_fct191_2.jpg",
+   "guide_am_fct191_12.jpg"
+  ],
+  "5": [
+   "guide_am_fct191_3.jpg"
+  ],
+  "6": [
+   "guide_am_fct191_10.jpg"
+  ],
+  "7": [
+   "guide_am_fct191_4.jpg"
+  ],
+  "8": [
+   "guide_am_fct191_6.jpg"
+  ],
+  "9": [
+   "guide_am_fct191_9.jpg"
+  ],
+  "10": [
+   "guide_am_fct189_1.jpg"
+  ],
+  "11": [
+   "guide_am_fct191_1.jpg"
+  ],
+  "12": [
+   "guide_am_fct191_13.jpg"
+  ],
+  "13": [
+   "guide_am_fct191_14.jpg"
+  ]
+ },
+ "FCT1945": {
+  "1": [
+   "guide_am_fct191_8.jpg",
+   "guide_am_fct191_11.jpg"
+  ],
+  "2": [
+   "guide_am_fct191_7.jpg"
+  ],
+  "3": [
+   "guide_am_fct191_5.jpg"
+  ],
+  "4": [
+   "guide_am_fct191_2.jpg",
+   "guide_am_fct191_12.jpg"
+  ],
+  "5": [
+   "guide_am_fct191_3.jpg"
+  ],
+  "6": [
+   "guide_am_fct191_10.jpg"
+  ],
+  "7": [
+   "guide_am_fct191_4.jpg"
+  ],
+  "8": [
+   "guide_am_fct191_6.jpg"
+  ],
+  "9": [
+   "guide_am_fct191_9.jpg"
+  ],
+  "10": [
+   "guide_am_fct189_1.jpg"
+  ],
+  "11": [
+   "guide_am_fct191_1.jpg"
+  ],
+  "12": [
+   "guide_am_fct191_13.jpg"
+  ],
+  "13": [
+   "guide_am_fct191_14.jpg"
+  ]
+ },
+ "FCT1979": {
+  "1": [
+   "guide_am_fct207_6.jpg"
+  ],
+  "2": [
+   "guide_am_fct207_1.jpg"
+  ],
+  "3": [
+   "guide_am_fct207_8.jpg"
+  ],
+  "4": [
+   "guide_am_fct207_8.jpg"
+  ],
+  "5": [
+   "guide_am_fct207_9.jpg"
+  ],
+  "6": [
+   "guide_am_fct207_2.jpg"
+  ],
+  "7": [
+   "guide_am_fct207_3.jpg"
+  ],
+  "8": [
+   "guide_am_fct207_5.jpg"
+  ],
+  "9": [
+   "guide_am_fct207_7.jpg"
+  ],
+  "10": [
+   "guide_am_fct207_4.jpg"
+  ]
+ },
+ "FCT2001": {
+  "1": [
+   "guide_am_fct207_6.jpg"
+  ],
+  "2": [
+   "guide_am_fct207_1.jpg"
+  ],
+  "3": [
+   "guide_am_fct207_8.jpg"
+  ],
+  "4": [
+   "guide_am_fct207_8.jpg"
+  ],
+  "5": [
+   "guide_am_fct207_9.jpg"
+  ],
+  "6": [
+   "guide_am_fct207_2.jpg"
+  ],
+  "7": [
+   "guide_am_fct207_3.jpg"
+  ],
+  "8": [
+   "guide_am_fct207_5.jpg"
+  ],
+  "9": [
+   "guide_am_fct207_7.jpg"
+  ],
+  "10": [
+   "guide_am_fct207_4.jpg"
+  ]
+ },
+ "FCT2023": {
+  "1": [
+   "guide_am_fct209_1.jpg"
+  ]
+ },
+ "FCT1223": {
+  "13": [
+   "guide_am_fct217_1.jpg"
+  ]
+ },
+ "FCT1224": {
+  "11": [
+   "guide_am_fct218_1.jpg"
+  ],
+  "14": [
+   "guide_am_fct217_1.jpg"
+  ]
+ },
+ "FCT1471": {
+  "13": [
+   "guide_am_fct217_1.jpg"
+  ]
+ },
+ "FCT1472": {
+  "13": [
+   "guide_am_fct217_1.jpg"
+  ]
+ },
+ "CUT18": {
+  "1": [
+   "guide_am_cutting288_3.jpg"
+  ],
+  "2": [
+   "guide_am_cutting288_1.jpg"
+  ],
+  "3": [
+   "guide_am_cutting288_4.jpg"
+  ],
+  "4": [
+   "guide_am_cutting288_2.jpg"
+  ],
+  "5": [
+   "guide_am_cutting288_5.jpg"
+  ]
+ },
+ "CUT26": {
+  "1": [
+   "guide_am_cutting289_3.jpg"
+  ],
+  "2": [
+   "guide_am_cutting289_2.jpg"
+  ],
+  "3": [
+   "guide_am_cutting289_1.jpg"
+  ],
+  "4": [
+   "guide_am_cutting289_4.jpg"
+  ]
+ },
+ "CUT27": {
+  "1": [
+   "guide_am_cutting290_1.jpg"
+  ],
+  "3": [
+   "guide_am_cutting290_1.jpg"
+  ],
+  "4": [
+   "guide_am_cutting290_2.jpg"
+  ],
+  "5": [
+   "guide_am_cutting290_2.jpg"
+  ],
+  "6": [
+   "guide_am_cutting290_3.jpg"
+  ],
+  "3.2": [
+   "guide_am_cutting290_1.jpg"
+  ],
+  "3.3": [
+   "guide_am_cutting290_1.jpg"
+  ],
+  "3.4": [
+   "guide_am_cutting290_1.jpg"
+  ],
+  "3.5": [
+   "guide_am_cutting290_1.jpg"
+  ],
+  "3.6": [
+   "guide_am_cutting290_1.jpg"
+  ],
+  "3.7": [
+   "guide_am_cutting290_1.jpg"
+  ]
+ },
+ "CUT32": {
+  "1": [
+   "guide_am_cutting290_1.jpg"
+  ],
+  "3": [
+   "guide_am_cutting290_1.jpg"
+  ],
+  "4": [
+   "guide_am_cutting290_2.jpg"
+  ],
+  "5": [
+   "guide_am_cutting290_2.jpg"
+  ],
+  "6": [
+   "guide_am_cutting291_1.jpg"
+  ],
+  "3.2": [
+   "guide_am_cutting290_1.jpg"
+  ],
+  "3.3": [
+   "guide_am_cutting290_1.jpg"
+  ],
+  "3.4": [
+   "guide_am_cutting290_1.jpg"
+  ],
+  "3.5": [
+   "guide_am_cutting290_1.jpg"
+  ],
+  "3.6": [
+   "guide_am_cutting290_1.jpg"
+  ],
+  "3.7": [
+   "guide_am_cutting290_1.jpg"
+  ]
+ },
+ "CUT36": {
+  "2": [
+   "guide_am_cutting292_3.jpg"
+  ],
+  "3": [
+   "guide_am_cutting292_3.jpg"
+  ],
+  "4": [
+   "guide_am_cutting292_2.jpg"
+  ],
+  "5": [
+   "guide_am_cutting290_1.jpg"
+  ],
+  "6": [
+   "guide_am_cutting290_2.jpg"
+  ],
+  "4.2": [
+   "guide_am_cutting292_1.jpg"
+  ],
+  "5.2": [
+   "guide_am_cutting290_1.jpg"
+  ],
+  "5.3": [
+   "guide_am_cutting290_1.jpg"
+  ]
+ },
+ "CUT37": {
+  "1": [
+   "guide_am_cutting293_1.jpg"
+  ],
+  "2": [
+   "guide_am_cutting293_1.jpg"
+  ],
+  "3": [
+   "guide_am_cutting293_1.jpg",
+   "guide_am_cutting293_1.jpg"
+  ],
+  "5": [
+   "guide_am_cutting293_2.jpg"
+  ],
+  "6": [
+   "guide_am_cutting293_3.jpg"
+  ],
+  "7": [
+   "guide_am_cutting293_4.jpg"
+  ],
+  "8": [
+   "guide_am_cutting293_2.jpg"
+  ],
+  "9": [
+   "guide_am_cutting293_6.jpg"
+  ],
+  "10": [
+   "guide_am_cutting293_8.jpg"
+  ],
+  "11": [
+   "guide_am_cutting293_7.jpg"
+  ],
+  "7.2": [
+   "guide_am_cutting293_5.jpg"
+  ]
+ },
+ "CUT39": {
+  "1": [
+   "guide_am_cutting293_1.jpg"
+  ],
+  "2": [
+   "guide_am_cutting293_1.jpg"
+  ],
+  "3": [
+   "guide_am_cutting293_1.jpg",
+   "guide_am_cutting294_1.jpg",
+   "guide_am_cutting294_1.jpg"
+  ],
+  "5": [
+   "guide_am_cutting293_2.jpg"
+  ],
+  "6": [
+   "guide_am_cutting293_3.jpg"
+  ],
+  "7": [
+   "guide_am_cutting293_4.jpg"
+  ],
+  "8": [
+   "guide_am_cutting293_2.jpg"
+  ],
+  "9": [
+   "guide_am_cutting293_6.jpg"
+  ],
+  "10": [
+   "guide_am_cutting293_8.jpg"
+  ],
+  "11": [
+   "guide_am_cutting293_7.jpg"
+  ],
+  "7.2": [
+   "guide_am_cutting293_5.jpg"
+  ]
+ },
+ "FOCUS1": {
+  "1": [
+   "guide_am_ict1_1.jpg"
+  ],
+  "2": [
+   "guide_am_ict1_8.jpg"
+  ],
+  "3": [
+   "guide_am_ict1_9.jpg"
+  ],
+  "4": [
+   "guide_am_ict1_6.jpg",
+   "guide_am_ict1_10.jpg"
+  ],
+  "5": [
+   "guide_am_ict1_2.jpg"
+  ],
+  "6": [
+   "guide_am_ict1_3.jpg"
+  ],
+  "7": [
+   "guide_am_ict1_5.jpg"
+  ],
+  "8": [
+   "guide_am_ict1_4.jpg"
+  ],
+  "3.2": [
+   "guide_am_ict1_7.jpg"
+  ]
+ },
+ "FOCUS2": {
+  "1": [
+   "guide_am_ict1_1.jpg"
+  ],
+  "2": [
+   "guide_am_ict1_8.jpg"
+  ],
+  "3": [
+   "guide_am_ict1_9.jpg"
+  ],
+  "4": [
+   "guide_am_ict1_6.jpg",
+   "guide_am_ict1_10.jpg"
+  ],
+  "5": [
+   "guide_am_ict1_2.jpg"
+  ],
+  "6": [
+   "guide_am_ict1_3.jpg"
+  ],
+  "7": [
+   "guide_am_ict1_5.jpg"
+  ],
+  "8": [
+   "guide_am_ict1_4.jpg"
+  ],
+  "3.2": [
+   "guide_am_ict1_7.jpg"
+  ]
+ },
+ "FOCUS3": {
+  "1": [
+   "guide_am_ict1_1.jpg"
+  ],
+  "2": [
+   "guide_am_ict1_8.jpg"
+  ],
+  "3": [
+   "guide_am_ict1_9.jpg"
+  ],
+  "4": [
+   "guide_am_ict1_6.jpg",
+   "guide_am_ict1_10.jpg"
+  ],
+  "5": [
+   "guide_am_ict1_2.jpg"
+  ],
+  "6": [
+   "guide_am_ict1_3.jpg"
+  ],
+  "7": [
+   "guide_am_ict1_5.jpg"
+  ],
+  "8": [
+   "guide_am_ict1_4.jpg"
+  ],
+  "3.2": [
+   "guide_am_ict1_7.jpg"
+  ]
+ },
+ "WILLTECH1": {
+  "1": [
+   "guide_am_ict2_1.jpg"
+  ],
+  "2": [
+   "guide_am_ict2_4.jpg"
+  ],
+  "3": [
+   "guide_am_ict2_3.jpg"
+  ],
+  "4": [
+   "guide_am_ict2_7.jpg",
+   "guide_am_ict2_10.jpg"
+  ],
+  "5": [
+   "guide_am_ict2_9.jpg"
+  ],
+  "6": [
+   "guide_am_ict2_2.jpg"
+  ],
+  "7": [
+   "guide_am_ict2_8.jpg"
+  ],
+  "8": [
+   "guide_am_ict2_5.jpg"
+  ],
+  "9": [
+   "guide_am_ict2_6.jpg"
+  ]
+ },
+ "WILLTECH2": {
+  "1": [
+   "guide_am_ict2_1.jpg"
+  ],
+  "2": [
+   "guide_am_ict2_4.jpg"
+  ],
+  "3": [
+   "guide_am_ict2_3.jpg"
+  ],
+  "4": [
+   "guide_am_ict2_7.jpg",
+   "guide_am_ict2_10.jpg"
+  ],
+  "5": [
+   "guide_am_ict2_9.jpg"
+  ],
+  "6": [
+   "guide_am_ict2_2.jpg"
+  ],
+  "7": [
+   "guide_am_ict2_8.jpg"
+  ],
+  "8": [
+   "guide_am_ict2_5.jpg"
+  ],
+  "9": [
+   "guide_am_ict2_6.jpg"
+  ]
+ },
+ "WILLTECH3": {
+  "1": [
+   "guide_am_ict2_1.jpg"
+  ],
+  "2": [
+   "guide_am_ict2_4.jpg"
+  ],
+  "3": [
+   "guide_am_ict2_3.jpg"
+  ],
+  "4": [
+   "guide_am_ict2_7.jpg",
+   "guide_am_ict2_10.jpg"
+  ],
+  "5": [
+   "guide_am_ict2_9.jpg"
+  ],
+  "6": [
+   "guide_am_ict2_2.jpg"
+  ],
+  "7": [
+   "guide_am_ict2_8.jpg"
+  ],
+  "8": [
+   "guide_am_ict2_5.jpg"
+  ],
+  "9": [
+   "guide_am_ict2_6.jpg"
+  ]
+ },
+ "WILLTECH4": {
+  "1": [
+   "guide_am_ict2_1.jpg"
+  ],
+  "2": [
+   "guide_am_ict2_4.jpg"
+  ],
+  "3": [
+   "guide_am_ict2_3.jpg"
+  ],
+  "4": [
+   "guide_am_ict2_7.jpg",
+   "guide_am_ict2_10.jpg"
+  ],
+  "5": [
+   "guide_am_ict2_9.jpg"
+  ],
+  "6": [
+   "guide_am_ict2_2.jpg"
+  ],
+  "7": [
+   "guide_am_ict2_8.jpg"
+  ],
+  "8": [
+   "guide_am_ict2_5.jpg"
+  ],
+  "9": [
+   "guide_am_ict2_6.jpg"
+  ]
+ },
+ "WILLTECH5": {
+  "1": [
+   "guide_am_ict2_1.jpg"
+  ],
+  "2": [
+   "guide_am_ict2_4.jpg"
+  ],
+  "3": [
+   "guide_am_ict2_3.jpg"
+  ],
+  "4": [
+   "guide_am_ict2_7.jpg",
+   "guide_am_ict2_10.jpg"
+  ],
+  "5": [
+   "guide_am_ict2_9.jpg"
+  ],
+  "6": [
+   "guide_am_ict2_2.jpg"
+  ],
+  "7": [
+   "guide_am_ict2_8.jpg"
+  ],
+  "8": [
+   "guide_am_ict2_5.jpg"
+  ],
+  "9": [
+   "guide_am_ict2_6.jpg"
+  ]
+ },
+ "WILLTECH6": {
+  "1": [
+   "guide_am_ict2_1.jpg"
+  ],
+  "2": [
+   "guide_am_ict2_4.jpg"
+  ],
+  "3": [
+   "guide_am_ict2_3.jpg"
+  ],
+  "4": [
+   "guide_am_ict2_7.jpg",
+   "guide_am_ict2_10.jpg"
+  ],
+  "5": [
+   "guide_am_ict2_9.jpg"
+  ],
+  "6": [
+   "guide_am_ict2_2.jpg"
+  ],
+  "7": [
+   "guide_am_ict2_8.jpg"
+  ],
+  "8": [
+   "guide_am_ict2_5.jpg"
+  ],
+  "9": [
+   "guide_am_ict2_6.jpg"
+  ]
+ },
+ "WILLTECH7": {
+  "1": [
+   "guide_am_ict2_1.jpg"
+  ],
+  "2": [
+   "guide_am_ict2_4.jpg"
+  ],
+  "3": [
+   "guide_am_ict2_3.jpg"
+  ],
+  "4": [
+   "guide_am_ict2_7.jpg",
+   "guide_am_ict2_10.jpg"
+  ],
+  "5": [
+   "guide_am_ict2_9.jpg"
+  ],
+  "6": [
+   "guide_am_ict2_2.jpg"
+  ],
+  "7": [
+   "guide_am_ict2_8.jpg"
+  ],
+  "8": [
+   "guide_am_ict2_5.jpg"
+  ],
+  "9": [
+   "guide_am_ict2_6.jpg"
+  ]
+ },
+ "WILLTECH8": {
+  "1": [
+   "guide_am_ict2_1.jpg"
+  ],
+  "2": [
+   "guide_am_ict2_4.jpg"
+  ],
+  "3": [
+   "guide_am_ict2_3.jpg"
+  ],
+  "4": [
+   "guide_am_ict2_7.jpg",
+   "guide_am_ict2_10.jpg"
+  ],
+  "5": [
+   "guide_am_ict2_9.jpg"
+  ],
+  "6": [
+   "guide_am_ict2_2.jpg"
+  ],
+  "7": [
+   "guide_am_ict2_8.jpg"
+  ],
+  "8": [
+   "guide_am_ict2_5.jpg"
+  ],
+  "9": [
+   "guide_am_ict2_6.jpg"
+  ]
+ },
+ "WILLTECH9": {
+  "1": [
+   "guide_am_ict2_1.jpg"
+  ],
+  "2": [
+   "guide_am_ict2_4.jpg"
+  ],
+  "3": [
+   "guide_am_ict2_3.jpg"
+  ],
+  "4": [
+   "guide_am_ict2_7.jpg",
+   "guide_am_ict2_10.jpg"
+  ],
+  "5": [
+   "guide_am_ict2_9.jpg"
+  ],
+  "6": [
+   "guide_am_ict2_2.jpg"
+  ],
+  "7": [
+   "guide_am_ict2_8.jpg"
+  ],
+  "8": [
+   "guide_am_ict2_5.jpg"
+  ],
+  "9": [
+   "guide_am_ict2_6.jpg"
+  ]
+ },
+ "WILLTECH10": {
+  "1": [
+   "guide_am_ict2_1.jpg"
+  ],
+  "2": [
+   "guide_am_ict2_4.jpg"
+  ],
+  "3": [
+   "guide_am_ict2_3.jpg"
+  ],
+  "4": [
+   "guide_am_ict2_7.jpg",
+   "guide_am_ict2_10.jpg"
+  ],
+  "5": [
+   "guide_am_ict2_9.jpg"
+  ],
+  "6": [
+   "guide_am_ict2_2.jpg"
+  ],
+  "7": [
+   "guide_am_ict2_8.jpg"
+  ],
+  "8": [
+   "guide_am_ict2_5.jpg"
+  ],
+  "9": [
+   "guide_am_ict2_6.jpg"
+  ]
+ },
+ "WILLTECH11": {
+  "1": [
+   "guide_am_ict2_1.jpg"
+  ],
+  "2": [
+   "guide_am_ict2_4.jpg"
+  ],
+  "3": [
+   "guide_am_ict2_3.jpg"
+  ],
+  "4": [
+   "guide_am_ict2_7.jpg",
+   "guide_am_ict2_10.jpg"
+  ],
+  "5": [
+   "guide_am_ict2_9.jpg"
+  ],
+  "6": [
+   "guide_am_ict2_2.jpg"
+  ],
+  "7": [
+   "guide_am_ict2_8.jpg"
+  ],
+  "8": [
+   "guide_am_ict2_5.jpg"
+  ],
+  "9": [
+   "guide_am_ict2_6.jpg"
+  ]
+ },
+ "WILLTECH12": {
+  "1": [
+   "guide_am_ict2_1.jpg"
+  ],
+  "2": [
+   "guide_am_ict2_4.jpg"
+  ],
+  "3": [
+   "guide_am_ict2_3.jpg"
+  ],
+  "4": [
+   "guide_am_ict2_7.jpg",
+   "guide_am_ict2_10.jpg"
+  ],
+  "5": [
+   "guide_am_ict2_9.jpg"
+  ],
+  "6": [
+   "guide_am_ict2_2.jpg"
+  ],
+  "7": [
+   "guide_am_ict2_8.jpg"
+  ],
+  "8": [
+   "guide_am_ict2_5.jpg"
+  ],
+  "9": [
+   "guide_am_ict2_6.jpg"
+  ]
+ },
+ "WILLTECH13": {
+  "1": [
+   "guide_am_ict2_1.jpg"
+  ],
+  "2": [
+   "guide_am_ict2_4.jpg"
+  ],
+  "3": [
+   "guide_am_ict2_3.jpg"
+  ],
+  "4": [
+   "guide_am_ict2_7.jpg",
+   "guide_am_ict2_10.jpg"
+  ],
+  "5": [
+   "guide_am_ict2_9.jpg"
+  ],
+  "6": [
+   "guide_am_ict2_2.jpg"
+  ],
+  "7": [
+   "guide_am_ict2_8.jpg"
+  ],
+  "8": [
+   "guide_am_ict2_5.jpg"
+  ],
+  "9": [
+   "guide_am_ict2_6.jpg"
+  ]
+ },
+ "WILLTECH14": {
+  "1": [
+   "guide_am_ict2_1.jpg"
+  ],
+  "2": [
+   "guide_am_ict2_4.jpg"
+  ],
+  "3": [
+   "guide_am_ict2_3.jpg"
+  ],
+  "4": [
+   "guide_am_ict2_7.jpg",
+   "guide_am_ict2_10.jpg"
+  ],
+  "5": [
+   "guide_am_ict2_9.jpg"
+  ],
+  "6": [
+   "guide_am_ict2_2.jpg"
+  ],
+  "7": [
+   "guide_am_ict2_8.jpg"
+  ],
+  "8": [
+   "guide_am_ict2_5.jpg"
+  ],
+  "9": [
+   "guide_am_ict2_6.jpg"
+  ]
+ },
+ "WILLTECH15": {
+  "1": [
+   "guide_am_ict2_1.jpg"
+  ],
+  "2": [
+   "guide_am_ict2_4.jpg"
+  ],
+  "3": [
+   "guide_am_ict2_3.jpg"
+  ],
+  "4": [
+   "guide_am_ict2_7.jpg",
+   "guide_am_ict2_10.jpg"
+  ],
+  "5": [
+   "guide_am_ict2_9.jpg"
+  ],
+  "6": [
+   "guide_am_ict2_2.jpg"
+  ],
+  "7": [
+   "guide_am_ict2_8.jpg"
+  ],
+  "8": [
+   "guide_am_ict2_5.jpg"
+  ],
+  "9": [
+   "guide_am_ict2_6.jpg"
+  ]
+ },
+ "WILLTECH16": {
+  "1": [
+   "guide_am_ict2_1.jpg"
+  ],
+  "2": [
+   "guide_am_ict2_4.jpg"
+  ],
+  "3": [
+   "guide_am_ict2_3.jpg"
+  ],
+  "4": [
+   "guide_am_ict2_7.jpg",
+   "guide_am_ict2_10.jpg"
+  ],
+  "5": [
+   "guide_am_ict2_9.jpg"
+  ],
+  "6": [
+   "guide_am_ict2_2.jpg"
+  ],
+  "7": [
+   "guide_am_ict2_8.jpg"
+  ],
+  "8": [
+   "guide_am_ict2_5.jpg"
+  ],
+  "9": [
+   "guide_am_ict2_6.jpg"
+  ]
+ },
+ "WILLTECH17": {
+  "1": [
+   "guide_am_ict2_1.jpg"
+  ],
+  "2": [
+   "guide_am_ict2_4.jpg"
+  ],
+  "3": [
+   "guide_am_ict2_3.jpg"
+  ],
+  "4": [
+   "guide_am_ict2_7.jpg",
+   "guide_am_ict2_10.jpg"
+  ],
+  "5": [
+   "guide_am_ict2_9.jpg"
+  ],
+  "6": [
+   "guide_am_ict2_2.jpg"
+  ],
+  "7": [
+   "guide_am_ict2_8.jpg"
+  ],
+  "8": [
+   "guide_am_ict2_5.jpg"
+  ],
+  "9": [
+   "guide_am_ict2_6.jpg"
+  ]
+ },
+ "WILLTECH18": {
+  "1": [
+   "guide_am_ict2_1.jpg"
+  ],
+  "2": [
+   "guide_am_ict2_4.jpg"
+  ],
+  "3": [
+   "guide_am_ict2_3.jpg"
+  ],
+  "4": [
+   "guide_am_ict2_7.jpg",
+   "guide_am_ict2_10.jpg"
+  ],
+  "5": [
+   "guide_am_ict2_9.jpg"
+  ],
+  "6": [
+   "guide_am_ict2_2.jpg"
+  ],
+  "7": [
+   "guide_am_ict2_8.jpg"
+  ],
+  "8": [
+   "guide_am_ict2_5.jpg"
+  ],
+  "9": [
+   "guide_am_ict2_6.jpg"
+  ]
+ },
+ "WILLTECH19": {
+  "1": [
+   "guide_am_ict2_1.jpg"
+  ],
+  "2": [
+   "guide_am_ict2_4.jpg"
+  ],
+  "3": [
+   "guide_am_ict2_3.jpg"
+  ],
+  "4": [
+   "guide_am_ict2_7.jpg",
+   "guide_am_ict2_10.jpg"
+  ],
+  "5": [
+   "guide_am_ict2_9.jpg"
+  ],
+  "6": [
+   "guide_am_ict2_2.jpg"
+  ],
+  "7": [
+   "guide_am_ict2_8.jpg"
+  ],
+  "8": [
+   "guide_am_ict2_5.jpg"
+  ],
+  "9": [
+   "guide_am_ict2_6.jpg"
+  ]
+ },
+ "ALMAX1": {
+  "1": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "2": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "3": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "4": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "5": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "6": [
+   "guide_am_ict3_3.jpg"
+  ],
+  "7": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "8": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "9": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "10": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "11": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "12": [
+   "guide_am_ict3_2.jpg"
+  ]
+ },
+ "ALMAX2": {
+  "1": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "2": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "3": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "4": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "5": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "6": [
+   "guide_am_ict3_3.jpg"
+  ],
+  "7": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "8": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "9": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "10": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "11": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "12": [
+   "guide_am_ict3_2.jpg"
+  ]
+ },
+ "ALMAX3": {
+  "1": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "2": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "3": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "4": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "5": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "6": [
+   "guide_am_ict3_3.jpg"
+  ],
+  "7": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "8": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "9": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "10": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "11": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "12": [
+   "guide_am_ict3_2.jpg"
+  ]
+ },
+ "ALMAX4": {
+  "1": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "2": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "3": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "4": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "5": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "6": [
+   "guide_am_ict3_3.jpg"
+  ],
+  "7": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "8": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "9": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "10": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "11": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "12": [
+   "guide_am_ict3_2.jpg"
+  ]
+ },
+ "ALMAX5": {
+  "1": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "2": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "3": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "4": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "5": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "6": [
+   "guide_am_ict3_3.jpg"
+  ],
+  "7": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "8": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "9": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "10": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "11": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "12": [
+   "guide_am_ict3_2.jpg"
+  ]
+ },
+ "ALMAX6": {
+  "1": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "2": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "3": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "4": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "5": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "6": [
+   "guide_am_ict3_3.jpg"
+  ],
+  "7": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "8": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "9": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "10": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "11": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "12": [
+   "guide_am_ict3_2.jpg"
+  ]
+ },
+ "ALMAX7": {
+  "1": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "2": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "3": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "4": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "5": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "6": [
+   "guide_am_ict3_3.jpg"
+  ],
+  "7": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "8": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "9": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "10": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "11": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "12": [
+   "guide_am_ict3_2.jpg"
+  ]
+ },
+ "ALMAX8": {
+  "1": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "2": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "3": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "4": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "5": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "6": [
+   "guide_am_ict3_3.jpg"
+  ],
+  "7": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "8": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "9": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "10": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "11": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "12": [
+   "guide_am_ict3_2.jpg"
+  ]
+ },
+ "ALMAX9": {
+  "1": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "2": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "3": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "4": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "5": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "6": [
+   "guide_am_ict3_3.jpg"
+  ],
+  "7": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "8": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "9": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "10": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "11": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "12": [
+   "guide_am_ict3_2.jpg"
+  ]
+ },
+ "ALMAX10": {
+  "1": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "2": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "3": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "4": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "5": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "6": [
+   "guide_am_ict3_3.jpg"
+  ],
+  "7": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "8": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "9": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "10": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "11": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "12": [
+   "guide_am_ict3_2.jpg"
+  ]
+ },
+ "ALMAX11": {
+  "1": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "2": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "3": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "4": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "5": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "6": [
+   "guide_am_ict3_3.jpg"
+  ],
+  "7": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "8": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "9": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "10": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "11": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "12": [
+   "guide_am_ict3_2.jpg"
+  ]
+ },
+ "ALMAX12": {
+  "1": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "2": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "3": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "4": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "5": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "6": [
+   "guide_am_ict3_3.jpg"
+  ],
+  "7": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "8": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "9": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "10": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "11": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "12": [
+   "guide_am_ict3_2.jpg"
+  ]
+ },
+ "OKANO1": {
+  "1": [
+   "guide_am_ict4_3.jpg"
+  ],
+  "2": [
+   "guide_am_ict4_5.jpg"
+  ],
+  "3": [
+   "guide_am_ict4_7.jpg"
+  ],
+  "4": [
+   "guide_am_ict4_4.jpg",
+   "guide_am_ict4_5.jpg"
+  ],
+  "5": [
+   "guide_am_ict4_10.jpg"
+  ],
+  "6": [
+   "guide_am_ict4_1.jpg"
+  ],
+  "7": [
+   "guide_am_ict4_2.jpg"
+  ],
+  "8": [
+   "guide_am_ict4_6.jpg"
+  ],
+  "9": [
+   "guide_am_ict4_9.jpg"
+  ],
+  "3.2": [
+   "guide_am_ict4_8.jpg"
+  ]
+ },
+ "OKANO2": {
+  "1": [
+   "guide_am_ict4_3.jpg"
+  ],
+  "2": [
+   "guide_am_ict4_5.jpg"
+  ],
+  "3": [
+   "guide_am_ict4_7.jpg"
+  ],
+  "4": [
+   "guide_am_ict4_4.jpg",
+   "guide_am_ict4_5.jpg"
+  ],
+  "5": [
+   "guide_am_ict4_10.jpg"
+  ],
+  "6": [
+   "guide_am_ict4_1.jpg"
+  ],
+  "7": [
+   "guide_am_ict4_2.jpg"
+  ],
+  "8": [
+   "guide_am_ict4_6.jpg"
+  ],
+  "9": [
+   "guide_am_ict4_9.jpg"
+  ],
+  "3.2": [
+   "guide_am_ict4_8.jpg"
+  ]
+ },
+ "TRI1": {
+  "1": [
+   "guide_am_ict5_2.jpg"
+  ],
+  "2": [
+   "guide_am_ict5_3.jpg"
+  ],
+  "3": [
+   "guide_am_ict5_1.jpg"
+  ],
+  "4": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "5": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "6": [
+   "guide_am_ict5_5.jpg"
+  ],
+  "7": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "8": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "9": [
+   "guide_am_ict3_2.jpg",
+   "guide_am_ict5_4.jpg"
+  ],
+  "11": [
+   "guide_am_ict3_2.jpg"
+  ]
+ },
+ "TRI2": {
+  "1": [
+   "guide_am_ict5_2.jpg"
+  ],
+  "2": [
+   "guide_am_ict5_3.jpg"
+  ],
+  "3": [
+   "guide_am_ict5_1.jpg"
+  ],
+  "4": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "5": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "6": [
+   "guide_am_ict5_5.jpg"
+  ],
+  "7": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "8": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "9": [
+   "guide_am_ict3_2.jpg",
+   "guide_am_ict5_4.jpg"
+  ],
+  "11": [
+   "guide_am_ict3_2.jpg"
+  ]
+ },
+ "TRI3": {
+  "1": [
+   "guide_am_ict5_2.jpg"
+  ],
+  "2": [
+   "guide_am_ict5_3.jpg"
+  ],
+  "3": [
+   "guide_am_ict5_1.jpg"
+  ],
+  "4": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "5": [
+   "guide_am_ict3_1.jpg"
+  ],
+  "6": [
+   "guide_am_ict5_5.jpg"
+  ],
+  "7": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "8": [
+   "guide_am_ict3_2.jpg"
+  ],
+  "9": [
+   "guide_am_ict3_2.jpg",
+   "guide_am_ict5_4.jpg"
+  ],
+  "11": [
+   "guide_am_ict3_2.jpg"
+  ]
+ }
+}

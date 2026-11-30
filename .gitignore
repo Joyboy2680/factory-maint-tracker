@@ -1,0 +1,47 @@
+# Node dependencies & logs
+node_modules/
+*.log
+*.wal
+*.shm
+*.bak_*
+*.migrated
+_bak/
+db/backup/
+__pycache__/
+
+# System & OS
+.DS_Store
+Thumbs.db
+
+# Keep core directories and files
+!/.gitignore
+!/.gitattributes
+!/.dockerignore
+!/Dockerfile
+!/compose.yml
+!/render.yaml
+!/railway.json
+!/.devcontainer/
+!/package.json
+!/package-lock.json
+!/server.js
+!/start.sh
+!/start.bat
+!/start_forever.bat
+!/*.js
+!/*.py
+!/*.md
+!/public/
+!/docs/
+!/zones/
+!/db/
+!/db/data.db
+!/db/audit.db
+!/db/iot.db
+!/db/machine_logs.db
+!/db/robot.json
+!/config.local.json
+!/Name_List/
+!/spare_images/
+!/rev_images/
+!/shift_images/

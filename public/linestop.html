@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Line Stop — บันทึกหยุดไลน์</title>
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="admin.css" />
+<link rel="stylesheet" href="sx-kit.css" />
+<link rel="stylesheet" href="linestop.css" />
+<link rel="stylesheet" href="/i18n.css" />
+<script src="/nosave.js"></script>
+<!-- คำแปลอังกฤษ 300 KB โหลดเฉพาะตอนใช้ภาษาอังกฤษ (30 ก.ย. 2026) — เดิมโหลดทุกหน้าแม้ใช้ภาษาไทย
+     ⚠ ต้องเป็น document.write (ไม่ใช่ async) — i18n.js/I18N.auto() ข้างล่างต้องได้ I18N_DICT ก่อนเริ่มแปล
+     กติกาเลือกภาษาต้องตรงกับ pickLang() ใน i18n.js: ?lang= มาก่อน แล้วค่อย localStorage.dcm_lang -->
+<script>try{var _l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("dcm_lang");if(_l==="en")document.write("<script src=\"/i18n-dict.js\"><\/script>");}catch(e){}</script>
+<script src="/i18n.js"></script>
+<script>I18N.auto();</script>
+</head>
+<body>
+<!-- บันทึกหยุดไลน์ (Line Stop) — 25 ก.ย. 2026 · แทนชีต Google "Daily OEE Loss"
+     หน้างาน: "Production จะได้กรอกแล้วเรามีเวลาจากเครื่องจักร ... ขึ้นแค่เครื่องที่หยุดเครื่องแรกเครื่องเดียวพอ ไม่งั้นกรอกตาเหลือก"
+     ⚠ Production ใช้ได้เลยไม่ต้องล็อกอิน (แบบเดียวกับ /setup) — พิมพ์ชื่อครั้งเดียว จำไว้ในเครื่อง
+     server = line_stop.js · ดู docs/line-stop.md -->
+<div id="app" class="app">
+  <aside class="sidebar ls-side">
+    <div class="brand">
+      <span class="brand-icon">🛑</span>
+      <span class="brand-text">Line Stop</span>
+      <button class="menu-toggle" id="menuToggle">☰</button>
+    </div>
+    <nav class="nav">
+      <button class="nav-close" id="navClose" type="button">✕</button>
+      <button class="nav-item active" id="navDay" type="button"><span class="nav-ic">🛑</span> บันทึกหยุดไลน์</button>
+      <!-- 24 พ.ย. 2026 Dashboard ของใบแจ้งเครื่องหยุด (ไลน์ robot: SIS / ROBOT SOLDERING) — linestop.js openDash · โผล่เฉพาะไลน์ robot -->
+      <button class="nav-item" id="navDash" type="button" style="display:none"><span class="nav-ic">📊</span> Dashboard</button>
+      <!-- 25 พ.ย. 2026 เพิ่มเครื่องของไลน์ (หัวหน้า/ENG ขึ้นไป) — linestop.js openMc · server ตัดสินสิทธิ์ (lines[].canAddMc) -->
+      <button class="nav-item" id="navMc" type="button" style="display:none"><span class="nav-ic">➕</span> เพิ่มเครื่อง</button>
+      <button class="nav-item" id="navExport" type="button"><span class="nav-ic">⬇️</span> <span id="navExportTxt">Export CSV (ชีตเดิม)</span></button>
+      <a class="nav-item" id="oeeLink" href="/oee-board"><span class="nav-ic">📊</span> OEE AUTOMATION</a>
+      <a class="nav-item" id="homeLink" href="/"><span class="nav-ic">🏠</span> กลับหน้าหลัก</a>
+    </nav>
+    <div class="sidebar-foot">
+      <div data-lang-switch></div>
+      <div class="user-chip"><span class="user-dot"></span>
+        <div><div id="sideName" class="user-name">Production</div><div id="sideIP" class="user-ip">ดูได้อย่างเดียว — เข้าสู่ระบบก่อนบันทึก</div></div>
+        <button id="themeToggle" class="theme-toggle" title="สลับธีมสว่าง/มืด">🌙</button>
+      </div>
+      <button id="loginOpen" class="logout-btn ls-login-btn">🔑 เข้าสู่ระบบ</button>
+      <button id="logoutBtn" class="logout-btn hidden">ออกจากระบบ</button>
+    </div>
+  </aside>
+  <div id="navOverlay" class="nav-overlay"></div>
+
+  <main class="content">
+    <div class="ls-bar">
+      <div class="ls-lines" id="lsLines" role="tablist"></div>
+      <div class="ls-date">
+        <button type="button" class="ls-nav" id="dPrev" title="วันก่อนหน้า">◀</button>
+        <input type="date" id="dDay" />
+        <button type="button" class="ls-nav" id="dNext" title="วันถัดไป">▶</button>
+        <button type="button" class="ls-today" id="dToday">วันนี้</button>
+      </div>
+      <!-- 6 ต.ค. 2026: แยกดูกะเช้า (07–19) / กะดึก (19–07) — เปิดหน้า = กะปัจจุบัน (linestop.js drawShift) -->
+      <div class="ls-shift" id="lsShift" role="tablist"></div>
+    </div>
+    <div class="ls-status" id="lsStatus"></div>
+    <!-- 17 ต.ค. 2026: Plan Stop ที่ไม่ใส่เวลาจบยังคลุมอยู่ = แถบเตือน + ปุ่ม Plan Start (linestop.js drawPlan) -->
+    <div class="ls-plan" id="lsPlan" hidden></div>
+    <div class="ls-sum" id="lsSum"></div>
+    <div class="ls-tools">
+      <div class="ls-min" id="lsMin"></div>
+      <label class="ls-only"><input type="checkbox" id="lsOnlyTodo" /> <span id="lsOnlyTxt">เฉพาะที่ยังไม่ใส่สาเหตุ</span></label>
+      <button type="button" class="btn-primary ls-add" id="lsAdd">＋ บันทึกหยุด (ใส่เวลาเอง)</button>
+    </div>
+    <div id="lsList" class="ls-list"></div>
+    <section id="lsDash" class="ls-dash" hidden></section>
+  </main>
+</div>
+
+<!-- ====== ใส่สาเหตุ / บันทึกหยุด ====== -->
+<div id="stopModal" class="modal hidden">
+  <div class="modal-card sx-form ls-form">
+    <div class="modal-head">
+      <div><h3 id="smTitle">ใส่สาเหตุการหยุด</h3><div id="smSub" class="ls-sub"></div></div>
+      <button class="modal-x" data-close="stopModal" type="button">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="sx-step" id="smTimeStep">
+        <div class="sx-step-h"><span class="sx-num">1</span> <span id="smTimeH">เวลาหยุด</span></div>
+        <!-- 6 ต.ค. 2026: ใบเพิ่มเองเลือกเครื่องได้ ("เวลาเพิ่มเองไม่มีให้เลือกเครื่อง") · สแกน QR หน้าเครื่องมา = เลือกไว้ให้ -->
+        <div class="ls-mcbox hidden" id="smMcBox">
+          <span class="sx-lbl">เครื่องที่หยุด <span class="sx-req">*</span></span>
+          <div class="sx-seg ls-cause" id="smMc"></div>
+        </div>
+        <div class="sx-row">
+          <label class="sx-f"><span class="sx-lbl"><span id="smStartL">เริ่มหยุด</span> <span class="sx-req">*</span></span>
+            <span class="sx-time"><input type="time" id="smStart" /><button type="button" class="sx-now" data-now="smStart">ตอนนี้</button></span></label>
+          <label class="sx-f" id="smEndBox">กลับมาเดิน
+            <span class="sx-time"><input type="time" id="smEnd" /><button type="button" class="sx-now" data-now="smEnd">ตอนนี้</button></span></label>
+        </div>
+        <div class="ls-hint" id="smTimeHint">ข้อมูลเครื่องมาทุก ~30 นาที — ถ้าเวลาตรงกับที่เครื่องหยุด ระบบจับคู่ให้เอง แล้วใช้เวลาจากเครื่องแทน</div>
+      </div>
+      <!-- 1 ต.ค. 2026: ไลน์ A2 หยุดพร้อมกันทั้งไลน์ log บอกไม่ได้ว่าเครื่องไหนเป็นต้นเหตุ (Load Carrier เขียน log ก่อนทุกรอบ)
+           ให้ Production เลือกเครื่องที่ขึ้น alarm จริง — สาเหตุลงหน้า Machine OEE ที่เครื่องนั้น -->
+      <div class="sx-step hidden" id="smCauseStep">
+        <div class="sx-step-h"><span class="sx-num">🏭</span> เครื่องที่หยุดก่อนจริง</div>
+        <div class="sx-seg ls-cause" id="smCause"></div>
+        <div class="ls-hint">ทั้งไลน์หยุดพร้อมกันภายในไม่กี่วินาที ข้อมูลเครื่องบอกไม่ได้ว่าใครเป็นต้นเหตุ — ถ้าเครื่องที่ขึ้น alarm ไม่ใช่ตัวแรก แตะเลือกเครื่องนั้น</div>
+      </div>
+      <!-- ใบที่ใส่เวลาเองแล้วไม่ตรงกับข้อมูลเครื่อง (จดเวลาคลาด) — โชว์ช่วงที่เครื่องหยุดใกล้ ๆ ให้แตะผูก -->
+      <div class="sx-step hidden" id="smNearStep">
+        <div class="sx-step-h"><span class="sx-num">🔗</span> เครื่องหยุดใกล้เวลานี้ — ใช่ครั้งนี้ไหม?</div>
+        <div class="sx-seg ls-cause" id="smNear"></div>
+        <div class="ls-hint">เวลาที่จดไม่ตรงกับข้อมูลเครื่อง ถ้าเป็นครั้งเดียวกัน แตะเลือก แล้วระบบใช้เวลาจากเครื่องแทน</div>
+      </div>
+      <div class="sx-step">
+        <div class="sx-step-h"><span class="sx-num" id="smN2">2</span> ประเภท <span class="sx-req">*</span></div>
+        <div class="sx-seg ls-loss" id="smLoss"></div>
+        <label class="sx-f ls-qty hidden" id="smQtyBox">จำนวนของเสีย (ชิ้น) <span class="sx-req">*</span>
+          <input type="number" id="smQty" min="1" inputmode="numeric" /></label>
+      </div>
+      <div class="sx-step">
+        <div class="sx-step-h"><span class="sx-num" id="smN3">3</span> สาเหตุ <span class="sx-req" id="smIssueReq">*</span></div>
+        <div class="sx-pick ls-issues" id="smIssues"></div>
+        <textarea id="smIssue" rows="2" maxlength="300" placeholder="พิมพ์สาเหตุ หรือแตะเลือกด้านบน"></textarea>
+      </div>
+      <label class="sx-f ls-who"><span class="sx-lbl">ผู้บันทึก <span class="sx-req">*</span></span>
+        <input id="smName" list="nameList" autocomplete="off" placeholder="ชื่อของคุณ" /></label>
+      <div class="ls-err" id="smErr"></div>
+    </div>
+    <div class="modal-foot sx-foot">
+      <button type="button" class="btn-ghost ls-del hidden" id="smDel">ลบ</button>
+      <span class="ls-sp"></span>
+      <button type="button" class="btn-ghost" data-close="stopModal">ยกเลิก</button>
+      <button type="button" class="btn-primary" id="smSave">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== ROBOT SOLDERING — แจ้งเครื่องหยุด (2 ต.ค. 2026) ======
+     แทนกระดาษ "AUTO SOLDERING ROBOT MACHINE DOWNTIME RECORD" · ข้างบน = Production (ผู้แจ้ง) · ข้างล่าง = เทคนิค (ช่าง)
+     Production แจ้งก่อนได้ ช่างมาเปิดรายการเดิมแล้วเติมส่วนล่างทีหลัง · ช่างใส่เลขพนักงาน -> ระบบขึ้นชื่อให้ (/api/linestop/emp) -->
+<div id="rsModal" class="modal hidden">
+  <div class="modal-card sx-form ls-form">
+    <div class="modal-head">
+      <div><h3 id="rsTitle">แจ้งเครื่องหยุด</h3><div id="rsSub" class="ls-sub"></div></div>
+      <button class="modal-x" data-close="rsModal" type="button">✕</button>
+    </div>
+    <div class="modal-body">
+      <section class="ls-part ls-part-prod">
+        <div class="ls-part-h"><span>🏭 Production</span><small>ผู้แจ้ง (For operator)</small></div>
+        <div class="sx-step">
+          <div class="sx-step-h"><span class="sx-num">1</span> เครื่อง <span class="sx-req">*</span></div>
+          <div class="sx-seg ls-cause" id="rsMachine"></div>
+        </div>
+        <div class="sx-row">
+          <label class="sx-f"><span class="sx-lbl">เวลาแจ้ง <span class="sx-req">*</span></span>
+            <span class="sx-time"><input type="time" id="rsStart" /><button type="button" class="sx-now" data-now="rsStart">ตอนนี้</button></span></label>
+          <label class="sx-f">Model
+            <input id="rsModel" class="ls-in" list="rsModelList" autocomplete="off" maxlength="60" placeholder="รุ่นที่ผลิตอยู่" /></label>
+        </div>
+        <div class="sx-step">
+          <div class="sx-step-h"><span class="sx-num">2</span> ปัญหาที่พบ <span class="sx-req">*</span></div>
+          <div class="sx-pick ls-issues" id="rsProbChips"></div>
+          <textarea id="rsProb" rows="2" maxlength="300" placeholder="แตะเลือกด้านบน (เลือกได้หลายอย่าง) หรือพิมพ์อาการใหม่"></textarea>
+          <div class="ls-hint">อาการใหม่ที่พิมพ์ ครั้งหน้าจะขึ้นเป็นปุ่มให้แตะเอง</div>
+        </div>
+        <label class="sx-f ls-who"><span class="sx-lbl">ผู้แจ้ง <span class="sx-req">*</span></span>
+          <input id="rsName" list="nameList" autocomplete="off" placeholder="ชื่อของคุณ" /></label>
+      </section>
+
+      <section class="ls-part ls-part-tech">
+        <div class="ls-part-h"><span>🔧 เทคนิค</span><small>ช่างเติมตอนซ่อม (For technician) — Production แจ้งก่อนได้ เว้นส่วนนี้ไว้</small></div>
+        <div class="sx-row">
+          <label class="sx-f">เลขพนักงานช่าง (username)
+            <input id="rsTechNo" class="ls-in" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="เช่น 025887" /></label>
+          <div class="sx-f ls-techname"><span>ชื่อช่าง</span><b id="rsTechName" class="ls-tn">—</b></div>
+        </div>
+        <div class="sx-row">
+          <label class="sx-f">เริ่มซ่อม (Start)
+            <span class="sx-time"><input type="time" id="rsFixStart" /><button type="button" class="sx-now" data-now="rsFixStart">ตอนนี้</button></span></label>
+          <label class="sx-f">ซ่อมเสร็จ (End)
+            <span class="sx-time"><input type="time" id="rsFixEnd" /><button type="button" class="sx-now" data-now="rsFixEnd">ตอนนี้</button></span></label>
+        </div>
+        <div class="sx-step">
+          <div class="sx-step-h"><span class="sx-num">🔧</span> การแก้ปัญหา</div>
+          <div class="sx-pick ls-issues" id="rsFixChips"></div>
+          <textarea id="rsFix" rows="2" maxlength="300" placeholder="แตะเลือกด้านบน หรือพิมพ์วิธีแก้ใหม่"></textarea>
+        </div>
+        <label class="sx-f ls-qty" id="rsIronWrap">จำนวนที่ใช้งาน (Iron short)
+          <input type="number" id="rsIron" min="0" inputmode="numeric" placeholder="ถ้ามี" /></label>
+      </section>
+      <div class="ls-err" id="rsErr"></div>
+    </div>
+    <div class="modal-foot sx-foot">
+      <button type="button" class="btn-ghost ls-del hidden" id="rsDel">ลบ</button>
+      <span class="ls-sp"></span>
+      <button type="button" class="btn-ghost" data-close="rsModal">ยกเลิก</button>
+      <!-- ไลน์ที่มี Pop up (SIS): ใบที่ยังไม่มีช่าง = ปุ่มรับงาน · ช่างรับแล้ว = ปุ่มซ่อมเสร็จ → เปิดกล่องของ lsalert.js -->
+      <button type="button" class="btn-primary ls-act hidden" id="rsAct"></button>
+      <button type="button" class="btn-primary" id="rsSave">บันทึก</button>
+    </div>
+  </div>
+</div>
+<datalist id="rsModelList"></datalist>
+
+<!-- ====== Export CSV หน้าตาเดียวกับชีตเดิม ====== -->
+<div id="expModal" class="modal hidden">
+  <div class="modal-card sx-form ls-form ls-exp">
+    <div class="modal-head">
+      <div><h3>⬇️ Export CSV</h3><div class="ls-sub" id="exSub">คอลัมน์เดียวกับชีต "Daily OEE Loss IEE - Loss" — วางต่อท้ายชีตเดิม ชีตสรุปคำนวณต่อได้เลย</div></div>
+      <button class="modal-x" data-close="expModal" type="button">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="sx-row">
+        <label class="sx-f">ตั้งแต่วันที่<input type="date" id="exFrom" /></label>
+        <label class="sx-f">ถึงวันที่<input type="date" id="exTo" /></label>
+      </div>
+      <label class="sx-f"><span id="exLineL">ไลน์</span><select id="exLine" class="ls-sel"><option value="">ทุกไลน์ของ AUTOMATION</option></select></label>
+      <!-- ใส่แล้ว / ยังไม่ใส่ (8 ต.ค. 2026) — ROBOT SOLDERING ไม่มีข้อมูลจากเครื่อง ซ่อนช่องนี้ -->
+      <label class="sx-f" id="exRowsF">แถวที่เอาออก<select id="exRows" class="ls-sel">
+        <!-- ค่าเริ่ม = ทั้งหมด (8 ต.ค. 2026 หน้างาน: "export ออกมาทั้งหมด ถ้าไม่มีกรอกให้เป็น Unknow") -->
+        <option value="all" selected>ทั้งหมด (เหมือนบนจอ) — ที่ยังไม่ใส่สาเหตุลงเป็น Unknow</option>
+        <option value="filled">เฉพาะที่ใส่สาเหตุแล้ว</option>
+        <option value="empty">เฉพาะที่ยังไม่ได้ใส่สาเหตุ</option>
+      </select></label>
+      <p class="ls-hint" id="exHint">เวลาของแถวที่จับคู่กับเครื่องแล้ว = เวลาจากเครื่อง (แม่นกว่าที่พิมพ์) · วันที่เป็นวันของกะ (ตัด 07:00) เหมือนชีตเดิม</p>
+    </div>
+    <div class="modal-foot sx-foot">
+      <span class="ls-sp"></span>
+      <button type="button" class="btn-ghost" data-close="expModal">ปิด</button>
+      <a class="btn-primary ls-dl" id="exGo" href="#">⬇️ ดาวน์โหลด</a>
+    </div>
+  </div>
+</div>
+
+<!-- ====== เพิ่มเครื่องของไลน์ (25 พ.ย. 2026) — หน้างาน: "ด้านข้างของ LINE STOP ทุก ZONE ทำให้สามารถเพิ่มเครื่องได้ไหม เห็น LEADER ขึ้นไป"
+     เครื่องที่เพิ่มที่นี่ใช้ใน Line Stop อย่างเดียว (ไม่เข้าใบ Daily/PM) · line_stop.js /api/linestop/machine ====== -->
+<div id="mcModal" class="modal hidden">
+  <div class="modal-card sx-form ls-form ls-mcm">
+    <div class="modal-head">
+      <div><h3>➕ เพิ่มเครื่อง</h3><div class="ls-sub">เครื่องที่เพิ่มที่นี่ใช้ในหน้าแจ้งหยุดเท่านั้น — ไม่เข้าใบ Daily / PM</div></div>
+      <button class="modal-x" data-close="mcModal" type="button">✕</button>
+    </div>
+    <div class="modal-body" id="mcBody"></div>
+    <div class="modal-foot sx-foot">
+      <span class="ls-sp"></span>
+      <button type="button" class="btn-ghost" data-close="mcModal">ปิด</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== เข้าสู่ระบบ (26 ต.ค. 2026) — ไม่บังคับ: ไม่ล็อกอินก็บันทึกได้เหมือนเดิม · ล็อกอิน = ชื่อผู้บันทึกเป็นชื่อบัญชี
+     หน้างาน: "production ไม่ได้เข้าสู่ระบบในหน้า Production หรอ" · token ใช้ร่วมกับ /setup (sessionStorage.dcm_token) · สมัครบัญชีที่หน้า /setup -->
+<div id="loginScreen" class="login-screen ls-login hidden"><div data-lang-switch class="login-lang"></div>
+  <div class="login-card">
+    <button type="button" id="loginClose" class="ls-login-x" title="ปิด">✕</button>
+    <div class="login-logo">🛑</div>
+    <h1>Line Stop</h1>
+    <p class="login-sub">เข้าสู่ระบบสำหรับ <b>Production / ช่าง / Engineer</b><br>ชื่อผู้บันทึกขึ้นเองจากบัญชี — ไม่ล็อกอินก็บันทึกได้ (พิมพ์ชื่อเอง)</p>
+    <div id="loginBox">
+      <label for="loginName">ชื่อผู้ใช้งาน</label>
+      <input id="loginName" type="text" placeholder="เลขพนักงาน" autocomplete="username" />
+      <label for="loginPass">รหัสผ่าน</label>
+      <input id="loginPass" type="password" placeholder="ใส่รหัสผ่าน" autocomplete="current-password" />
+      <button id="loginBtn">เข้าสู่ระบบ</button>
+      <div id="loginErr" class="login-err"></div>
+      <button type="button" id="prodRegOpen" class="link-btn ls-reg-link">🏭 ยังไม่มีบัญชี — สมัครบัญชี Production</button>
+    </div>
+    <!-- สมัครในหน้าต่างนี้เลย (26 พ.ย. 2026 หน้างาน: "link สมัครมั่วไปหมดกดสมัครไปไหนก็ไม่รู้") — เดิมลิงก์ไปหน้า /setup แล้วต้องหาปุ่มสมัครเอง
+         POST /api/auth/register dept:"PROD" zone = พื้นที่ของหน้านี้ · รอ SENIOR / LEADER ของ Production พื้นที่นี้อนุมัติ (หน้า /setup → คน Production) -->
+    <div id="regBox" hidden>
+      <p class="login-sub">สมัครบัญชี <b>Production</b> ของพื้นที่ <b id="regZone"></b><br>ใช้เลขพนักงานเป็นชื่อผู้ใช้ · รอ SENIOR / LEADER ของ Production อนุมัติ</p>
+      <label for="regName">เลขพนักงาน</label>
+      <input id="regName" type="text" inputmode="numeric" placeholder="เช่น 015560" autocomplete="username" />
+      <label for="regReal">ชื่อจริง</label>
+      <input id="regReal" type="text" placeholder="ชื่อต้น ไม่ต้องใส่นามสกุล (มีในทะเบียนแล้วเว้นได้)" maxlength="30" />
+      <label for="regPass">ตั้งรหัสผ่าน</label>
+      <input id="regPass" type="password" placeholder="อย่างน้อย 4 ตัว" autocomplete="new-password" />
+      <label for="regPass2">ยืนยันรหัสผ่าน</label>
+      <input id="regPass2" type="password" placeholder="พิมพ์รหัสผ่านอีกครั้ง" autocomplete="new-password" />
+      <button id="registerBtn">สมัคร</button>
+      <div id="regErr" class="login-err"></div>
+      <button type="button" id="regBack" class="link-btn ls-reg-link">← กลับไปเข้าสู่ระบบ</button>
+    </div>
+  </div>
+</div>
+
+<datalist id="nameList"></datalist>
+
+<script src="/ui.js"></script>
+<script src="/appver.js"></script>
+<script src="linestop.js"></script>
+<!-- รถส่งของ: แถบตำแหน่งรถ + เรียกรถ (25 พ.ย. 2026 · เฉพาะ AUTOMATION · docs/robot.md) -->
+<script src="/lsrobot.js"></script>
+<!-- ถามข้อมูล V7 — วงกลมมุมขวาล่าง (askbot.js · ask_v7.js · docs/ask-v7.md) -->
+<script src="/askbot.js" defer></script>
+<!-- ปุ่มเข้า/ออกจากระบบมุมขวาบน ทุกหน้า (16 พ.ย. 2026) -->
+<!-- Pop up แจ้งเครื่องหยุด รอช่างรับงาน (24 พ.ย. 2026 · พื้นที่ที่เปิด alert เช่น SIS) -->
+<script src="/lsalert.js" defer></script>
+<script src="/userbar.js" defer></script>
+</body>
+</html>

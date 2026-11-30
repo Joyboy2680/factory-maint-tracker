@@ -1,0 +1,2463 @@
+:root{
+  --bg:#f1f5f9; --panel:#ffffff; --ink:#0f172a; --muted:#64748b;
+  --line:#e2e8f0; --brand:#2563eb; --brand-d:#1d4ed8;
+  --sidebar:#0f172a; --sidebar-ink:#cbd5e1;
+  /* ระดับความจางของตัวอักษร: ink (เข้มสุด) > muted > ghost (จางสุด)
+     ghost = ตัวบอกสถานะจางๆ เช่น "·" ที่แปลว่ายังไม่ทำ และข้อความ "ไม่มีข้อมูล"
+     ธีมสว่างต้องใช้สีเข้มกว่าธีมมืด ไม่งั้นตัวอักษรจะจมหายไปกับพื้นขาว */
+  --ghost:#7c8ba1;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--ink);}
+.hidden{display:none !important;}
+button{font-family:inherit;cursor:pointer;}
+input,select,textarea{font-family:inherit;font-size:14px;}
+
+/* ===== Login ===== */
+.login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#1e3a8a,#2563eb);position:relative;overflow:hidden;}
+/* พื้นหลังขยับ — วงกลมเบลอลอยไปมา (ใช้ ::before/::after ไม่ต้องแก้ HTML) */
+.login-screen::before,.login-screen::after{content:"";position:absolute;border-radius:50%;
+  filter:blur(70px);opacity:.5;pointer-events:none;z-index:0;}
+.login-screen::before{width:420px;height:420px;background:#60a5fa;top:-120px;left:-100px;
+  animation:lgFloat1 18s ease-in-out infinite;}
+.login-screen::after{width:360px;height:360px;background:#a78bfa;bottom:-110px;right:-90px;
+  animation:lgFloat2 22s ease-in-out infinite;}
+@keyframes lgFloat1{0%,100%{transform:translate(0,0) scale(1);}
+  33%{transform:translate(60px,50px) scale(1.12);}66%{transform:translate(-40px,30px) scale(.92);}}
+@keyframes lgFloat2{0%,100%{transform:translate(0,0) scale(1);}
+  33%{transform:translate(-50px,-40px) scale(.9);}66%{transform:translate(40px,-60px) scale(1.15);}}
+.login-card{position:relative;z-index:2;}
+@media(prefers-reduced-motion:reduce){.login-screen::before,.login-screen::after{animation:none;}}
+.login-card{background:#fff;border-radius:18px;padding:40px;width:380px;box-shadow:0 20px 60px rgba(0,0,0,.3);}
+.login-logo{font-size:48px;text-align:center;}
+.login-card h1{font-size:22px;text-align:center;margin:8px 0 4px;}
+.login-sub{text-align:center;color:var(--muted);font-size:14px;margin-bottom:22px;}
+.login-card label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px;}
+.login-card input{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:10px;}
+.login-card input:focus{outline:none;border-color:var(--brand);}
+#loginBtn,#registerBtn{width:100%;margin-top:22px;padding:12px;background:var(--brand);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;}
+#loginBtn:hover,#registerBtn:hover{background:var(--brand-d);}
+.login-err{color:#dc2626;font-size:13px;text-align:center;margin-top:10px;min-height:18px;}
+.back-home{display:block;text-align:center;margin-top:14px;color:#64748b;font-size:13px;text-decoration:none;}
+.back-home:hover{color:#2563eb;}
+
+/* ===== Layout =====
+ * กรอบแอปสูง "เท่าจอพอดี" ทุกขนาดหน้าจอ — เลื่อนได้เฉพาะ .content ข้างใน
+ * แถบเมนู/หัวเรื่องจึงอยู่กับที่ ไม่ต้องเลื่อนขึ้นไปหาเมนูแล้วเลื่อนกลับลงมา (18 ก.ย. 2026)
+ * ⚠ ใช้ 100dvh ไม่ใช่ 100vh — บนมือถือ 100vh นับรวมแถบที่อยู่ของเบราว์เซอร์ที่ซ่อน ๆ โผล่ ๆ ด้วย
+ *   ท้ายจอจึงโดนบังอยู่ตลอด (ปุ่มบันทึกหายไปใต้แถบ) · บรรทัด 100vh ข้างบนไว้ให้เบราว์เซอร์เก่า
+ * ⚠ overflow:hidden ที่ .app คือตัวที่ทำให้ body ไม่เลื่อน — เอาออกแล้วจะกลับไปเลื่อนทั้งหน้าเหมือนเดิม
+ * ⚠ ลูกของ flex ต้องมี min-height:0 ด้วย ไม่งั้นมันยืดตามเนื้อหาแทนที่จะเลื่อนข้างใน */
+.app{display:flex;height:100vh;height:100dvh;overflow:hidden;}
+.sidebar{width:230px;background:var(--sidebar);color:var(--sidebar-ink);display:flex;flex-direction:column;flex-shrink:0;min-height:0;}
+.brand{display:flex;align-items:center;gap:10px;padding:20px;border-bottom:1px solid rgba(255,255,255,.08);}
+.brand-icon{font-size:26px;}
+.brand-text{font-weight:700;color:#fff;line-height:1.1;font-size:15px;}
+/* เมนูเลื่อนในตัวเอง — จอเตี้ย (โน้ตบุ๊ก 768px / จอตั้งแนวนอน) เมนูยาวกว่าแถบข้างได้ */
+.nav{flex:1;min-height:0;overflow-y:auto;padding:14px 10px;display:flex;flex-direction:column;gap:4px;}
+.nav-item{display:flex;align-items:center;gap:11px;padding:11px 14px;background:none;border:none;color:var(--sidebar-ink);
+  border-radius:9px;font-size:14.5px;text-align:left;width:100%;transition:.15s;}
+.nav-item:hover{background:rgba(255,255,255,.07);color:#fff;}
+.nav-item.active{background:var(--brand);color:#fff;font-weight:600;}
+.nav-ic{font-size:17px;}
+.nav-future{margin-top:18px;padding:10px 14px;font-size:11.5px;color:#475569;border:1px dashed #334155;border-radius:8px;}
+.sidebar-foot{padding:16px;border-top:1px solid rgba(255,255,255,.08);}
+.user-chip{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.user-dot{width:9px;height:9px;border-radius:50%;background:#22c55e;flex-shrink:0;}
+.user-name{color:#fff;font-weight:600;font-size:14px;}
+.user-ip{font-size:12px;color:#64748b;}
+.live-status{font-size:12px;color:#22c55e;margin-bottom:10px;}
+.live-status.off{color:#ef4444;}
+.logout-btn{width:100%;padding:8px;background:rgba(255,255,255,.08);color:#fff;border:none;border-radius:8px;font-size:13px;}
+.logout-btn:hover{background:rgba(239,68,68,.25);}
+
+.content{flex:1;min-width:0;min-height:0;padding:26px 30px;overflow:auto;-webkit-overflow-scrolling:touch;}
+.page-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;}
+.page-head h2{font-size:22px;}
+.filters{display:flex;gap:9px;align-items:center;flex-wrap:wrap;}
+.filters select{padding:8px 11px;border:1.5px solid var(--line);border-radius:9px;background:#fff;}
+.btn-primary{padding:9px 16px;background:var(--brand);color:#fff;border:none;border-radius:9px;font-weight:600;font-size:14px;}
+.btn-primary:hover{background:var(--brand-d);}
+.btn-export{padding:9px 14px;background:#16a34a;color:#fff;border:none;border-radius:9px;font-weight:600;font-size:13.5px;}
+.btn-export:hover{background:#15803d;}
+/* Approve All ข้างนอกของรายการทั้งหมด (14 ต.ค. 2026) — สีน้ำเงิน แยกจาก Export (เขียว) */
+.btn-approve-all{padding:9px 14px;background:#2563eb;color:#fff;border:none;border-radius:9px;font-weight:700;font-size:13.5px;cursor:pointer;}
+.btn-approve-all:hover{background:#1d4ed8;}
+.btn-approve-all:disabled{opacity:.6;cursor:wait;}
+.btn-approve-all[hidden]{display:none;}
+.btn-ghost{padding:9px 16px;background:#f1f5f9;color:var(--ink);border:none;border-radius:9px;font-weight:500;}
+.btn-danger{padding:9px 16px;background:#dc2626;color:#fff;border:none;border-radius:9px;font-weight:600;}
+
+/* ===== Stat cards ===== */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:24px;}
+.stat-card{background:var(--panel);border-radius:14px;padding:18px;border-left:5px solid var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.06);cursor:pointer;transition:.15s;}
+.stat-card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.1);}
+.stat-name{font-size:14px;color:var(--muted);font-weight:600;}
+.stat-num{font-size:34px;font-weight:700;margin-top:4px;}
+.stat-unit{font-size:13px;color:var(--muted);}
+
+/* ===== Panel / bar chart ===== */
+.panel{background:var(--panel);border-radius:14px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.panel-head{margin-bottom:18px;}
+.panel-head h3{font-size:16px;}
+.bar-chart{display:flex;flex-direction:column;gap:13px;}
+.bar-row{display:flex;align-items:center;gap:12px;}
+.bar-label{width:90px;font-size:13.5px;font-weight:600;flex-shrink:0;}
+.bar-track{flex:1;background:#f1f5f9;border-radius:7px;height:26px;position:relative;overflow:hidden;}
+.bar-fill{height:100%;border-radius:7px;transition:width .5s;min-width:2px;}
+.bar-val{width:42px;text-align:right;font-weight:700;font-size:14px;}
+
+/* ===== Calendar ===== */
+.cal-nav{display:flex;align-items:center;gap:8px;}
+.cal-btn{padding:7px 13px;background:#fff;border:1.5px solid var(--line);border-radius:8px;font-size:15px;font-weight:600;}
+.cal-btn:hover{background:#f1f5f9;}
+.cal-today{font-size:13px;}
+.cal-nav h2{margin-left:8px;}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px;}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:13px;}
+.legend-dot{width:13px;height:13px;border-radius:4px;}
+.calendar{background:var(--panel);border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.cal-weekdays{display:grid;grid-template-columns:repeat(7,1fr);background:#5b9bd5;}
+.wd{padding:11px;text-align:center;color:#fff;font-weight:600;font-size:14px;}
+.wd.sun,.wd.sat{background:rgba(0,0,0,.06);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);}
+/* ความสูงช่องผูกกับความสูงจอ — ปฏิทิน 6 แถวจะได้จบในหน้าเดียวบนจอเตี้ย (โน้ตบุ๊ก 768px)
+   เดิมตายตัว 108px = 6 แถว 648px + หัวตาราง + แถบหัวเรื่อง ล้นจอทุกครั้ง (18 ก.ย. 2026)
+   ⚠ เป็น min-height วันที่มีใบเช็คเยอะยังดันช่องสูงขึ้นได้ตามเดิม ไม่ได้ตัดข้อมูลทิ้ง */
+.cal-cell{min-height:clamp(66px,11.5vh,108px);border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:7px;cursor:pointer;transition:.12s;position:relative;}
+.cal-cell:hover{background:#f8fafc;}
+.cal-cell.other{background:#fafbfc;}
+.cal-cell.today{background:#eff6ff;}
+.cal-date{font-size:15px;font-weight:600;text-align:right;color:#334155;
+  display:flex;align-items:center;justify-content:space-between;gap:4px;}
+/* ป้ายนับรูป — ใช้ทั้งมุมช่องปฏิทิน, หัวการ์ดในหน้าต่างรายวัน และแถวเครื่องของ PM
+   เป็นปุ่มจริง (กดดูรูป) แต่ต้องไม่ลากความสูงของช่องปฏิทิน จึงคุมความสูงไว้ */
+.shot-count{font-size:10.5px;font-weight:700;line-height:1;padding:3px 5px;border-radius:6px;
+  background:#fffbeb;color:#b45309;border:1px solid #fcd34d;cursor:zoom-in;flex:none;
+  white-space:nowrap;}
+.shot-count:hover{background:#fef3c7;border-color:#f59e0b;}
+.shot-count:focus-visible{outline:2px solid var(--brand);outline-offset:1px;}
+.cal-cell.other .cal-date{color:var(--ghost);}
+.cal-cell.today .cal-date{color:var(--brand);}
+.cal-cell.sun .cal-date{color:#dc2626;}
+.cal-events{display:flex;flex-direction:column;gap:3px;margin-top:5px;}
+.cal-ev{font-size:11px;color:#fff;padding:2px 6px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;}
+.cal-more{font-size:11px;color:var(--muted);font-weight:600;}
+/* ปฏิทินพื้นที่เครื่องเยอะ (24 พ.ย. 2026 — FCT 260 เครื่อง) — แถวสรุปแทนคำอธิบายสี + ช่องวันเป็นตัวเลข k/ทั้งหมด */
+.cal-sum{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;font-size:13.5px;color:var(--ink);}
+.cal-sum b{font-weight:800;font-variant-numeric:tabular-nums;}
+.cal-sum-ng{color:#b91c1c;font-weight:700;}
+.cal-sum-hint{color:var(--muted);font-size:12.5px;}
+.cal-cnt{display:flex;align-items:baseline;gap:2px;line-height:1.1;color:#15803d;}
+.cal-cnt b{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;}
+.cal-cnt small{font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cal-bar{height:5px;border-radius:3px;background:#e2e8f0;overflow:hidden;}
+.cal-bar span{display:block;height:100%;border-radius:3px;background:#22c55e;}
+.cal-cnt.full b{color:#15803d;}
+.cal-ngc{font-size:11px;font-weight:800;color:#b91c1c;white-space:nowrap;}
+body.dark .cal-cnt,body.dark .cal-cnt.full b{color:#4ade80;}
+body.dark .cal-bar{background:#243041;}
+body.dark .cal-ngc,body.dark .cal-sum-ng{color:#fca5a5;}
+@media (max-width:560px){.cal-cnt small{display:none;}.cal-cnt b{font-size:15px;}.cal-ngc{font-size:10px;}}
+
+/* ===== Table ===== */
+.table-wrap{background:transparent;border-radius:14px;overflow:auto;}
+.data-table{width:100%;border-collapse:collapse;}
+.data-table th{background:#f8fafc;text-align:left;padding:13px 16px;font-size:13px;color:var(--muted);border-bottom:2px solid var(--line);}
+.data-table td{padding:12px 16px;border-bottom:1px solid var(--line);font-size:14px;}
+.data-table tr:hover td{background:#f8fafc;}
+.tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;color:#fff;font-weight:600;}
+.row-edit{padding:5px 11px;background:#f1f5f9;border:none;border-radius:7px;font-size:13px;}
+.row-edit:hover{background:var(--brand);color:#fff;}
+
+/* ===== Modal ===== */
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px;}
+.modal-card{background:#fff;border-radius:16px;width:460px;max-width:100%;max-height:90vh;max-height:90dvh;display:flex;flex-direction:column;overflow:hidden;}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line);}
+.modal-head h3{font-size:18px;}
+.modal-x{background:none;border:none;font-size:20px;color:var(--muted);}
+.modal-body{padding:20px 22px;overflow:auto;min-height:0;}
+.modal-body label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px;}
+.modal-body label:first-child{margin-top:0;}
+.modal-body input,.modal-body select,.modal-body textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:9px;}
+.modal-body input:focus,.modal-body select:focus,.modal-body textarea:focus{outline:none;border-color:var(--brand);}
+.modal-foot{display:flex;gap:10px;align-items:center;padding:16px 22px;border-top:1px solid var(--line);}
+.spacer{flex:1;}
+.day-rec{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;border-left:5px solid #ccc;cursor:pointer;}
+.day-rec:hover{background:#f8fafc;}
+.day-rec-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+.day-rec-toggle{cursor:pointer;gap:8px;user-select:none;}
+.day-rec-caret{font-size:11px;color:var(--muted);transition:transform .18s;margin-right:2px;flex-shrink:0;}
+.day-rec.collapsed .day-rec-caret{transform:rotate(-90deg);}
+.day-rec-machine{font-weight:700;flex:1;}
+.day-rec-collapse{overflow:hidden;transition:max-height .22s ease,opacity .18s;max-height:2000px;opacity:1;}
+.day-rec.collapsed .day-rec-collapse{max-height:0;opacity:0;margin:0;}
+.day-rec-type{font-size:12px;color:var(--muted);}
+.day-rec-detail{font-size:13.5px;color:#334155;}
+.day-rec-op{font-size:12px;color:var(--muted);margin-top:4px;}
+.day-empty{text-align:center;color:var(--muted);padding:20px;}
+
+/* ===== Online presence panel ===== */
+.online-panel{margin-top:16px;padding:12px;background:rgba(255,255,255,.04);border-radius:10px;}
+.online-head{font-size:12px;font-weight:700;color:#94a3b8;margin-bottom:9px;text-transform:none;}
+.online-list{display:flex;flex-direction:column;gap:7px;max-height:180px;overflow:auto;}
+.online-item{display:flex;align-items:center;gap:7px;font-size:12.5px;}
+.online-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;flex-shrink:0;box-shadow:0 0 0 2px rgba(34,197,94,.25);}
+.online-name{color:#e2e8f0;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.online-ip{color:#64748b;font-size:11px;margin-left:auto;flex-shrink:0;}
+
+/* ===== Recorder / edit info in modal ===== */
+.recorded-by{padding:10px 12px;background:#f1f5f9;border-radius:9px;font-weight:600;color:#334155;}
+.edit-info-wrap{margin-top:12px;}
+.edit-info{font-size:12.5px;color:#64748b;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:9px 11px;}
+.day-rec-edit{font-size:11.5px;color:#b45309;margin-top:3px;}
+
+/* ===== Checklist modal ===== */
+.modal-wide{width:680px;max-width:96vw;}
+.form-row{display:flex;gap:14px;}
+.form-col{flex:1;}
+.checklist-head{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;font-weight:700;font-size:14px;}
+/* หัวรายการตรวจเช็ค — ติดด้านบนขณะเลื่อนดูข้อท้าย ๆ */
+/* top:-20px + padding-top:30px — ซ่อนขอบบน 20px ไว้เหนือจอ
+   เท่ากับ padding-top ของ .modal-body กันรายการที่เลื่อนขึ้นไปโผล่เหนือแถบ
+   margin-top ติดลบ 20 เพื่อให้ระยะห่างตอนยังไม่เลื่อนเท่าเดิม */
+.chk-sticky{position:sticky;top:-20px;z-index:4;background:#fff;
+  margin:-4px -22px 8px;padding:30px 22px 10px;
+  box-shadow:0 8px 12px -10px rgba(15,23,42,.45);}
+body.dark .chk-sticky{background:var(--panel);}
+.chk-prog{margin-top:8px;}
+.cp-bar{height:7px;border-radius:99px;background:#e2e8f0;overflow:hidden;}
+body.dark .cp-bar{background:var(--panel2);}
+/* ยืดด้วย transform ไม่ใช่ width — เบราว์เซอร์ไม่ต้องคำนวณ layout ใหม่ทุกเฟรม
+   มุมโค้งอยู่ที่ .cp-bar (overflow:hidden) อยู่แล้ว */
+.cp-fill{height:100%;width:100%;transform:scaleX(0);transform-origin:left center;
+  background:linear-gradient(90deg,#3b82f6,#22c55e);transition:transform .28s ease;}
+.cp-fill.done{background:#16a34a;}
+.cp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:5px;}
+.cp-text{font-size:12.5px;font-weight:700;color:var(--muted);}
+.cp-text b{color:var(--ink);}
+.cp-text.done{color:#16a34a;}
+.cp-jump{border:1.5px solid var(--brand);background:transparent;color:var(--brand);
+  font-family:inherit;font-size:12px;font-weight:700;padding:5px 11px;border-radius:99px;cursor:pointer;
+  white-space:nowrap;transition:background .15s,color .15s;}
+.cp-jump:hover{background:var(--brand);color:#fff;}
+/* ไฮไลต์ตอนกระโดดมาที่ข้อนั้น — จะได้รู้ว่าตอนนี้อยู่ข้อไหน */
+@keyframes chkFocus{0%{box-shadow:0 0 0 0 rgba(37,99,235,.55);}100%{box-shadow:0 0 0 12px rgba(37,99,235,0);}}
+.chk-row.chk-focus{animation:chkFocus .9s ease-out;}
+.checklist-allbtns{display:flex;gap:7px;}
+.mini-btn{padding:5px 11px;border:1px solid var(--line);background:#fff;border-radius:7px;font-size:12px;font-weight:600;}
+.mini-btn:hover{background:#f1f5f9;}
+.mini-ok{color:#16a34a;border-color:#bbf7d0;}
+/* ไม่ใส่ max-height/overflow — ให้ .modal-body เลื่อนตัวเดียว
+   (เดิมมี scrollbar 2 ชั้นซ้อนกัน หาข้อยาก) — หัวตารางติดไว้ด้วย .chk-sticky */
+.checklist-box{display:flex;flex-direction:column;gap:8px;padding:2px;}
+.chk-row{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fafbfc;}
+.chk-row.row-ng{border-color:#fecaca;background:#fef2f2;}
+.chk-no{width:24px;height:24px;flex-shrink:0;background:#e2e8f0;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#475569;}
+.chk-main{flex:1;min-width:0;}
+.chk-item{font-weight:600;font-size:13.5px;}
+.chk-spec{font-size:11.5px;color:#64748b;margin:2px 0 6px;}
+.chk-spec-label{font-weight:600;color:#475569;}
+.chk-method{color:var(--muted);}
+.chk-value{width:100%;padding:5px 9px;border:1px solid var(--line);border-radius:7px;font-size:12.5px;}
+.chk-results{display:flex;gap:4px;flex-shrink:0;}
+.chk-btn{width:34px;padding:7px 0;border:1.5px solid var(--line);background:#fff;border-radius:8px;font-weight:700;font-size:14px;color:var(--muted);}
+.chk-btn.active{background:#16a34a;border-color:#16a34a;color:#fff;}
+.chk-btn[data-r="X"].active{background:#dc2626;border-color:#dc2626;color:#fff;}
+.chk-btn[data-r="-"].active{background:#64748b;border-color:#64748b;color:#fff;}
+.chk-btn[data-r="⊗"].active{background:#d97706;border-color:#d97706;color:#fff;}
+.ng-badge{padding:6px 12px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;border-radius:8px;font-size:12.5px;font-weight:600;}
+.res-sym{color:#475569;font-weight:700;width:28px;flex-shrink:0;text-align:center;}
+.res-val{color:#2563eb;font-weight:700;width:28px;flex-shrink:0;text-align:center;}
+
+/* ===== Day detail items ===== */
+.day-rec-summary{font-size:12.5px;color:#475569;font-weight:600;}
+.day-items{margin:8px 0;display:flex;flex-direction:column;gap:4px;}
+.day-item{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:12.5px;padding:3px 0;}
+.day-item-name{flex:1;color:#334155;}
+/* รูปย่อของข้อ ในหน้าต่างรายวันของปฏิทิน — กดแล้วเปิดดูทั้งชุด */
+.day-shots{display:inline-flex;gap:3px;flex:none;cursor:zoom-in;}
+.day-shots img{width:26px;height:26px;object-fit:cover;border-radius:5px;
+  border:1.5px solid #f59e0b;display:block;}
+.day-shots:hover img{opacity:.85;}
+.day-shots:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:6px;}
+.day-item-val{color:#64748b;font-size:11.5px;background:#f1f5f9;padding:1px 7px;border-radius:5px;}
+.res-ok{color:#16a34a;font-weight:700;width:28px;flex-shrink:0;}
+.res-ng{color:#dc2626;font-weight:700;width:28px;flex-shrink:0;}
+.res-none{color:var(--ghost);font-weight:700;width:28px;flex-shrink:0;}
+.day-rec-note{font-size:12.5px;color:#475569;margin-top:6px;padding:6px 9px;background:#f8fafc;border-radius:7px;}
+.day-rec-actions{margin-top:8px;}
+.ng-pill{background:#fef2f2;color:#dc2626;border:1px solid #fecaca;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600;}
+.sym-legend{font-size:11.5px;color:#64748b;background:#f8fafc;border-radius:7px;padding:6px 10px;margin-bottom:8px;}
+/* ---- 2-step form (desktop: both visible, buttons hidden) ---- */
+.form-step{display:block;}
+.step-next-btn,.step-back-btn{display:none;}
+.step2-head{display:none;}
+/* Daily / PM ในหน้าต่างบันทึก (5 ต.ค. 2026) — โหมด PM ซ่อนใบ Daily ทั้งก้อน เหลือ เครื่อง + วันที่ + ปุ่มเปิดใบ PM
+ * ⚠ !important จำเป็น: บล็อกมือถือตั้ง .step-next-btn / #formStep2 เป็น display:block ทีหลัง */
+.fm-type{margin:0 0 12px;}
+.fm-pm-info,.fm-pm-go{display:none;}
+.modal-card.fm-pm .fm-pm-info{display:block;margin-top:12px;padding:9px 12px;border-radius:9px;background:#f1f5f9;
+  border:1px solid var(--line);font-size:13px;font-weight:600;color:#334155;}
+.modal-card.fm-pm .fm-pm-go{display:block;width:100%;max-width:340px;margin:16px auto 0;min-height:48px;font-size:16px;}
+.modal-card.fm-pm #formStep2,.modal-card.fm-pm #gotoChecklist,
+.modal-card.fm-pm #modalSave,.modal-card.fm-pm #ngBadge{display:none!important;}
+body.dark .modal-card.fm-pm .fm-pm-info{background:#1a2230;border-color:#2c3849;color:#cbd5e1;}
+.legend-toggle{display:none;width:20px;height:20px;border-radius:50%;border:none;background:#e2e8f0;color:#475569;font-size:12px;font-weight:700;cursor:pointer;margin-left:4px;line-height:1;vertical-align:middle;}
+.legend-toggle:hover{background:#cbd5e1;}
+
+/* ===== Guide images ===== */
+.guide-panel{margin-bottom:12px;border:1px solid var(--line);border-radius:10px;padding:10px;background:#f8fafc;}
+.guide-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;margin-bottom:8px;flex-wrap:wrap;gap:6px;}
+.guide-machine-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+.guide-machine-row label{font-size:13px;font-weight:600;margin:0;}
+.guide-machine-row select{padding:6px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;flex:1;min-width:120px;}
+.guide-machine-row .mini-btn{white-space:nowrap;}
+.mail-form{display:flex;flex-direction:column;gap:8px;}
+.mail-row{display:flex;align-items:center;gap:10px;font-size:13px;}
+.mail-row>span{flex:0 0 150px;font-weight:600;}
+.mail-row input[type=text],.mail-row input[type=password],.mail-row input[type=number]{flex:1;padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;min-width:0;}
+.mail-row input[type=checkbox]{width:18px;height:18px;}
+.mail-btns{display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap;}
+.mail-msg{font-size:13px;font-weight:600;}
+.mail-hint{font-size:12px;color:#64748b;margin-top:8px;line-height:1.5;}
+.pass-machine-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;}
+.pass-machine-row label{font-weight:600;font-size:13px;margin:0;}
+.pass-machine-row select{padding:8px 12px;border:1px solid var(--line);border-radius:8px;font-size:13px;flex:1;min-width:120px;}
+.pass-set-row{display:flex;gap:8px;flex-wrap:wrap;}
+.pass-set-row input{flex:1;min-width:140px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;font-size:13px;}
+.pass-set-row .mini-btn{white-space:nowrap;}
+.pass-qr-wrap{display:flex;gap:18px;align-items:center;margin-top:16px;padding-top:16px;border-top:1px solid var(--line);flex-wrap:wrap;}
+.pass-qr-box{width:200px;height:200px;background:#fff;padding:8px;border-radius:8px;border:1px solid var(--line);flex-shrink:0;}
+.pass-qr-box img,.pass-qr-box canvas{width:100%!important;height:100%!important;}
+.pass-qr-info{flex:1;min-width:200px;}
+.pass-qr-label{font-size:16px;margin-bottom:6px;}
+@media (max-width:560px){.mail-row{flex-direction:column;align-items:stretch;gap:4px;}.mail-row>span{flex:none;}}
+.guide-images{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;}
+.guide-thumb{position:relative;flex-shrink:0;width:96px;}
+.guide-thumb img{width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:pointer;background:#fff;}
+.guide-cap{font-size:10.5px;color:#64748b;margin-top:3px;line-height:1.2;max-width:96px;}
+.guide-del{position:absolute;top:3px;right:3px;width:20px;height:20px;border:none;border-radius:50%;background:rgba(220,38,38,.85);color:#fff;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.guide-edit{position:absolute;top:3px;right:27px;width:20px;height:20px;border:none;border-radius:50%;background:rgba(37,99,235,.9);color:#fff;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.guide-empty{font-size:12px;color:var(--muted);padding:6px;}
+/* เครื่องที่ยังไม่มีรูป: ดึงรูปทั้งหมดจากเครื่องที่ใบเหมือนกัน (20 พ.ย. 2026) — ตัดบรรทัดได้ ไม่ดันกล่องเลื่อนแนวนอน */
+.guide-images>.guide-empty{flex:1 1 100%;min-width:0;}
+.guide-pull{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px;font-size:12.5px;}
+.guide-pull select{min-width:0;max-width:100%;}
+
+/* ===== Lightbox ===== */
+/* ⚠ z-index ต้องสูงกว่า .nice-modal (300) ใน admin.css — ตัวดูรูปเปิดจาก "ในกล่องโต้ตอบ" ได้
+   (ปุ่ม 📷 ดูรูปที่แนบไว้ ของบันทึกเพิ่มเติม) ถ้าต่ำกว่า กล่องจะบังรูป — หน้างานเจอมาแล้ว 4 ก.ย. 2026 */
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:400;padding:20px;}
+.lightbox img{max-width:94vw;max-height:82vh;max-height:82dvh;border-radius:8px;}
+.lightbox-x{position:absolute;top:16px;right:18px;width:42px;height:42px;border:none;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font-size:20px;cursor:pointer;}
+.lightbox-cap{color:#fff;margin-top:14px;font-size:14px;text-align:center;max-width:90vw;}
+/* ลูกศรเลื่อนรูป (โผล่เฉพาะตอนมีหลายรูป) */
+.lightbox-nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:64px;
+  border:none;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-size:34px;
+  line-height:1;cursor:pointer;}
+.lightbox-nav:hover{background:rgba(255,255,255,.26);}
+.lightbox-prev{left:14px;}
+.lightbox-next{right:14px;}
+
+/* ===== QR ===== */
+.qr-wrap{display:flex;justify-content:center;padding:20px;}
+.qr-card{background:#fff;border-radius:16px;padding:30px;box-shadow:0 1px 3px rgba(0,0,0,.08);text-align:center;max-width:420px;}
+.qr-box{display:flex;align-items:center;justify-content:center;min-height:240px;}
+.qr-box img,.qr-box canvas{border-radius:8px;}
+.qr-url{margin-top:16px;font-weight:700;font-size:16px;color:var(--brand);word-break:break-all;}
+.qr-hint{margin-top:12px;font-size:13.5px;color:var(--muted);line-height:1.6;}
+.qr-other{margin-top:14px;font-size:12px;color:var(--muted);}
+.qr-alt{display:inline-block;margin:3px 5px;padding:3px 9px;background:#f1f5f9;border-radius:6px;}
+
+/* ===== Mobile responsive ===== */
+.menu-toggle{display:block;background:rgba(255,255,255,.12);border:none;color:#fff;font-size:20px;width:38px;height:38px;border-radius:8px;cursor:pointer;flex-shrink:0;margin-left:auto;}
+.nav-overlay{display:none;}
+.nav-close{display:none;}
+.menu-toggle:hover{background:rgba(255,255,255,.2);}
+
+/* ===== Desktop collapsed sidebar (icons only) ===== */
+@media (min-width: 861px){
+  .sidebar{transition:width .2s ease;}
+  .sidebar.collapsed{width:60px;}
+  .sidebar.collapsed .brand-text,
+  .sidebar.collapsed .brand-icon,
+  .sidebar.collapsed .nav-item span:not(.nav-ic),
+  .sidebar.collapsed .nav-future,
+  .sidebar.collapsed .online-panel,
+  .sidebar.collapsed .user-chip > div,
+  .sidebar.collapsed .live-status{display:none;}
+  .sidebar.collapsed .nav{padding:14px 0;align-items:center;}
+  .sidebar.collapsed .nav-item{justify-content:center;gap:0;font-size:0;padding:11px 0;width:100%;}
+  .sidebar.collapsed .nav-ic{font-size:20px;margin:0;}
+  .sidebar.collapsed .brand{justify-content:center;padding:16px 8px;}
+  .sidebar.collapsed .menu-toggle{margin-left:0;}
+  .sidebar.collapsed .sidebar-foot{padding:10px 6px;}
+  .sidebar.collapsed .logout-btn{font-size:0;padding:10px 8px;justify-content:center;}
+  .sidebar.collapsed .logout-btn::before{content:"⎋";font-size:18px;}
+  .sidebar.collapsed .user-chip{justify-content:center;}
+}
+@media (max-width: 860px){
+  .app{flex-direction:column;}
+  /* top bar: brand + hamburger (sits BELOW the drawer so the drawer covers it) */
+  .sidebar{width:100%;flex-direction:column;position:relative;z-index:auto;}
+  /* แถบหัวมือถืออยู่กับที่แล้ว (กรอบแอปสูงเท่าจอ) จึงต้องเตี้ยที่สุดเท่าที่ยังกดปุ่ม ☰ ถนัด
+     เดิม padding 20px รอบด้าน = สูง ~70px กินที่ของใบเช็คไปฟรี ๆ ทุกหน้า */
+  .brand{justify-content:space-between;margin:0;position:relative;z-index:1;padding:9px 12px;}
+  .brand-icon{font-size:21px;}
+  .brand-text{font-size:14px;}
+  .menu-toggle{display:block;background:rgba(255,255,255,.12);border:none;color:#fff;font-size:20px;width:40px;height:40px;border-radius:8px;margin-left:auto;}
+  /* when the drawer is open, hide the top hamburger (drawer has its own X) */
+  .sidebar.expanded .menu-toggle{visibility:hidden;}
+
+  /* the menu items become a drawer that slides in from the RIGHT */
+  .sidebar .nav{
+    flex-direction:column;flex-wrap:nowrap;gap:6px;padding:14px;
+    position:fixed;top:0;right:0;bottom:0;
+    width:100%;max-width:340px;height:100vh;height:100dvh;
+    background:var(--sidebar);
+    /* เงาเฉพาะตอนเปิด — ตอนปิดลิ้นชักจอดอยู่ขอบขวานอกจอ เงาเลยเป็นแถบมืดพาดขอบขวาทุกหน้า (27 พ.ย. 2026) */
+    box-shadow:none;
+    transform:translateX(100%);
+    transition:transform .28s cubic-bezier(.4,0,.2,1),box-shadow .28s;
+    overflow-y:auto;z-index:60;display:flex;
+    pointer-events:none;
+    padding-top:64px;
+    /* เผื่อที่ให้แถบล่าง (.sidebar-foot ลอยทับ) — i18n.js วัดความสูงจริงลง --side-foot-h (26 ต.ค. 2026 เดิม 120px ตายตัว เมนูท้าย ๆ จมใต้แถบ) */
+    padding-bottom:calc(var(--side-foot-h,200px) + 12px);
+  }
+  .sidebar.expanded .nav{transform:translateX(0);pointer-events:auto;box-shadow:-8px 0 30px rgba(0,0,0,.4);}
+  /* ปุ่มปิด (X) มุมบนขวาของแผงเมนู */
+  .nav-close{
+    position:fixed;top:14px;right:14px;z-index:67;
+    width:40px;height:40px;border:none;border-radius:8px;cursor:pointer;
+    background:rgba(255,255,255,.12);color:#fff;font-size:22px;line-height:1;
+    display:none;align-items:center;justify-content:center;
+  }
+  .sidebar.expanded .nav-close{display:flex;}
+  .nav-item{width:100%;flex:none;justify-content:flex-start;font-size:15px;padding:13px 16px;}
+
+  /* footer (user + logout) pinned to bottom of the SAME drawer panel */
+  .sidebar .sidebar-foot{
+    position:fixed;right:0;bottom:0;width:100%;max-width:340px;
+    background:var(--sidebar);
+    transform:translateX(100%);
+    transition:transform .28s cubic-bezier(.4,0,.2,1);
+    z-index:62;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;
+    border-top:1px solid rgba(255,255,255,.08);
+    pointer-events:none;
+  }
+  .sidebar.expanded .sidebar-foot{transform:translateX(0);pointer-events:auto;}
+  .sidebar.expanded .nav-future,.sidebar.expanded .online-panel{display:block;}
+  .nav-future,.online-panel{display:none;}
+  .sidebar-foot .user-chip{margin-bottom:0;}
+  .live-status{margin-bottom:0;}
+  .logout-btn{width:auto;padding:8px 14px;}
+
+  /* dark overlay behind the drawer - tappable to close */
+  .nav-overlay{
+    display:block;
+    position:fixed;inset:0;background:rgba(0,0,0,.45);
+    opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity .28s ease;z-index:58;
+  }
+  .sidebar.expanded ~ .nav-overlay{opacity:1;visibility:visible;pointer-events:auto;}
+  /* ⚠ ห้ามใส่ max-height:none กลับมา — เดิมมี แล้วทั้งหน้าเลื่อนทั้งก้อน แถบหัวหายขึ้นไปข้างบน */
+  .content{padding:13px 13px 16px;}
+  .page-head{flex-direction:column;align-items:stretch;gap:8px;margin-bottom:12px;}
+  .page-head h2{font-size:19px;}
+  .filters{flex-wrap:wrap;}
+  .filters select,.filters button{flex:1 1 auto;}
+  .stat-grid{grid-template-columns:repeat(2,1fr);}
+  .modal-wide{width:100vw;max-width:100vw;max-height:100vh;max-height:100dvh;border-radius:0;}
+  /* สเต็ป 1 เนื้อหาน้อย -> กล่องพอดีเนื้อหา ไม่ขาวโล่ง / สเต็ป 2 เต็มจอ */
+  .modal-wide:not(.show-step2){height:auto;margin:auto;border-radius:16px;width:94vw;max-width:420px;}
+  /* ⚠ max-height ด้วย — ".modal-card{max-height:94dvh}" ข้างล่างตัดเหลือ 94% ใบกรอกเลยลอยห่างขอบบน-ล่าง ~25px (23 ต.ค. 2026) */
+  .modal-wide.show-step2{height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;border-radius:0;}
+  .modal:has(.modal-wide.show-step2){padding:0;}
+  .form-row{flex-direction:column;gap:0;}
+  /* ---- 2-step form on mobile ---- */
+  .step-next-btn{display:block;width:100%;max-width:340px;margin:20px auto 0;min-height:54px;font-size:17px;}
+  .step-back-btn{display:inline-flex;align-items:center;gap:4px;background:none;border:none;color:#2563eb;font-size:14px;font-weight:600;padding:4px 0;margin-bottom:10px;cursor:pointer;}
+  .step2-head{display:block;background:#eff6ff;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:14px;color:#1e3a8a;font-weight:600;}
+  /* สเต็ป 1 โชว์ก่อน / สเต็ป 2 ซ่อน — สลับเมื่อ .show-step2 */
+  #formStep2{display:none;}
+  .modal-card.show-step2 #formStep1{display:none;}
+  .modal-card.show-step2 #formStep2{display:block;}
+  /* สเต็ป 1: ซ่อนแถบปุ่มล่างทั้งหมด (เหลือปุ่มเริ่มตรวจเช็ค + ปุ่มปิด ✕ มุมบน)
+     ใช้เฉพาะ modal ที่มีระบบ 2 สเต็ปจริงๆ (:has(#formStep2)) — modal อื่นไม่กระทบ */
+  .modal-card:has(#formStep2):not(.show-step2) .modal-foot{display:none;}
+  /* ซ่อนคำอธิบายยาว + ปุ่มทั้งหมดให้เล็กลง ไม่รก */
+  .modal-wide .sym-legend{display:none;}
+  .modal-wide .sym-legend.show{display:block;}
+  .legend-toggle{display:inline-block;}
+  .modal-wide .checklist-head{flex-direction:column;align-items:stretch;gap:8px;}
+  /* .modal-body บนมือถือก็ยัง padding 22px เท่าเดิม ระยะของ .chk-sticky จึงไม่ต้องแก้ */
+  .cp-jump{font-size:12.5px;padding:7px 12px;}
+  .modal-wide .checklist-head>span{font-size:15px;font-weight:700;}
+  .checklist-allbtns{width:100%;gap:6px;}
+  .checklist-allbtns .mini-btn{flex:1;min-height:36px;font-size:12px;}
+  /* เว้นที่ด้านล่างไม่ให้ปุ่มบันทึกทับรายการ */
+  .modal-wide .modal-body{padding-bottom:16px;}
+  /* ---- touch-friendly checklist ---- */
+  .chk-row,.chk-parent{flex-wrap:wrap;padding:12px;border-radius:12px;}
+  .chk-row{gap:8px;box-shadow:0 1px 3px rgba(0,0,0,.05);margin-bottom:2px;}
+  .chk-no{width:26px;height:26px;font-size:12px;}
+  .chk-item{font-size:15px;font-weight:600;line-height:1.35;}
+  .chk-item-sub{font-size:14px;}
+  .chk-spec{font-size:11.5px;color:var(--muted);}
+  .chk-value{font-size:16px;padding:10px 12px;margin-top:8px;}
+  .chk-results{width:100%;justify-content:stretch;gap:6px;margin-top:10px;}
+  .chk-btn{flex:1;min-height:50px;font-size:17px;border-radius:10px;border-width:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1;}
+  .chk-btn::after{content:attr(data-label);font-size:9.5px;font-weight:600;opacity:.7;}
+  .chk-sub{margin-left:0;border-left:3px solid #c7d2fe;}
+  .chk-item-imgs img{width:52px;height:52px;}
+  .cal-cell{min-height:64px;padding:4px;}
+  .cal-ev{font-size:9px;padding:1px 3px;}
+  .wd{font-size:11px;padding:7px 2px;}
+  .cal-date{font-size:12px;}
+  /* 26 ต.ค. 2026 มือถือ: ปฏิทินกว้างเกินจอ วันเสาร์โดนตัด — 1fr = minmax(auto,1fr) ยืดตามป้าย "📷 24" ที่ห้ามตัดบรรทัด
+     → คอลัมน์เท่ากันเป๊ะ (minmax(0,1fr)) · ป้ายนับรูปลงไปอยู่ใต้เลขวัน */
+  .cal-weekdays,.cal-grid{grid-template-columns:repeat(7,minmax(0,1fr));}
+  .cal-cell{min-width:0;}
+  .cal-date{flex-direction:column-reverse;align-items:flex-end;gap:2px;}
+  .cal-date .shot-count{font-size:9px;padding:2px 3px;}
+  /* แถว ‹ › วันนี้ · ชื่อเดือน · Daily|PM ไม่ตัดบรรทัด = ถ่างหัวหน้าทั้งก้อน → ปุ่ม Daily|PM / "+ บันทึก" หลุดขอบขวา */
+  .cal-nav{flex-wrap:wrap;min-width:0;}
+  .cal-nav h2{flex:1 1 auto;min-width:0;}
+  .data-table{font-size:12.5px;}
+  .data-table th,.data-table td{padding:8px 9px;}
+  .modal-card{max-height:94vh;max-height:94dvh;}
+  /* ปุ่มบันทึกใหญ่ ติดล่างจอ กดง่าย */
+  .modal-wide .modal-foot{position:sticky;bottom:0;background:#fff;box-shadow:0 -2px 10px rgba(0,0,0,.08);padding:10px 14px;gap:8px;}
+  .modal-wide .modal-foot .btn-primary{flex:2;min-height:50px;font-size:17px;}
+  .modal-wide .modal-foot .btn-ghost{flex:1;min-height:50px;}
+  .modal-wide .ng-badge{order:-1;width:100%;}
+}
+@media (max-width: 480px){
+  .stat-grid{grid-template-columns:1fr 1fr;}
+  .legend{font-size:11px;gap:8px;}
+}
+
+/* ===== Sub-items ===== */
+.chk-parent{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;background:#eef2ff;border-radius:8px;margin-top:4px;}
+/* หัวส่วนต่อท้ายใบ Daily — ใบตรวจเช็ค PROBE PIN F-EN-004 (16 ต.ค. 2026) */
+.chk-section{margin:18px 0 6px;padding:10px 12px;border-radius:10px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-weight:800;font-size:14px;line-height:1.4;}
+body.dark .chk-section{background:#2a1a0b;border-color:#7c2d12;color:#fdba74;}
+.chk-parent .chk-no{background:#c7d2fe;color:#3730a3;}
+.chk-subcount{font-size:11px;color:#6366f1;font-weight:600;}
+.chk-sub{margin-left:18px;background:#fff;}
+.chk-no-sub{background:#e0e7ff;color:#4338ca;font-size:11px;width:auto;min-width:30px;padding:0 5px;}
+.chk-item-sub{font-weight:500;font-size:13px;}
+.guide-tag{position:absolute;top:3px;left:3px;background:rgba(37,99,235,.9);color:#fff;font-size:9.5px;padding:1px 5px;border-radius:5px;font-weight:600;}
+.chk-item-imgs{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap;}
+.chk-item-imgs img{width:42px;height:42px;object-fit:cover;border-radius:6px;border:1px solid var(--line);cursor:pointer;}
+
+/* ===== รูปที่ช่างถ่ายตอนตรวจเช็ค (Daily + PM) =====
+ * ต้องดูต่างจาก .chk-item-imgs (รูปคู่มือ) ให้ชัด — รูปคู่มือเป็นกรอบเทาเรียบ
+ * ของช่างเป็นกรอบส้มมีปุ่มลบ จะได้ไม่เผลอคิดว่ารูปตัวอย่างคือรูปที่ตัวเองถ่าย */
+/* ข้อที่กรอกค่าเป็นตัวเลข — บอกให้ถ่ายรูปค่าที่วัดได้ด้วย (ตัวเลขที่พิมพ์เองย้อนตรวจไม่ได้) */
+.chk-shot-hint{margin-top:5px;font-size:11.5px;font-weight:600;color:#b45309;}
+body.dark .chk-shot-hint{color:#fbbf24;}
+/* ช่องในกลุ่มรูปเดียว (SIS ข้อนับ) ที่ไม่ต้องถ่ายเอง — 6 ต.ค. 2026 */
+.chk-shot-ref{margin-top:5px;font-size:11.5px;font-weight:600;color:var(--muted);}
+body.dark .chk-shot-ref{color:#94a3b8;}
+
+/* ===== ข้อระบุตัวตน Jig / Fixture — บังคับกรอก (16 ก.ย. 2026) =====
+ * ต้องดูออกตั้งแต่ยังไม่กดบันทึกว่า "ข้อนี้ข้ามไม่ได้" ไม่ใช่ไปเจอตอนกดบันทึกแล้วโดนตีกลับ
+ * ใช้สีน้ำเงินคนละโทนกับสีส้มของ .chk-shot-hint — คนละกติกา ไม่ควรดูเหมือนกัน */
+.chk-req-hint{margin-top:5px;font-size:11.5px;font-weight:600;color:#1d4ed8;}
+body.dark .chk-req-hint{color:#93c5fd;}
+.chk-req-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;
+  background:#dbeafe;color:#1d4ed8;font-size:10.5px;font-weight:700;vertical-align:middle;}
+body.dark .chk-req-tag{background:#1e3a8a;color:#bfdbfe;}
+/* ช่องยังว่าง = ขอบน้ำเงินกะพริบเบา ๆ · กรอกแล้วกลับเป็นปกติเอง (:not(:placeholder-shown)) */
+/* แถบปุ่มช่วยกรอก — "ใบล่าสุด: FJ-HD-1971" กับ "— ไม่ได้ใช้" แตะแล้วเติมลงช่องเลย
+ * นิ้วหน้างานใส่ถุงมือ ปุ่มจึงสูง 26px ขึ้นไปและเว้นระยะกันกดพลาด */
+.chk-fill-bar{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px;}
+.chk-fill{font-family:inherit;font-size:11.5px;font-weight:600;line-height:1;
+  min-height:26px;padding:0 10px;border:1px solid #bfdbfe;border-radius:999px;
+  background:#eff6ff;color:#1d4ed8;cursor:pointer;}
+.chk-fill:hover{background:#dbeafe;}
+.chk-fill b{font-weight:800;}
+.chk-fill-dash{border-color:var(--line);background:var(--card);color:#64748b;}
+body.dark .chk-fill{border-color:#1e40af;background:#172554;color:#bfdbfe;}
+body.dark .chk-fill-dash{border-color:var(--line);background:var(--card);color:#94a3b8;}
+/* dropdown "เลือกจากที่เคยกรอก" ของข้อระบุตัวตน Jig/Model (28 ก.ย. 2026) — สูงพอกดด้วยถุงมือ */
+.chk-pick{font-family:inherit;font-size:12px;font-weight:700;min-height:30px;max-width:100%;padding:0 10px;
+  border:1px solid #93c5fd;border-radius:999px;background:#fff;color:#1d4ed8;cursor:pointer;}
+body.dark .chk-pick{background:#172554;border-color:#1e40af;color:#bfdbfe;}
+/* แก้ใบ Probe PIN ในหน้า 🛠️ เครื่อง & รายการเช็ค (24 พ.ย. 2026 · app.js probeEdDraw) */
+.pe-box{display:flex;flex-direction:column;gap:10px;}
+.pe-hint{margin:0;font-size:12.5px;color:var(--muted);line-height:1.5;}
+.pe-last{font-size:12px;color:var(--muted);}
+.pe-toggle,.pe-all{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;}
+.pe-toggle small{color:var(--muted);font-size:12px;}
+.pe-items{display:flex;flex-direction:column;gap:8px;}
+.pe-items.pe-dim{opacity:.45;pointer-events:none;}
+.pe-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);}
+.pe-row.pe-off{opacity:.55;}
+.pe-row.pe-off .pe-item{text-decoration:line-through;}
+.pe-no{font-weight:800;font-size:13px;color:var(--brand);padding-top:8px;}
+.pe-fields{display:flex;flex-direction:column;gap:6px;min-width:0;}
+.pe-fields input{width:100%;min-width:0;box-sizing:border-box;}
+.pe-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;}
+.pe-sub{display:grid;grid-template-columns:auto 38px minmax(0,1fr);gap:6px;align-items:center;font-size:13px;}
+.pe-sub .pe-no{padding-top:0;}
+.pe-sub.pe-off .pe-label{text-decoration:line-through;opacity:.6;}
+.pe-use{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:700;padding-top:8px;white-space:nowrap;}
+.pe-note{font-size:11.5px;color:var(--muted);}
+.pe-file{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;border:1px dashed var(--line);border-radius:10px;}
+.pe-file input[type=file]{max-width:100%;}
+/* ข้อ Have / No have = dropdown (25 พ.ย. 2026 · app.js hnPair) — แถวข้อย่อยยังอยู่ในใบ แค่ซ่อน */
+.chk-row.chk-hn-row{display:none;}
+.chk-hn-wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;font-weight:700;font-size:14px;}
+.chk-hn-wrap.hidden{display:none;}
+.chk-hn{font:inherit;font-size:16px;font-weight:700;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--brand,#2563eb);background:var(--panel,#fff);color:inherit;min-width:220px;max-width:100%;}
+.chk-hn.chk-hn-empty{border-color:#f59e0b;}
+body.dark .chk-hn{background:#0b1220;color:#f1f5f9;}
+/* ถ่ายรูป / ติ๊ก รายข้อ + บันทึกให้ เครื่องนี้ / ทั้งพื้นที่ / ทุกใบ (25 พ.ย. 2026) */
+select.pe-mode{align-self:flex-start;max-width:100%;font-size:13px;}
+.pe-mode-fix{font-size:12px;font-weight:700;color:var(--muted);}
+.pe-scope{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:14px;}
+.pe-scope label{display:flex;align-items:flex-start;gap:8px;line-height:1.4;}
+.pe-scope input{margin-top:3px;flex:0 0 auto;}
+@media (max-width:560px){.pe-two{grid-template-columns:minmax(0,1fr);}.pe-row{grid-template-columns:34px minmax(0,1fr);}.pe-use{grid-column:2;padding-top:0;}}
+/* พิมพ์แล้วกรองค่าที่เคยกรอก (24 พ.ย. 2026) — รายการใต้ช่อง แตะเพื่อใช้ */
+.chk-sug{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px;}
+.chk-sug[hidden]{display:none;}
+.chk-sug-i{font-family:inherit;font-size:13px;font-weight:700;min-height:32px;max-width:100%;padding:0 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  border:1px solid #2563eb;border-radius:8px;background:#fff;color:#1d4ed8;cursor:pointer;}
+.chk-sug-i:hover{background:#eff6ff;}
+body.dark .chk-sug-i{background:#172554;border-color:#3b82f6;color:#dbeafe;}
+.chk-textmode .chk-value{border-color:#60a5fa;background:#eff6ff;}
+.chk-textmode .chk-value:not(:placeholder-shown){border-color:var(--line);background:var(--card);}
+body.dark .chk-textmode .chk-value{background:#172554;}
+.shot-bar{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap;align-items:center;}
+.shot-bar:empty{display:none;}
+.shot-add{flex:none;height:28px;padding:0 9px;border:1.5px dashed #f59e0b;border-radius:8px;
+  background:#fffbeb;color:#b45309;font-size:12px;font-weight:600;cursor:pointer;
+  font-family:inherit;line-height:1;transition:.15s;}
+.shot-add:hover:not(:disabled){background:#fef3c7;border-color:#d97706;}
+.shot-add:disabled{opacity:.5;cursor:not-allowed;border-style:solid;}
+.shot-thumb{position:relative;width:44px;height:44px;border-radius:7px;overflow:hidden;
+  border:1.5px solid #f59e0b;flex:none;}
+.shot-thumb img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in;}
+.shot-thumb img:hover{opacity:.85;}
+.shot-del{position:absolute;top:1px;right:1px;width:16px;height:16px;padding:0;border:none;
+  border-radius:50%;background:rgba(15,23,42,.65);color:#fff;font-size:10px;line-height:16px;
+  text-align:center;cursor:pointer;font-family:inherit;}
+.shot-del:hover{background:#dc2626;}
+
+/* เมนูเลือก ถ่ายรูป / เลือกจากไฟล์ — ลอยตามตำแหน่งปุ่มที่กด */
+.shot-menu{position:fixed;z-index:120;background:var(--panel);border:1px solid var(--line);
+  border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.16);padding:4px;min-width:168px;}
+.shot-menu-item{display:block;width:100%;text-align:left;padding:9px 12px;border:none;
+  background:none;font:inherit;font-size:13.5px;border-radius:7px;cursor:pointer;color:var(--ink);}
+.shot-menu-item:hover{background:#f1f5f9;}
+
+/* กล้องในแอป */
+.cam-card{max-width:620px;}
+.cam-body{padding-bottom:6px;}
+.cam-stage{background:#0f172a;border-radius:12px;overflow:hidden;display:flex;
+  align-items:center;justify-content:center;min-height:240px;}
+.cam-stage video,.cam-stage img{width:100%;max-height:60vh;max-height:60dvh;object-fit:contain;display:block;}
+.cam-hint{margin-top:10px;font-size:13px;color:var(--muted);text-align:center;}
+.cam-foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;}
+
+/* ===== Guide upload modal ===== */
+#guideModal .modal-body label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px;}
+#guideModal .modal-body label:first-child{margin-top:0;}
+#guideModal input[type="text"],#guideModal input[type="password"],#guideModal select{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:9px;}
+#guideModal input:focus,#guideModal select:focus{outline:none;border-color:var(--brand);}
+.guide-drop{border:2px dashed #cbd5e1;border-radius:12px;padding:18px;text-align:center;cursor:pointer;background:#f8fafc;transition:.15s;min-height:90px;display:flex;align-items:center;justify-content:center;}
+.guide-drop:hover{border-color:var(--brand);background:#eff6ff;}
+#guideDropText{color:#64748b;font-size:14px;}
+.guide-preview-wrap{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%;}
+.gp-item{position:relative;}
+.gp-item img{width:90px;height:90px;object-fit:cover;border-radius:8px;border:1px solid var(--line);}
+.gp-del{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border:none;border-radius:50%;background:#dc2626;color:#fff;font-size:11px;cursor:pointer;}
+.guide-err{color:#dc2626;font-size:13px;margin-top:10px;min-height:18px;}
+
+/* ============================================================
+   🌙 DARK THEME
+   ============================================================ */
+body.dark{
+  /* ⚠ บอกเบราว์เซอร์ว่าหน้านี้เป็นธีมมืด — ของที่เบราว์เซอร์วาดเองจะได้มืดตาม:
+   * ปฏิทินของช่อง <input type=date/time> (ไอคอนเดิมเป็นสีดำบนพื้นดำ มองไม่เห็นเลย)
+   * รายการที่กางลงมาของ <select> · ช่องติ๊ก · แถบเลื่อน — เขียนทับด้วย css ไม่ได้ ต้องใช้ตัวนี้
+   * (เดิมใส่ไว้เฉพาะ .pm-date / .pm-alldate สองจุด ที่เหลือทั้งเว็บยังสว่างอยู่) */
+  color-scheme:dark;
+  --bg:#0f1520; --panel:#1a2332; --ink:#e5eaf2; --muted:#94a3b8;
+  --line:#2c3849; --brand:#3b82f6; --brand-d:#2563eb;
+  --sidebar:#0a0f18; --sidebar-ink:#cbd5e1;
+  --panel2:#232f42;   /* พื้นรอง (แทน #f1f5f9 / #f8fafc) */
+  --panel3:#1e293b;   /* พื้นรองอ่อน */
+  --ghost:#cbd5e1;    /* ค่าเดิมของธีมมืด — ธีมมืดจึงหน้าตาเหมือนเดิมทุกประการ */
+}
+/* พื้นหลัง/กล่องหลัก */
+body.dark .panel,
+body.dark .modal-card,
+body.dark .login-card,
+body.dark .stat-card,
+body.dark .nice-card,
+body.dark .cal-cell,
+body.dark .data-table{background:var(--panel);color:var(--ink);}
+/* พื้นรอง (เดิมเป็นเทาอ่อน) */
+body.dark .btn-ghost,
+body.dark .bar-track,
+body.dark .row-edit,
+body.dark .recorded-by,
+body.dark .day-item-val,
+body.dark .sym-legend,
+body.dark .day-rec-note,
+body.dark .guide-drop,
+body.dark .data-table th{background:var(--panel2);color:var(--ink);border-color:var(--line);}
+body.dark .data-table tr:hover td,
+body.dark .day-rec:hover,
+body.dark .cal-cell:hover,
+body.dark .cal-btn:hover,
+body.dark .mini-btn:hover,
+body.dark .btn-ghost:hover{background:var(--panel3);}
+/* input / select / ปุ่มพื้นขาว */
+body.dark input,body.dark select,body.dark textarea,
+body.dark .filters select,
+body.dark .cal-btn,
+body.dark .mini-btn,
+body.dark .chk-btn,
+body.dark .login-card input{background:var(--panel2);color:var(--ink);border-color:var(--line);}
+body.dark input::placeholder,body.dark textarea::placeholder{color:#64748b;}
+/* ปุ่มตรวจเช็คตอนเลือก (active) ต้องมีสีในธีมมืด — เขียน override หลัง body.dark .chk-btn */
+body.dark .chk-btn.active{background:#16a34a;border-color:#16a34a;color:#fff;}
+body.dark .chk-btn[data-r="X"].active{background:#dc2626;border-color:#dc2626;color:#fff;}
+body.dark .chk-btn[data-r="-"].active{background:#64748b;border-color:#64748b;color:#fff;}
+body.dark .chk-btn[data-r="⊗"].active{background:#d97706;border-color:#d97706;color:#fff;}
+body.dark option{background:var(--panel2);color:var(--ink);}
+/* ── หน้าบันทึกการตรวจเช็ค ──────────────────────────────────────
+ * แถวรายการทั้งชุดตั้งพื้นสีอ่อนไว้ตายตัว (#fafbfc/#fff/#eef2ff) ไม่ได้ผูกกับตัวแปรธีม
+ * ธีมมืดเลยเหลือแผ่นขาวจ้าอยู่กลางจอ ตัวหนังสือสีอ่อนทับบนพื้นขาว = อ่านไม่ออก
+ * (เห็นชัดสุดบนมือถือ เพราะทั้งหน้าเป็นรายการพวกนี้ล้วน) */
+body.dark .chk-row{background:var(--panel2);border-color:var(--line);}
+body.dark .chk-row.row-ng{background:#3a1d1d;border-color:#7f1d1d;}
+body.dark .chk-no{background:#33425c;color:#cbd5e1;}
+body.dark .chk-spec{color:#9aa8bd;}
+body.dark .chk-spec-label{color:#c3cdda;}
+body.dark .chk-parent{background:#232a44;}
+body.dark .chk-parent .chk-no{background:#3b3f74;color:#c7d2fe;}
+body.dark .chk-subcount{color:#a5b4fc;}
+body.dark .chk-sub{background:var(--panel);border-left-color:#4c4f8a;}
+body.dark .chk-no-sub{background:#343a63;color:#c7d2fe;}
+body.dark .chk-sub-parent{color:#94a3b8;}
+body.dark .chk-item-imgs img{border-color:var(--line);}
+body.dark .mini-btn{background:var(--panel2);color:var(--ink);border-color:var(--line);}
+body.dark .mini-ok{color:#4ade80;border-color:#166534;}
+body.dark .ng-badge{background:#3a1d1d;color:#fca5a5;border-color:#7f1d1d;}
+body.dark .res-sym{color:#cbd5e1;}
+/* ปุ่มถ่ายรูปของช่าง — ส้มอ่อนบนพื้นขาว ธีมมืดต้องกลับด้าน ไม่งั้นตัวหนังสือหาย */
+body.dark .shot-add{background:#3a2c12;border-color:#b45309;color:#fbbf24;}
+body.dark .shot-add:hover:not(:disabled){background:#4a3816;border-color:#f59e0b;}
+/* ตาราง */
+body.dark .data-table td{border-color:var(--line);}
+body.dark .data-table th{border-bottom-color:var(--line);}
+/* ปฏิทิน */
+body.dark .cal-cell{border-color:var(--line);}
+body.dark .cal-head{color:var(--muted);}
+body.dark .cal-cell.other{opacity:.35;}
+body.dark .cal-day{color:var(--ink);}
+/* modal / popup */
+body.dark .modal-head,body.dark .modal-foot{border-color:var(--line);}
+body.dark .nice-cancel{background:var(--panel2);color:var(--ink);}
+body.dark .nice-cancel:hover{background:var(--panel3);}
+body.dark .nice-title{color:var(--ink);}
+body.dark .nice-msg{color:var(--muted);}
+body.dark .nice-list li{background:#3b2f16;color:#fde68a;border-left-color:#a16207;}
+body.dark .nice-list li.nice-more{background:var(--panel2);color:var(--muted);border-left-color:var(--line);}
+/* popup อนุมัติ */
+body.dark .apr-stat{background:var(--panel2);border-color:var(--line);}
+body.dark .apr-ghead{background:linear-gradient(90deg,var(--panel2),transparent);color:var(--ink);}
+body.dark .apr-row{background:var(--panel);border-color:var(--line);}
+body.dark .apr-rhead:hover{background:var(--panel3);}
+body.dark .apr-mname{color:var(--ink);}
+body.dark .apr-body{background:var(--panel3);border-top-color:var(--line);}
+body.dark .apr-badge.miss{background:#4c1d1d;color:#fca5a5;}
+body.dark .apr-badge.part{background:#432f10;color:#fcd34d;}
+body.dark .apr-day{background:#4c1d1d;color:#fca5a5;}
+body.dark .apr-day.part{background:#432f10;color:#fcd34d;}
+body.dark .apr-day.part:hover{background:#57390f;}
+/* หัวข้อกลุ่มการ์ด */
+body.dark .stat-group-head{background:linear-gradient(90deg,var(--panel2),transparent);color:var(--ink);}
+/* แท็ก/ป้าย */
+body.dark .incomplete-tag{background:#432f10;color:#fcd34d;}
+body.dark .edit-info{background:#3b2f16;border-color:#a16207;color:#fde68a;}
+body.dark .role-badge.role-guest{background:var(--panel2);color:var(--muted);}
+body.dark .role-badge.role-member{background:#1e3a5f;color:#93c5fd;}
+body.dark .role-badge.role-leader{background:#432f10;color:#fcd34d;}
+/* login */
+body.dark .login-screen{background:linear-gradient(135deg,#0a0f18,#1e293b);}
+body.dark .login-screen::before{background:#3b82f6;opacity:.32;}
+body.dark .login-screen::after{background:#7c3aed;opacity:.28;}
+body.dark .back-home{color:var(--muted);}
+/* guide */
+body.dark .guide-drop{border-color:var(--line);}
+body.dark .guide-drop:hover{background:var(--panel3);}
+body.dark #guideDropText{color:var(--muted);}
+body.dark .guide-panel{background:var(--panel);border-color:var(--line);}
+body.dark #view-other .guide-head{background:var(--panel2);color:var(--ink);}
+body.dark #view-other .guide-head:hover{background:var(--panel3);}
+
+/* ===== ปุ่มสลับธีม ===== */
+.theme-toggle{background:none;border:none;cursor:pointer;font-size:19px;padding:6px 9px;border-radius:9px;transition:.15s;line-height:1;margin-left:auto;flex:none;}
+.theme-toggle:hover{background:rgba(255,255,255,.12);}
+/* --- จุดที่ตกหล่น --- */
+body.dark .chk-no{background:#2c3849;color:#cbd5e1;}
+body.dark .chk-sub{border-left-color:#3b4a63;}
+body.dark .legend-toggle{background:#2c3849;color:#cbd5e1;}
+body.dark .qr-alt{background:#232f42;color:#cbd5e1;}
+/* แถบ "ชื่อเครื่อง · วันที่" หัวใบเช็คบนมือถือ — ธีมมืดเคยเปลี่ยนแค่สีตัวอักษรให้สว่าง
+ * แต่พื้นยังเป็นฟ้าอ่อน #eff6ff อยู่ ตัวหนังสือเลยจมหายไปเลย ต้องเปลี่ยนพื้นด้วย */
+body.dark .step2-head{background:var(--panel2);color:var(--ink);border:1px solid var(--line);}
+body.dark .modal-wide .modal-foot{background:var(--panel);}
+/* หมายเหตุ: .qr-card / .pass-qr-box คงพื้นขาวไว้ เพราะ QR code ต้องมีพื้นขาวถึงจะสแกนได้ */
+/* --- ข้อความสีเข้มที่อ่านไม่ออกบนพื้นดำ --- */
+body.dark .day-item-name,
+body.dark .day-rec-detail,
+body.dark .cal-date,
+body.dark .recorded-by{color:#dbe3ee;}
+body.dark .day-rec-note,
+body.dark .day-rec-summary,
+body.dark .chk-spec-label,
+body.dark .res-sym,
+body.dark .nav-future,
+body.dark .login-card label,
+body.dark .profile-card label{color:#b9c4d4;}
+body.dark .profile-title{color:#e5eaf2;}
+body.dark .day-rec-machine{color:#e5eaf2;}
+body.dark .day-rec-edit{color:#fbbf24;}
+body.dark .day-rec-caret{color:#64748b;}
+/* --- การ์ดรายการตรวจเช็คใน modal (ที่ยังขาวอยู่) --- */
+body.dark .chk-row{background:#1e2937;border-color:#2c3849;}
+body.dark .chk-row:hover{background:#232f42;}
+body.dark .chk-row.row-ng{background:#3a1d1d;border-color:#7f1d1d;}
+body.dark .chk-sub{background:#232f42;}
+body.dark .chk-parent{background:#1e2b4a;}
+body.dark .chk-no-sub{background:#2a3552;color:#a5b4fc;}
+body.dark .chk-item,body.dark .chk-item-sub{color:#e5eaf2;}
+body.dark .chk-spec{color:#94a3b8;}
+body.dark .chk-value{background:#232f42;color:#e5eaf2;border-color:#2c3849;}
+body.dark .chk-value::placeholder{color:#64748b;}
+body.dark .ng-badge,body.dark .ng-pill{background:#3a1d1d;color:#fca5a5;}
+body.dark .cal-cell.today{background:#1e2b4a;}
+body.dark .emoji-pick.sel{background:#1e3a5f;}
+body.dark .guide-thumb img{background:#232f42;}
+body.dark .modal-body{background:var(--panel);}
+body.dark .chk-legend,body.dark .sym-legend{background:#232f42;color:#cbd5e1;}
+/* หมายเหตุ: .qr-card / .pass-qr-box คงพื้นขาว (QR ต้องมีพื้นขาวถึงสแกนติด) */
+
+/* ============================================================
+   📱 มือถือ: ทำปุ่ม/ช่องกรอกให้ใหญ่พอนิ้วกด + กัน iOS ซูมเอง
+   ============================================================ */
+@media (max-width:640px){
+  /* ตัวหนังสือในช่องกรอก 16px = iOS จะไม่ซูมหน้าจอเองตอนแตะ */
+  input,select,textarea{font-size:16px;}
+  .filters select,.filters input,
+  .mail-row input,.mail-row select{min-height:44px;}
+  /* ปุ่มเล็กๆ ให้กดติดง่ายขึ้น */
+  .theme-toggle{width:38px;height:38px;font-size:17px;}
+  .side-edit-btn{min-width:36px;min-height:36px;padding:6px 9px;}
+  .btn-export,.btn-primary,.btn-ghost{min-height:42px;}
+  .mini-btn{min-height:38px;padding:8px 12px;}
+  /* ปุ่มปิด modal ให้กดง่าย */
+  .modal-x{width:40px;height:40px;font-size:20px;}
+  /* ปฏิทิน: ช่องวันเล็กลงแต่ยังกดได้ */
+  .cal-btn{min-width:38px;min-height:38px;}
+}
+
+/* ===== ชั้นตกแต่งพื้นหลัง login (แต่ละระบบมีเอกลักษณ์ของตัวเอง) ===== */
+.lg-decor{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1;}
+@media(prefers-reduced-motion:reduce){.lg-decor *{animation:none !important;}}
+
+/* ---------- Daily Check: เครื่องหมายเช็คลอยขึ้น + ตารางกริด ---------- */
+.dcd-grid{position:absolute;inset:0;opacity:.07;
+  background-image:linear-gradient(rgba(255,255,255,.6) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.6) 1px,transparent 1px);
+  background-size:52px 52px;animation:dcGrid 24s linear infinite;}
+@keyframes dcGrid{to{background-position:52px 52px;}}
+.dcd-check{position:absolute;font-size:26px;color:rgba(255,255,255,.35);font-weight:900;
+  animation:dcRise 14s linear infinite;opacity:0;}
+.dcd-check:nth-child(1){left:8%;animation-delay:0s;}
+.dcd-check:nth-child(2){left:24%;animation-delay:2.4s;font-size:20px;}
+.dcd-check:nth-child(3){left:47%;animation-delay:5s;font-size:32px;}
+.dcd-check:nth-child(4){left:66%;animation-delay:7.5s;font-size:22px;}
+.dcd-check:nth-child(5){left:81%;animation-delay:9.8s;font-size:28px;}
+.dcd-check:nth-child(6){left:93%;animation-delay:12s;font-size:18px;}
+@keyframes dcRise{0%{transform:translateY(105vh) rotate(-12deg);opacity:0;}
+  12%{opacity:.5;}88%{opacity:.35;}100%{transform:translateY(-12vh) rotate(12deg);opacity:0;}}
+
+/* ---------- Spare Part: กล่องอะไหล่ลอย + เฟืองหมุน ---------- */
+.spd-box{position:absolute;border:2px solid rgba(255,255,255,.28);border-radius:6px;
+  animation:spFloat 20s ease-in-out infinite;}
+.spd-b1{width:70px;height:70px;left:10%;top:18%;animation-delay:0s;}
+.spd-b2{width:48px;height:48px;left:78%;top:26%;animation-delay:-5s;}
+.spd-b3{width:88px;height:88px;left:16%;top:66%;animation-delay:-10s;}
+.spd-b4{width:56px;height:56px;left:84%;top:70%;animation-delay:-15s;}
+@keyframes spFloat{0%,100%{transform:translate(0,0) rotate(0deg);opacity:.5;}
+  33%{transform:translate(26px,-30px) rotate(14deg);opacity:.75;}
+  66%{transform:translate(-20px,22px) rotate(-10deg);opacity:.4;}}
+.spd-gear{position:absolute;font-size:110px;color:rgba(255,255,255,.14);left:-30px;bottom:-30px;
+  animation:spSpin 26s linear infinite;line-height:1;}
+.spd-gear.spd-g2{font-size:80px;left:auto;right:-20px;top:-20px;bottom:auto;animation-duration:20s;animation-direction:reverse;}
+@keyframes spSpin{to{transform:rotate(360deg);}}
+
+/* ---------- Shift Meeting: คลื่นสลับกะ + พระอาทิตย์/พระจันทร์ ---------- */
+.shd-wave{position:absolute;left:-25%;width:150%;height:220px;border-radius:44%;
+  background:rgba(255,255,255,.07);animation:shWave 16s ease-in-out infinite;}
+.shd-w1{bottom:-110px;animation-delay:0s;}
+.shd-w2{bottom:-150px;background:rgba(255,255,255,.05);animation-delay:-8s;animation-duration:21s;}
+@keyframes shWave{0%,100%{transform:rotate(0deg) translateY(0);}
+  50%{transform:rotate(7deg) translateY(-26px);}}
+.shd-sun,.shd-moon{position:absolute;font-size:44px;opacity:.5;animation:shSwap 18s ease-in-out infinite;}
+.shd-sun{left:12%;top:20%;}
+.shd-moon{right:12%;top:24%;animation-delay:-9s;}
+@keyframes shSwap{0%,100%{transform:translateY(0) scale(1);opacity:.5;}
+  50%{transform:translateY(-34px) scale(1.14);opacity:.85;}}
+.shd-arrow{position:absolute;left:50%;top:14%;transform:translateX(-50%);font-size:34px;
+  color:rgba(255,255,255,.3);animation:shArrow 5s ease-in-out infinite;}
+@keyframes shArrow{0%,100%{transform:translateX(-50%) scale(1);opacity:.3;}
+  50%{transform:translateX(-50%) scale(1.2);opacity:.65;}}
+
+/* ---------- Revision Log: บรรทัดโค้ดเลื่อน ---------- */
+.rvd-line{position:absolute;height:9px;border-radius:5px;background:rgba(255,255,255,.16);
+  animation:rvSlide 13s ease-in-out infinite;}
+.rvd-l1{width:180px;left:6%;top:22%;animation-delay:0s;}
+.rvd-l2{width:120px;left:10%;top:31%;animation-delay:-2.5s;}
+.rvd-l3{width:220px;left:72%;top:58%;animation-delay:-5s;}
+.rvd-l4{width:140px;left:76%;top:67%;animation-delay:-7.5s;}
+.rvd-l5{width:160px;left:8%;top:74%;animation-delay:-10s;}
+@keyframes rvSlide{0%,100%{transform:translateX(0);opacity:.35;}
+  50%{transform:translateX(34px);opacity:.7;}}
+.rvd-tag{position:absolute;right:8%;top:16%;font-size:76px;font-weight:900;
+  color:rgba(255,255,255,.12);animation:rvPulse 6s ease-in-out infinite;font-family:monospace;}
+@keyframes rvPulse{0%,100%{transform:scale(1) rotate(-4deg);opacity:.12;}
+  50%{transform:scale(1.09) rotate(4deg);opacity:.24;}}
+
+/* ===== รายการทั้งหมด: การ์ดต่อเครื่อง + ตาราง Excel ===== */
+.rec-empty{text-align:center;padding:40px 20px;color:var(--muted);}
+.rec-back{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:8px;padding:7px 14px;font-size:13px;cursor:pointer;color:#334155;font-family:inherit;}
+.rec-back:hover{background:#e2e8f0;}
+
+/* การ์ดต่อเครื่อง */
+.rec-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+.rec-card{display:flex;align-items:stretch;background:#fff;border:1px solid #e8edf3;border-radius:12px;overflow:hidden;cursor:pointer;transition:.14s;}
+.rec-card:hover{border-color:#2563eb;transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.08);}
+.rc-bar{width:5px;flex:none;}
+.rc-body{flex:1;padding:12px 14px;}
+.rc-name{font-size:16px;font-weight:800;margin-bottom:8px;}
+.rc-stats{display:flex;flex-wrap:wrap;gap:6px;}
+.rc-stat{font-size:11.5px;padding:3px 9px;border-radius:20px;background:#f1f5f9;color:#475569;font-weight:600;}
+.rc-stat b{font-size:13px;}
+.rc-ng{background:#fef2f2;color:#dc2626;}
+.rc-ok{background:#f0fdf4;color:#16a34a;}
+.rc-warn{background:#fffbeb;color:#d97706;}
+.rc-pend{background:#eff6ff;color:#2563eb;}
+.rc-view{flex:none;background:none;border:none;border-left:1px solid #f1f5f9;padding:0 16px;color:#2563eb;font-weight:600;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap;}
+.rc-view:hover{background:#f8fafc;}
+
+/* ตาราง Excel เครื่องเดียว */
+.mx-head-bar{display:flex;align-items:center;gap:14px;margin-bottom:12px;flex-wrap:wrap;}
+.mx-title{font-size:20px;font-weight:900;}
+.mx-sub{font-size:12px;color:var(--muted);}
+.mx-scroll{overflow-x:auto;border:1px solid #e8edf3;border-radius:10px;}
+.mx-table{border-collapse:collapse;font-size:12.5px;min-width:100%;}
+.mx-table th,.mx-table td{border:1px solid #eef2f7;padding:7px 9px;text-align:center;}
+.mx-item-col{text-align:left !important;position:sticky;left:0;background:#f8fafc;z-index:2;min-width:180px;max-width:240px;font-weight:600;color:#334155;}
+.mx-table thead th{background:#f1f5f9;position:sticky;top:0;}
+.mx-date{min-width:56px;vertical-align:middle;}
+.mx-date-ng{background:#fef2f2 !important;}
+.mx-dnum{display:block;font-weight:700;color:#334155;font-size:12px;}
+.mx-dtag{display:inline-block;font-size:9px;font-weight:700;padding:1px 5px;border-radius:5px;margin-top:2px;}
+.mx-dng{background:#fee2e2;color:#dc2626;}
+.mx-dwarn{background:#fef3c7;color:#d97706;}
+.mx-dok{background:#dcfce7;color:#16a34a;}
+.mx-appr{color:#16a34a;font-size:10px;margin-left:2px;}
+.mx-cell{color:#475569;}
+.mx-ng{color:#dc2626;font-weight:800;font-size:15px;}
+.mx-ok{color:#16a34a;font-weight:700;font-size:14px;}
+.mx-sym{color:#334155;font-weight:700;}
+.mx-val{color:#2563eb;font-weight:600;}
+.mx-none{color:var(--ghost);}
+.mx-foot td{background:#fafbfc;}
+.mx-actions{white-space:nowrap;}
+.mx-op{display:block;font-size:10px;color:var(--muted);margin-bottom:3px;}
+.mx-appr-ok{color:#16a34a;font-size:10px;font-weight:700;display:block;margin-bottom:3px;}
+.mx-appr-btn{background:#16a34a;color:#fff;border:none;border-radius:6px;padding:3px 8px;font-size:10px;cursor:pointer;font-family:inherit;margin-right:3px;}
+/* REJECT (ถอนอนุมัติ) ต้องแดง — ใช้คลาส .mx-appr-btn ร่วม (เพื่อให้ role-noapprove ซ่อนได้) จึงทับสีตรงนี้
+   ท่าเดียวกับ .fx-mx-undo ใน fixture.css · ⚠ ห้ามแก้สีของ .mx-appr-btn เอง ปุ่ม Approve จะแดงตาม */
+.mx-appr-btn.mx-reject{background:#dc2626;}
+.mx-appr-btn.mx-reject:hover{background:#b91c1c;}
+/* Approve ของวันที่ไม่ได้เช็ค (ใส่ "-" ทุกข้อ) — เทาเข้ม ไม่ใช่เขียว: ไม่ได้รับรองว่าเครื่องปกติ แค่รับรองว่าวันนั้นไม่ได้ใช้ */
+.mx-appr-btn.mx-dash{display:block;margin:4px auto 0;background:#475569;}
+.mx-appr-btn.mx-dash:hover{background:#334155;}
+body.dark .mx-appr-btn.mx-dash{background:#64748b;color:#0b1220;}
+.pm-appr-btn.pm-dash{display:block;margin:4px auto;background:#475569;border-color:#475569;color:#fff;}
+.pm-appr-btn.pm-dash:hover{background:#334155;}
+body.dark .pm-appr-btn.pm-dash{background:#64748b;border-color:#64748b;color:#0b1220;}
+body.dark .apr-fill{background:#1f2a1b;border-color:#3f5a2c;color:var(--ink);}
+body.dark .apr-fill small{color:#9fb0c5;}
+.mx-edit{background:#eff6ff;color:#2563eb;border:none;border-radius:6px;padding:3px 8px;font-size:10px;cursor:pointer;font-family:inherit;}
+.mx-legend{display:flex;gap:16px;margin-top:10px;font-size:12px;color:#64748b;flex-wrap:wrap;}
+.mx-legend b{margin-right:3px;}
+
+/* dark mode */
+body.dark .rec-card{background:#161d29;border-color:#232f42;}
+body.dark .rc-stat{background:#232f42;color:#cbd5e1;}
+body.dark .rc-view{border-left-color:#232f42;}
+body.dark .mx-scroll{border-color:#232f42;}
+body.dark .mx-table th,body.dark .mx-table td{border-color:#1e2836;}
+body.dark .mx-item-col{background:#131a26;color:#cbd5e1;}
+body.dark .mx-table thead th{background:#1a2230;}
+body.dark .mx-foot td{background:#131a26;}
+body.dark .rec-back{background:#232f42;border-color:#2c3a52;color:#cbd5e1;}
+
+/* ===== การ์ดเดือน ===== */
+.mo-hint{font-size:15px;font-weight:700;color:var(--ink,#334155);margin:6px 0 16px 4px;display:flex;align-items:center;gap:8px;}
+.mo-hint::before{content:"📅";font-size:16px;}
+body.dark .mo-hint{color:#cbd5e1;}
+.mo-cards{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));}
+.mo-card{background:#fff;border:1px solid #e8edf3;border-radius:14px;padding:16px 18px;cursor:pointer;transition:.14s;position:relative;overflow:hidden;}
+.mo-card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#2563eb,#60a5fa);}
+.mo-card:hover{border-color:#2563eb;transform:translateY(-2px);box-shadow:0 6px 18px rgba(37,99,235,.12);}
+.mo-name{font-size:19px;font-weight:900;color:#1e3a8a;margin-bottom:10px;}
+.mo-stats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+.mo-stat{font-size:11.5px;padding:3px 9px;border-radius:20px;background:#f1f5f9;color:#475569;font-weight:600;}
+.mo-stat b{font-size:13px;}
+.mo-go{font-size:13px;color:#2563eb;font-weight:600;}
+body.dark .mo-card{background:#161d29;border-color:#232f42;}
+body.dark .mo-name{color:#93c5fd;}
+body.dark .mo-stat{background:#232f42;color:#cbd5e1;}
+
+/* ===== โซนที่ยังไม่ได้ใส่เครื่อง — ขึ้นแทนหน้าว่างเปล่า ===== */
+.zone-empty{grid-column:1/-1;text-align:center;padding:48px 24px;color:#64748b;}
+.ze-ic{font-size:46px;margin-bottom:12px;}
+.ze-title{font-size:17px;font-weight:800;color:#475569;margin-bottom:8px;}
+.zone-empty p{font-size:13.5px;line-height:1.8;}
+.zone-empty code{background:#f1f5f9;padding:2px 7px;border-radius:5px;font-size:12.5px;color:#475569;}
+body.dark .ze-title{color:#cbd5e1;}
+body.dark .zone-empty code{background:#232f42;color:#cbd5e1;}
+
+/* ===== ป้ายโซนบน sidebar — ขึ้นเฉพาะตอนล็อกโซน ===== */
+.zone-chip{display:flex;align-items:center;gap:7px;margin:0 12px 10px;padding:7px 10px;border-radius:9px;
+  background:color-mix(in srgb,var(--zone-color,#3b82f6) 12%,transparent);
+  border:1px solid color-mix(in srgb,var(--zone-color,#3b82f6) 34%,transparent);}
+.zone-chip.hidden{display:none;}
+.zc-ic{font-size:15px;line-height:1;flex:none;}
+.zc-name{flex:1;min-width:0;font-size:11.5px;font-weight:800;letter-spacing:.3px;color:var(--zone-color,#3b82f6);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.zc-clear{flex:none;background:none;border:none;padding:0 2px;cursor:pointer;font-family:inherit;
+  font-size:12px;line-height:1;color:#94a3b8;}
+.zc-clear:hover{color:#ef4444;}
+
+/* ===== การ์ด ZONE (ชั้นระหว่าง "เดือน" กับ "เครื่อง") =====
+   สีของแต่ละโซนมาจาก ZONES ใน server.js ส่งผ่าน --zone-color */
+.zone-cards{grid-template-columns:repeat(auto-fill,minmax(340px,1fr));}
+.zone-card{display:flex;align-items:stretch;background:#fff;border:1px solid #e8edf3;border-radius:14px;overflow:hidden;cursor:pointer;transition:.14s;}
+.zone-card:hover{border-color:var(--zone-color,#2563eb);transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.09);}
+.zone-card-empty{opacity:.62;}
+.zone-card-empty:hover{opacity:.85;}
+.zn-bar{width:7px;flex:none;}
+.zn-body{flex:1;padding:15px 18px;min-width:0;}
+.zn-head{display:flex;align-items:center;gap:9px;margin-bottom:3px;}
+.zn-icon{font-size:22px;line-height:1;flex:none;}
+.zn-name{font-size:17px;font-weight:900;letter-spacing:.4px;color:var(--zone-color,#1e3a8a);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.zn-desc{font-size:12px;color:#94a3b8;font-weight:600;margin-bottom:10px;}
+.zn-go{flex:none;background:none;border:none;border-left:1px solid #f1f5f9;padding:0 18px;color:var(--zone-color,#2563eb);font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap;}
+.zn-go:hover{background:#f8fafc;}
+body.dark .zone-card{background:#161d29;border-color:#232f42;}
+body.dark .zn-desc{color:#64748b;}
+body.dark .zn-go{border-left-color:#232f42;}
+body.dark .zn-go:hover{background:#1c2534;}
+
+/* ===== PM รายเดือน ===== */
+.pm-legend-bar{font-size:12.5px;color:#64748b;margin-bottom:12px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;}
+.pm-legend-bar b{margin-right:3px;}
+.pm-full-t{color:#16a34a;font-weight:800;}
+.pm-partial-t{color:#b45309;font-weight:700;font-size:11px;}   /* ตัวเล็ก 11px ต้องเข้มกว่านี้บนพื้นขาว */
+.pm-scroll{overflow-x:auto;border:1px solid #e8edf3;border-radius:10px;}
+.pm-table{border-collapse:collapse;font-size:13px;min-width:100%;}
+.pm-table th,.pm-table td{border:1px solid #eef2f7;padding:8px 6px;text-align:center;}
+.pm-mc-col{text-align:left !important;position:sticky;left:0;background:#f8fafc;z-index:2;min-width:170px;font-weight:600;color:#334155;padding-left:10px !important;}
+.pm-mc-cnt{display:block;font-size:10px;color:var(--muted);font-weight:400;}
+.pm-table thead th{background:#f1f5f9;position:sticky;top:0;}
+.pm-mo{min-width:46px;font-size:12px;color:#475569;}
+.pm-cell{cursor:pointer;font-weight:700;transition:.1s;min-width:46px;}
+.pm-cell:hover{background:#eff6ff;box-shadow:inset 0 0 0 2px #2563eb;}
+.pm-full{background:#dcfce7;color:#16a34a;}
+.pm-partial{background:#fef3c7;color:#d97706;font-size:11px;}
+.pm-empty{color:var(--ghost);}
+.pm-mc-head{display:flex;align-items:baseline;gap:12px;margin-bottom:14px;}
+.pm-mo-card{background:#fff;border:1px solid #e8edf3;border-radius:12px;padding:14px 16px;cursor:pointer;transition:.14s;}
+.pm-mo-card:hover{border-color:#2563eb;transform:translateY(-2px);box-shadow:0 6px 16px rgba(37,99,235,.1);}
+.pm-mo-name{font-size:16px;font-weight:800;color:#1e3a8a;margin-bottom:8px;}
+.pm-mo-bar{height:8px;background:#f1f5f9;border-radius:5px;overflow:hidden;margin-bottom:8px;}
+.pm-mo-fill{height:100%;border-radius:5px;transition:width .3s;}
+.pm-mo-stat{font-size:12px;color:#64748b;}
+.pm-appr{color:#16a34a;font-weight:600;}
+/* PM modal checklist */
+.pm-checklist{display:flex;flex-direction:column;gap:8px;}
+.pm-item{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid #eef2f7;border-radius:10px;background:#fafbfc;}
+.pm-check{display:flex;gap:10px;align-items:flex-start;flex:1;cursor:pointer;}
+.pm-cb{width:20px;height:20px;margin-top:2px;cursor:pointer;flex:none;}
+.pm-item-body{display:flex;flex-direction:column;gap:3px;}
+.pm-item-name{font-size:14px;font-weight:600;color:#334155;}
+.pm-item-method{font-size:12px;color:#64748b;}
+.pm-freq{font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;width:fit-content;}
+.pm-freq-weekly{background:#dbeafe;color:#2563eb;}
+.pm-freq-monthly{background:#f3e8ff;color:#9333ea;}
+.pm-item-note{width:160px;flex:none;padding:7px 10px;border:1px solid #e2e8f0;border-radius:8px;font-family:inherit;font-size:12.5px;align-self:center;}
+/* dark */
+body.dark .pm-scroll{border-color:#232f42;}
+body.dark .pm-table th,body.dark .pm-table td{border-color:#1e2836;}
+body.dark .pm-mc-col{background:#131a26;color:#cbd5e1;}
+body.dark .pm-table thead th{background:#1a2230;}
+body.dark .pm-full{background:rgba(34,197,94,.2);color:#4ade80;}
+body.dark .pm-partial{background:rgba(245,158,11,.2);color:#fbbf24;}
+body.dark .pm-partial-t{color:#d97706;}   /* คงสีเดิมของธีมมืด */
+body.dark .pm-cell:hover{background:rgba(37,99,235,.15);}
+body.dark .pm-mo-card{background:#161d29;border-color:#232f42;}
+body.dark .pm-mo-name{color:#93c5fd;}
+body.dark .pm-mo-bar{background:#232f42;}
+body.dark .pm-item{background:#131a26;border-color:#232f42;}
+body.dark .pm-item-name{color:#e2e8f0;}
+body.dark .pm-item-note{background:#0f1826;border-color:#2c3a52;color:#eaf2ff;}
+
+/* PM แนบรูป */
+.pm-item-right{display:flex;flex-direction:column;gap:8px;flex:none;width:200px;}
+.pm-imgs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+.pm-img{position:relative;width:48px;height:48px;border-radius:8px;overflow:hidden;border:1px solid #e2e8f0;}
+.pm-img img{width:100%;height:100%;object-fit:cover;}
+.pm-img-del{position:absolute;top:0;right:0;background:rgba(220,38,38,.9);color:#fff;border:none;width:18px;height:18px;border-radius:0 0 0 6px;cursor:pointer;font-size:12px;line-height:1;padding:0;}
+.pm-img-add{background:#eff6ff;color:#2563eb;border:1px dashed #93c5fd;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;font-family:inherit;white-space:nowrap;}
+.pm-img-add:hover{background:#dbeafe;}
+body.dark .pm-item-right .pm-img{border-color:#2c3a52;}
+body.dark .pm-img-add{background:rgba(37,99,235,.15);border-color:#3b5b8c;}
+
+/* PM รูปคู่มือ (ตัวอย่างการทำ) */
+.pm-guide-imgs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+.pm-guide-img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:2px solid #93c5fd;cursor:zoom-in;transition:.12s;}
+.pm-guide-img:hover{transform:scale(1.05);border-color:#2563eb;}
+.pm-zoom-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:10000;cursor:zoom-out;padding:30px;}
+.pm-zoom-overlay.hidden{display:none;}
+.pm-zoom-overlay img{max-width:92vw;max-height:92vh;max-height:92dvh;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.5);}
+body.dark .pm-guide-img{border-color:#3b5b8c;}
+
+/* PM weekly 4 สัปดาห์ */
+.pm-weeks{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;}
+.pm-week{display:flex;align-items:center;gap:4px;font-size:12px;color:#475569;background:#f1f5f9;padding:4px 9px;border-radius:7px;cursor:pointer;}
+.pm-week input{width:15px;height:15px;cursor:pointer;margin:0;}
+.pm-item-weekly .pm-check{align-items:flex-start;}
+body.dark .pm-week{background:#232f42;color:#cbd5e1;}
+
+/* ปฏิทิน: สลับ Daily/PM */
+.cal-mode-switch{display:inline-flex;background:#f1f5f9;border-radius:9px;padding:3px;margin-left:12px;gap:2px;}
+.cal-mode{background:none;border:none;padding:6px 16px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;color:#64748b;font-family:inherit;}
+.cal-mode.active{background:#2563eb;color:#fff;}
+.cal-pm-summary{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;padding:8px 0;}
+.cal-pm-card{display:flex;background:#fff;border:1px solid #e8edf3;border-radius:12px;overflow:hidden;cursor:pointer;transition:.14s;}
+.cal-pm-card:hover{border-color:#2563eb;transform:translateY(-2px);box-shadow:0 6px 16px rgba(37,99,235,.1);}
+.cal-pm-bar{width:5px;flex:none;}
+.cal-pm-info{padding:12px 14px;}
+.cal-pm-name{font-size:15px;font-weight:800;color:#1e3a8a;margin-bottom:4px;}
+.cal-pm-stat{font-size:12.5px;color:#64748b;}
+.cal-pm-empty{grid-column:1/-1;text-align:center;padding:40px;color:var(--muted);background:#f8fafc;border-radius:12px;border:2px dashed #e2e8f0;cursor:pointer;}
+.cal-pm-empty:hover{border-color:#93c5fd;color:#2563eb;}
+body.dark .cal-mode-switch{background:#1a2230;}
+body.dark .cal-mode{color:#94a3b8;}
+body.dark .cal-pm-card{background:#161d29;border-color:#232f42;}
+body.dark .cal-pm-name{color:#93c5fd;}
+body.dark .cal-pm-empty{background:#131a26;border-color:#232f42;}
+.pm-check-spacer{width:20px;flex:none;}
+.pm-check{display:flex;gap:10px;align-items:flex-start;flex:1;}
+.pm-cb{flex:none;}
+
+/* PM ปุ่มดูรูปคู่มือ + แกลเลอรี */
+.pm-guide-btn{background:#eff6ff;color:#2563eb;border:1px solid #bfdbfe;border-radius:8px;padding:4px 12px;font-size:12px;cursor:pointer;font-family:inherit;width:fit-content;margin-top:2px;}
+.pm-guide-btn:hover{background:#dbeafe;}
+.pm-gallery-box{background:var(--panel,#fff);border-radius:16px;max-width:90vw;max-height:88vh;max-height:88dvh;overflow:auto;padding:0;cursor:default;}
+.pm-gallery-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;font-size:16px;font-weight:800;border-bottom:1px solid var(--line,#e2e8f0);position:sticky;top:0;background:var(--panel,#fff);}
+.pm-gallery-x{background:none;border:none;font-size:20px;cursor:pointer;color:#64748b;}
+.pm-gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;padding:20px;}
+.pm-gallery-grid img{width:100%;height:160px;object-fit:cover;border-radius:10px;border:1px solid var(--line,#e2e8f0);cursor:zoom-in;transition:.12s;}
+.pm-gallery-grid img:hover{transform:scale(1.03);border-color:#2563eb;}
+body.dark .pm-guide-btn{background:rgba(37,99,235,.15);border-color:#3b5b8c;}
+
+/* หน้าติ๊ก PM ใหม่ (สะอาด) */
+.pm-item2{border:1px solid #e8edf3;border-radius:10px;padding:12px 14px;margin-bottom:10px;background:#fafbfc;}
+.pm-item2-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px;}
+.pm-item2-name{font-size:14px;font-weight:700;color:#334155;flex:1;}
+.pm-item2-method{font-size:12.5px;color:#64748b;margin-bottom:8px;}
+.pm-item2-check{margin-bottom:8px;}
+.pm-check-main{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#334155;cursor:pointer;font-weight:600;}
+.pm-check-main input{width:20px;height:20px;cursor:pointer;}
+.pm-item2 .pm-item-note{width:100%;padding:8px 11px;border:1px solid #e2e8f0;border-radius:8px;font-family:inherit;font-size:13px;}
+.pm-item2 .pm-weeks{display:flex;flex-wrap:wrap;gap:8px;}
+body.dark .pm-item2{background:#131a26;border-color:#232f42;}
+body.dark .pm-item2-name{color:#e2e8f0;}
+body.dark .pm-check-main{color:#cbd5e1;}
+body.dark .pm-item2 .pm-item-note{background:#0f1826;border-color:#2c3a52;color:#eaf2ff;}
+
+/* หน้าอื่นๆ: สลับ Daily/PM guide */
+.guide-type-switch{display:inline-flex;background:#e2e8f0;border-radius:8px;padding:3px;gap:2px;margin-right:6px;}
+.guide-type{background:none;border:none;padding:5px 14px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;color:#64748b;font-family:inherit;}
+.guide-type.active{background:#2563eb;color:#fff;}
+body.dark .guide-type-switch{background:#1a2230;}
+body.dark .guide-type{color:#94a3b8;}
+
+/* ===== PM: แถบสรุปด้านบนของ popup ติ๊ก ===== */
+.pm-quick-bar{display:flex;align-items:center;gap:8px;padding:10px 12px;margin-bottom:12px;background:#f8fafc;border:1px solid #e8edf3;border-radius:10px;position:sticky;top:0;z-index:3;}
+.pm-quick-bar .spacer{flex:1;}
+.pm-progress{font-size:13px;color:#475569;display:flex;align-items:center;gap:8px;}
+.pm-progress b{color:#1e3a8a;font-size:15px;}
+.pm-prog-track{display:inline-block;width:110px;height:7px;background:#e2e8f0;border-radius:5px;overflow:hidden;}
+.pm-prog-fill{display:block;height:100%;border-radius:5px;transition:width .2s;}
+body.dark .pm-quick-bar{background:#131a26;border-color:#232f42;}
+body.dark .pm-progress{color:#cbd5e1;}
+body.dark .pm-progress b{color:#93c5fd;}
+body.dark .pm-prog-track{background:#232f42;}
+
+/* ===== PM: รูปคู่มือในข้อเช็ค (เหมือน Daily) ===== */
+.pm-item-imgs{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 10px;}
+.pm-item-imgs img{width:74px;height:74px;object-fit:cover;border-radius:9px;border:2px solid #bfdbfe;cursor:zoom-in;transition:.12s;background:#fff;}
+.pm-item-imgs img:hover{transform:scale(1.06);border-color:#2563eb;}
+body.dark .pm-item-imgs img{border-color:#3b5b8c;background:#0f1826;}
+
+/* ===== PM: ปุ่มติ๊ก (แตะง่ายบนมือถือ) ===== */
+/* ต้องเจาะจงกว่า .modal-body label{display:block} */
+.modal-body .pm-tg,.pm-tg{position:relative;display:inline-flex;align-items:center;gap:8px;margin:0;padding:9px 14px;min-height:44px;border:2px solid #e2e8f0;border-radius:10px;background:#fff;cursor:pointer;user-select:none;transition:.12s;}
+.pm-tg input{position:absolute;opacity:0;width:0;height:0;}
+.pm-tg-box{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:none;border:2px solid #cbd5e1;border-radius:6px;background:#fff;color:transparent;font-size:15px;font-weight:900;transition:.12s;}
+.pm-tg-lbl{font-size:14px;font-weight:700;color:#475569;line-height:1.15;display:flex;flex-direction:column;}
+.pm-tg-lbl small{font-size:10.5px;font-weight:600;color:var(--muted);}
+.pm-tg:hover{border-color:#93c5fd;background:#f8fbff;}
+.pm-tg.on{border-color:#16a34a;background:#f0fdf4;}
+.pm-tg.on .pm-tg-box{background:#16a34a;border-color:#16a34a;color:#fff;}
+.pm-tg.on .pm-tg-lbl{color:#15803d;}
+.pm-tg.on .pm-tg-lbl small{color:#16a34a;}   /* เขียวสดเกินไปบนพื้นขาว — ธีมมืดคุมค่าเดิมไว้ด้านล่าง */
+.pm-tg-main{min-width:150px;justify-content:center;}
+.pm-tg:has(input:disabled){opacity:.6;cursor:not-allowed;}
+.pm-item2-date{font-size:12px;color:#16a34a;font-weight:600;margin-bottom:8px;}
+.pm-item2.pm-item-done{background:#f6fefa;border-color:#bbf7d0;}
+body.dark .pm-tg{background:#0f1826;border-color:#2c3a52;}
+body.dark .pm-tg-box{background:#0b1220;border-color:#3b4a63;}
+body.dark .pm-tg-lbl{color:#cbd5e1;}
+body.dark .pm-tg:hover{border-color:#3b5b8c;background:#111c2e;}
+body.dark .pm-tg.on{border-color:#16a34a;background:rgba(22,163,74,.14);}
+body.dark .pm-tg.on .pm-tg-lbl{color:#4ade80;}
+body.dark .pm-tg.on .pm-tg-lbl small{color:#4ade80;}   /* คงสีเดิมของธีมมืด */
+body.dark .pm-item2.pm-item-done{background:#14231a;border-color:#1f5136;}
+
+/* ===== ปฏิทินโหมด PM: popup เลือกเครื่องเพื่อเช็ค ===== */
+.pm-day-hint{font-size:13px;color:#64748b;margin-bottom:10px;}
+.pm-day-list{display:flex;flex-direction:column;gap:8px;}
+.pm-day-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid #e8edf3;border-radius:10px;background:#fff;cursor:pointer;transition:.12s;}
+.pm-day-item:hover{border-color:#2563eb;background:#f8fbff;transform:translateX(2px);}
+.pm-day-bar{width:5px;height:30px;border-radius:3px;flex:none;}
+.pm-day-name{font-size:14px;font-weight:700;color:#334155;flex:none;min-width:120px;}
+.pm-day-stat{font-size:12.5px;color:#64748b;flex:1;}
+.pm-day-today{color:#2563eb;}
+.pm-day-go{font-size:12.5px;font-weight:700;color:#2563eb;flex:none;}
+/* มือถือ (26 ต.ค. 2026): แถวเดียว ชื่อ 120px + สถานะ + ป้ายรูป + "บันทึก →" ไม่พอ — สถานะบีบเหลือคำละบรรทัด
+   ปุ่มบันทึกหลุดขอบขวา กล่องเลื่อนแนวนอน → 2 แถว: ชื่อ · ป้ายรูป · บันทึก / สถานะเต็มแถวล่าง */
+@media (max-width:560px){
+  .pm-day-item{display:grid;grid-template-columns:5px minmax(0,1fr) auto auto;column-gap:10px;row-gap:3px;}
+  .pm-day-bar{grid-row:1 / 3;height:auto;align-self:stretch;}
+  .pm-day-name{grid-column:2;grid-row:1;min-width:0;}
+  .pm-day-stat{grid-column:2 / -1;grid-row:2;}
+  .pm-day-item .shot-count{grid-column:3;grid-row:1;}
+  .pm-day-go{grid-column:4;grid-row:1;}
+}
+body.dark .pm-day-hint,body.dark .pm-day-stat{color:#94a3b8;}
+body.dark .pm-day-item{background:#131a26;border-color:#232f42;}
+body.dark .pm-day-item:hover{background:#16202f;}
+body.dark .pm-day-name{color:#e2e8f0;}
+
+/* ===== PM: ช่องวันที่ + ช่องกรอกค่า ===== */
+.pm-week-cell,.pm-mon-cell{display:flex;flex-direction:column;align-items:flex-start;gap:5px;}
+/* ช่องวันที่โผล่เฉพาะงานที่ติ๊กแล้ว (คลาส cell-on ใส่ให้ตอนติ๊ก) */
+.pm-week-cell .pm-date,.pm-mon-cell .pm-date,.pm-sub .pm-date,.pm-year .pm-date{display:none;}
+.pm-week-cell.cell-on .pm-date,.pm-mon-cell.cell-on .pm-date,
+.pm-sub.cell-on .pm-date,.pm-year.cell-on .pm-date{display:block;}
+.pm-date{padding:5px 8px;border:1px solid #e2e8f0;border-radius:7px;font-family:inherit;font-size:12px;color:#475569;background:#fff;min-height:32px;}
+.pm-date:focus{outline:none;border-color:#2563eb;}
+.pm-date:disabled{background:#f8fafc;color:var(--muted);}
+.pm-mon-cell .pm-date{max-width:190px;}
+/* .pm-alldate / .pm-val เป็น <label> ต้องเจาะจงกว่า .modal-body label{display:block} */
+.modal-body .pm-alldate,.pm-alldate{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:12.5px;font-weight:600;color:#475569;}
+.pm-alldate input{padding:5px 8px;border:1px solid #e2e8f0;border-radius:7px;font-family:inherit;font-size:12px;}
+/* ช่องกรอกค่า: กริดช่องเท่ากันทุกช่อง ป้าย/กล่องจึงตรงกันเสมอ */
+.pm-vals{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));align-items:center;gap:8px 14px;margin:8px 0 10px;padding:10px 12px;background:#fffbeb;border:1px solid #fde68a;border-radius:9px;}
+.modal-body .pm-val,.pm-val{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px;margin:0;font-size:12.5px;font-weight:700;color:#92400e;}
+.pm-val>span{white-space:nowrap;}
+.pm-val input{width:100%;box-sizing:border-box;height:36px;padding:7px 10px;border:1px solid #fcd34d;border-radius:7px;font-family:inherit;font-size:13px;background:#fff;}
+.pm-val input:focus{outline:none;border-color:#f59e0b;}
+body.dark .pm-date{background:#0f1826;border-color:#2c3a52;color:#cbd5e1;color-scheme:dark;}
+body.dark .pm-date:disabled{background:#131a26;color:#64748b;}
+body.dark .pm-alldate{color:#cbd5e1;}
+body.dark .pm-alldate input{background:#0f1826;border-color:#2c3a52;color:#cbd5e1;color-scheme:dark;}
+/* ⚠ ห้ามใช้สีโปร่งใสตรงนี้ — ข้อที่เช็คแล้วพื้นเป็นเขียวจาง อำพันโปร่งใสทับลงไปแล้วกลายเป็น
+ * น้ำตาลขุ่น อ่านไม่ออกบนจอโรงงาน (หน้างานทักมา 3 ก.ย. 2026 ว่า "เหมือนไม่ได้ปรับ")
+ * ใช้สีทึบ พื้นจะได้เหมือนกันทุกข้อไม่ว่าข้อนั้นเช็คไปแล้วหรือยัง */
+body.dark .pm-vals{background:#2b2210;border-color:#8a6410;}
+body.dark .pm-val{color:#fbbf24;}
+body.dark .pm-val input{background:#0f1826;border-color:#78500f;color:#eaf2ff;}
+
+/* ===== หน้าจัดการรายการตรวจเช็ค ===== */
+.cl-editor{max-height:60vh;max-height:60dvh;overflow:auto;display:flex;flex-direction:column;gap:9px;margin:6px 0 12px;padding-right:4px;}
+.cl-head{font-size:12.5px;font-weight:700;color:#64748b;display:flex;align-items:center;gap:8px;}
+.cl-edited{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:10px;background:#fef3c7;color:#92400e;}
+.cl-row{border:1px solid #e8edf3;border-radius:10px;padding:10px 12px;background:#fafbfc;display:flex;flex-direction:column;gap:7px;}
+.cl-row-top{display:flex;align-items:center;gap:8px;}
+.cl-no{font-size:12px;font-weight:800;color:#334155;background:#e2e8f0;padding:2px 9px;border-radius:8px;}
+.cl-noform{font-size:10.5px;font-weight:700;color:#b91c1c;background:#fee2e2;padding:2px 8px;border-radius:8px;}
+/* 📷 บังคับรูป ต่อข้อ (16 ต.ค. 2026) */
+.cl-shot{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:#64748b;border:1px solid #e2e8f0;border-radius:8px;padding:3px 8px;cursor:pointer;white-space:nowrap;}
+.cl-shot input{margin:0;}
+.cl-shot.on{color:#1d4ed8;background:#eff6ff;border-color:#93c5fd;}
+body.dark .cl-shot{color:#94a3b8;border-color:#2c3a52;}
+body.dark .cl-shot.on{color:#93c5fd;background:#172554;border-color:#1e40af;}
+/* มือถือ: ป้ายบังคับรูปทำให้หัวแถวแน่น ("ลบข้อนี้" ตัด 3 บรรทัด) — ให้ขึ้นบรรทัดใหม่แทนการบีบคำ */
+.cl-row-top{flex-wrap:wrap;row-gap:6px;}
+.cl-no,.cl-del{white-space:nowrap;}
+.cl-del{margin-left:auto;border:1px solid #fecaca;background:#fff;color:#dc2626;border-radius:7px;padding:4px 10px;font-size:11.5px;cursor:pointer;font-family:inherit;}
+.cl-del:hover{background:#fef2f2;}
+.cl-in{width:100%;box-sizing:border-box;padding:8px 11px;border:1px solid #e2e8f0;border-radius:8px;font-family:inherit;font-size:13px;background:#fff;}
+.cl-in:focus{outline:none;border-color:#2563eb;}
+.cl-name{font-weight:600;}
+.cl-line{display:flex;gap:8px;}
+.cl-line .cl-in{flex:1;}
+/* รอบเดือน PM ตั้งเอง (16 ต.ค. 2026) — ปุ่มเดือน 12 อัน ใต้ช่องความถี่ */
+.cl-months{display:flex;flex-direction:column;gap:5px;}
+.cl-mo-row{display:flex;flex-wrap:wrap;gap:5px;}
+.cl-mo{border:1px solid #e2e8f0;background:#fff;color:#64748b;border-radius:8px;padding:5px 0;width:52px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;}
+.cl-mo.on{background:#2563eb;border-color:#2563eb;color:#fff;}
+.cl-mo-hint{font-size:11.5px;color:#64748b;}
+.cl-mo-hint b{color:#1d4ed8;}
+.cl-mo-warn{font-size:11.5px;font-weight:700;color:#b45309;}
+body.dark .cl-mo{background:#1a2230;border-color:#2c3a52;color:#94a3b8;}
+body.dark .cl-mo.on{background:#1d4ed8;border-color:#3b82f6;color:#fff;}
+body.dark .cl-mo-hint{color:#94a3b8;}
+body.dark .cl-mo-hint b{color:#93c5fd;}
+body.dark .cl-mo-warn{color:#fbbf24;}
+.cl-pmsubs{display:flex;flex-direction:column;gap:8px;margin-left:14px;padding-left:10px;border-left:2px solid #e2e8f0;}
+.cl-pmsub{display:flex;flex-direction:column;gap:5px;}
+.cl-pmsub-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.cl-pmsub-name{font-size:12.5px;font-weight:600;color:#334155;flex:1;min-width:140px;}
+.cl-pmsub-top .cl-subfreq{width:auto;flex:none;min-width:150px;}
+.mx-sub-cyc{font-weight:700;color:#7c3aed;}
+body.dark .cl-pmsubs{border-left-color:#2c3a52;}
+body.dark .cl-pmsub-name{color:#cbd5e1;}
+body.dark .mx-sub-cyc{color:#c4b5fd;}
+.cl-subs{display:flex;flex-direction:column;gap:6px;margin-left:14px;padding-left:10px;border-left:2px solid #e2e8f0;}
+.cl-sub{display:flex;align-items:center;gap:8px;}
+.cl-subno{font-size:11px;font-weight:700;color:#6366f1;background:#e0e7ff;padding:2px 7px;border-radius:6px;flex:none;}
+/* เพิ่ม/ลบข้อย่อย (28 ก.ย. 2026) */
+.cl-subdel{flex:none;border:1px solid #fecaca;background:#fff;color:#dc2626;border-radius:6px;width:28px;height:28px;cursor:pointer;font-size:12px;}
+.cl-subdel:hover{background:#fef2f2;}
+.cl-subadd{align-self:flex-start;border:1px dashed #a5b4fc;background:#fff;color:#4f46e5;border-radius:7px;padding:4px 11px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;}
+.cl-subadd:hover{background:#eef2ff;}
+body.dark .cl-subdel{background:#1a2230;border-color:#7f1d1d;color:#fca5a5;}
+body.dark .cl-subadd{background:#1a2230;border-color:#3730a3;color:#a5b4fc;}
+body.dark .cl-row{background:#131a26;border-color:#232f42;}
+body.dark .cl-no{background:#232f42;color:#cbd5e1;}
+body.dark .cl-in{background:#0f1826;border-color:#2c3a52;color:#eaf2ff;}
+body.dark .cl-del{background:#1a2230;border-color:#7f1d1d;}
+body.dark .cl-subs{border-left-color:#2c3a52;}
+body.dark .cl-edited{background:rgba(245,158,11,.2);color:#fbbf24;}
+/* 25 ก.ย. 2026 — ใบที่ระบบสร้าง · เลื่อนข้อ · สร้างเครื่องใหม่ */
+.cl-last{font-weight:600;color:#94a3b8;font-size:11.5px;}
+.cl-custom{background:#dbeafe;color:#1e40af;}
+.cl-gen{display:flex;gap:9px;align-items:flex-start;padding:9px 12px;border:1px dashed #cbd5e1;border-radius:10px;font-size:12.5px;line-height:1.5;color:#334155;cursor:pointer;}
+.cl-gen input{margin-top:3px;width:16px;height:16px;flex:none;}
+.cl-gen small{color:#64748b;font-size:11.5px;}
+.cl-gen.on{border-style:solid;border-color:#93c5fd;background:#eff6ff;}
+.cl-mv{display:inline-flex;gap:3px;margin-left:auto;}
+.cl-mv button{border:1px solid #e2e8f0;background:#fff;color:#475569;border-radius:6px;width:26px;height:24px;font-size:10px;cursor:pointer;}
+.cl-mv button:disabled{opacity:.35;cursor:default;}
+.cl-mv+.cl-del{margin-left:0;}
+.cl-row.cl-new{border-color:#86efac;background:#f0fdf4;}
+.cl-newbox{border:1px solid #bfdbfe;background:#f8fbff;border-radius:12px;padding:12px 14px;margin:4px 0 12px;}
+.cl-new-t{font-weight:800;font-size:14px;margin-bottom:8px;}
+.cl-new-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px 12px;}
+.cl-new-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#475569;}
+.cl-new-grid small{font-weight:500;color:#94a3b8;}
+.cl-new-grid .cl-new-chk{flex-direction:row;align-items:center;gap:7px;align-self:end;padding-bottom:8px;}
+.cl-rm{color:#dc2626;border-color:#fecaca;}
+.cl-newbox[hidden],.cl-rm[hidden],#clReset[hidden]{display:none;}
+body.dark .cl-gen{border-color:#2c3a52;color:#cbd5e1;}
+body.dark .cl-gen.on{background:#172554;border-color:#1e3a8a;}
+body.dark .cl-gen small{color:#94a3b8;}
+body.dark .cl-custom{background:#172554;color:#93c5fd;}
+body.dark .cl-mv button{background:#1a2230;border-color:#2c3a52;color:#cbd5e1;}
+body.dark .cl-row.cl-new{background:#0f2a1a;border-color:#256b3f;}
+body.dark .cl-newbox{background:#0f1826;border-color:#1e3a8a;}
+body.dark .cl-new-grid label{color:#cbd5e1;}
+body.dark .cl-rm{color:#fca5a5;border-color:#7f1d1d;}
+@media (max-width:640px){ .cl-line{flex-direction:column;} }
+/* หน้า 🛠️ เครื่อง & รายการเช็ค (30 ก.ย. 2026) — ขั้นตอน 4 ข้อบนหัว + ปุ่มเพิ่มเครื่องในหน้าที่ยังว่าง */
+.cl-steps{margin:0 0 14px;padding:12px 14px 12px 34px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;
+  font-size:13px;line-height:1.75;color:#334155;}
+.cl-steps b{color:#0f172a;}
+.cl-new-btn{font-size:14px;padding:9px 16px;}
+.cl-pm-on{border:1px solid #bfdbfe;background:#f8fbff;border-radius:12px;padding:12px 14px;}
+.cl-pm-on .bulk-row select{min-width:0;flex:1;}
+.zone-empty .ze-add{margin-top:6px;font-size:14px;padding:9px 18px;}
+body.dark .cl-steps{background:#141c28;border-color:#2c3a52;color:#cbd5e1;}
+body.dark .cl-steps b{color:#f1f5f9;}
+body.dark .cl-pm-on{background:#0f1826;border-color:#1e3a8a;}
+
+/* ===== แถบซ้ายจัดกลุ่ม (30 ก.ย. 2026 — "แถบซ้ายมันดูเยอะ มันจะงงไหม") ===== */
+.nav-sec{margin:12px 4px 2px;padding:0 10px;font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#64748b;text-transform:uppercase;}
+.nav-sec:first-of-type{margin-top:0;}
+.nav-sec-gap{margin:8px 10px;padding:0;height:1px;background:rgba(255,255,255,.08);}
+@media (min-width:861px){ .sidebar.collapsed .nav-sec{display:none;} }
+a.nav-item{text-decoration:none;}   /* ตั้งค่าระบบ / กลับหน้าหลัก เป็น <a> — เดิมขีดเส้นใต้ ไม่เหมือนเมนูอื่น */
+/* แถวที่ JS ซ่อนด้วย hidden (ช่องพื้นที่ของฟอร์มใบเช็ค / สุ่มรหัส) — .bulk-row ตั้ง display:flex ชนะ [hidden] */
+.bulk-row[hidden],#passRndZone[hidden]{display:none;}
+
+/* ===== ตั้งค่าพื้นที่ (เดิม อื่นๆ) — การ์ดเลือกเรื่อง เห็นทีละกล่อง ===== */
+.oth-zone{font-weight:600;color:#64748b;font-size:.8em;}
+.oth-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:0 0 14px;}
+.oth-tile{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border:1px solid #e2e8f0;border-radius:12px;
+  background:#fff;cursor:pointer;color:inherit;font:inherit;transition:.15s;}
+.oth-tile:hover{border-color:#93c5fd;}
+.oth-tile.on{border-color:var(--brand,#2563eb);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand,#2563eb) 25%,transparent);background:#eff6ff;}
+.oth-ic{font-size:24px;line-height:1;}
+.oth-t{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.oth-t b{font-size:14px;}
+.oth-t small{font-size:12px;color:#64748b;line-height:1.35;}
+body #view-other .guide-panel.oth-off{display:none;}
+body #view-other .guide-panel{margin-top:0;}
+body #view-other .guide-head{cursor:default;}
+body #view-other .guide-head:hover{background:#f8fafc;}
+body #view-other .guide-head::after{content:none;}
+body.dark .oth-tile{background:#1a2332;border-color:#2c3849;}
+body.dark .oth-tile.on{background:#172554;border-color:#3b82f6;}
+body.dark .oth-t small,body.dark .oth-zone{color:#94a3b8;}
+body.dark #view-other .guide-head:hover{background:var(--panel2);}
+.oth-pick-wrap{display:none;}
+@media (max-width:560px){
+  .oth-tiles{display:none;}
+  .oth-pick-wrap{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:13px;font-weight:700;}
+  .oth-pick{flex:1;min-width:0;font-size:15px;padding:10px 12px;border-radius:10px;}
+}
+
+/* ===== PM: สิ่งผิดปกติ ===== */
+.pm-ng{min-width:44px;min-height:44px;border:2px dashed #fca5a5;border-radius:10px;background:#fff;color:#ef4444;
+  font-size:17px;line-height:1;cursor:pointer;font-family:inherit;flex:none;}
+.pm-ng:hover{background:#fef2f2;}
+.pm-ng.on{border-style:solid;background:#dc2626;border-color:#dc2626;color:#fff;}
+.pm-ng:disabled{opacity:.5;cursor:not-allowed;}
+.pm-ng-box{display:flex;align-items:center;gap:9px;margin-top:9px;padding:9px 12px;background:#fef2f2;border:1px solid #fecaca;border-radius:9px;}
+.pm-ng-box.hidden{display:none;}
+.pm-ng-tag{font-size:10px;font-weight:800;padding:2px 8px;border-radius:10px;background:#fee2e2;color:#b91c1c;flex:none;}
+.pm-ng-note{flex:1;min-width:0;padding:8px 11px;border:1px solid #fca5a5;border-radius:7px;font-family:inherit;font-size:13px;background:#fff;}
+.pm-ng-fixed{font-size:11.5px;font-weight:700;color:#16a34a;flex:none;}
+.pm-item2.pm-item-ng{border-color:#fca5a5;}
+.pmsum-card.ng{border-left-color:#dc2626;} .pmsum-card.ng .pmsum-num{color:#dc2626;}
+.pmiss-wrap{max-height:60vh;max-height:60dvh;overflow:auto;display:flex;flex-direction:column;gap:9px;margin:6px 0;}
+.pmiss{border:1px solid #fecaca;background:#fff7f7;border-radius:10px;padding:10px 12px;text-align:left;}
+.pmiss-top{display:flex;justify-content:space-between;gap:8px;font-size:13px;}
+.pmiss-mc{font-weight:800;color:#b91c1c;} .pmiss-when{color:var(--muted);font-size:12px;}
+.pmiss-item{font-size:13px;font-weight:600;color:#334155;margin-top:2px;}
+.pmiss-note{font-size:12.5px;color:#475569;margin-top:4px;background:#fff;border-radius:6px;padding:6px 9px;border:1px solid #fee2e2;}
+.pmiss-foot{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:11.5px;color:var(--muted);}
+.pmiss-foot button{margin-left:auto;border:1px solid #e2e8f0;background:#fff;border-radius:7px;padding:5px 11px;font-size:12px;cursor:pointer;font-family:inherit;}
+.pmiss-fix{color:#16a34a;border-color:#bbf7d0 !important;font-weight:700;}
+.pmiss-open{color:#2563eb;}
+body.dark .pm-ng{background:#0f1826;border-color:#7f1d1d;}
+body.dark .pm-ng-box{background:rgba(220,38,38,.1);border-color:#7f1d1d;}
+body.dark .pm-ng-note{background:#0f1826;border-color:#7f1d1d;color:#eaf2ff;}
+body.dark .pmiss{background:rgba(220,38,38,.08);border-color:#7f1d1d;}
+body.dark .pmiss-item{color:#e2e8f0;} body.dark .pmiss-note{background:#131a26;border-color:#7f1d1d;color:#cbd5e1;}
+body.dark .pmiss-foot button{background:#1a2230;border-color:#2c3a52;}
+@media (max-width:640px){ .pm-ng{min-width:52px;min-height:48px;} .pm-ng-box{flex-wrap:wrap;} .pm-ng-note{flex:1 1 100%;} }
+
+/* ===== สแกน QR แล้วเลือก Daily / PM ===== */
+.qr-pick{max-width:380px;}
+.qr-pick-btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:14px 0 4px;}   /* 2–3 ปุ่ม (Daily / PM / Setup) */
+.qrp{display:flex;flex-direction:column;align-items:center;gap:2px;padding:16px 10px;border-radius:12px;border:2px solid transparent;
+  cursor:pointer;font-family:inherit;color:#fff;transition:.12s;}
+.qrp b{font-size:14.5px;} .qrp small{font-size:11.5px;opacity:.85;}
+.qrp-daily{background:linear-gradient(135deg,#2563eb,#1d4ed8);}
+.qrp-pm{background:linear-gradient(135deg,#7c3aed,#6d28d9);}
+.qrp-setup{background:linear-gradient(135deg,#d97706,#b45309);}   /* ใบขอ Setup จากการสแกน QR (23 ต.ค. 2026) */
+/* สแกน QR: Production (ส้ม = กรอบ Production ของใบ Line Stop) / Engineer (น้ำเงิน = กรอบเทคนิค) — 6 ต.ค. 2026 */
+.qrp-prod{background:linear-gradient(135deg,#ea580c,#c2410c);}
+.qrp-eng{background:linear-gradient(135deg,#2563eb,#1d4ed8);}
+.qrp-close{background:linear-gradient(135deg,#16a34a,#15803d);grid-column:1/-1;}   /* SIS ปิดงานซ่อมจากการสแกน QR (26 พ.ย. 2026) — แถวเต็มบนสุด */
+.qrp-ic{font-size:26px;line-height:1;margin-bottom:4px;}
+.qrp:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(15,23,42,.2);}
+@media (max-width:420px){ .qr-pick-btns{grid-template-columns:1fr;} }
+
+/* ===== การ์ดสรุป PM เดือนนี้ ===== */
+.pm-summary{margin-bottom:14px;}
+.pmsum-head{font-size:13px;font-weight:800;color:#475569;letter-spacing:.3px;margin-bottom:8px;}
+.pmsum-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;}
+.pmsum-card{background:#fff;border:1px solid #e8edf3;border-left:4px solid #cbd5e1;border-radius:10px;padding:11px 14px;}
+.pmsum-card[data-act]{cursor:pointer;transition:.12s;}
+.pmsum-card[data-act]:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(15,23,42,.08);}
+.pmsum-num{font-size:22px;font-weight:800;line-height:1.1;color:#334155;}
+.pmsum-label{font-size:12.5px;font-weight:700;color:#64748b;margin-top:2px;}
+.pmsum-sub{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.45;}
+.pmsum-card.ok{border-left-color:#16a34a;} .pmsum-card.ok .pmsum-num{color:#16a34a;}
+.pmsum-card.bad{border-left-color:#dc2626;} .pmsum-card.bad .pmsum-num{color:#dc2626;}
+.pmsum-card.warn{border-left-color:#f59e0b;} .pmsum-card.warn .pmsum-num{color:#d97706;}
+.pmsum-card.pend{border-left-color:#2563eb;} .pmsum-card.pend .pmsum-num{color:#2563eb;}
+body.dark .pmsum-card{background:#161d29;border-color:#232f42;}
+body.dark .pmsum-head{color:#94a3b8;}
+body.dark .pmsum-num{color:#e2e8f0;}
+body.dark .pmsum-sub{color:#64748b;}
+@media (max-width:640px){ .pmsum-grid{grid-template-columns:1fr 1fr;} .pmsum-num{font-size:19px;} }
+/* มือถือ (23 ต.ค. 2026 — "เช็คของ ZONE อื่นๆ ในโทรศัพท์แย่มาก"): การ์ดสรุป PM / Fixture เดิม 5 ใบสูงเต็มจอแรก
+ * ตารางจมลงไปข้างล่าง → 3 ใบต่อแถว เหลือแค่ตัวเลข+ชื่อ (รายชื่อเครื่องยาว ๆ ใน .pmsum-sub ซ่อน · การ์ดที่กดได้ยังกดได้) */
+@media (max-width:560px){
+  .pm-summary{margin-bottom:10px;}
+  .pmsum-head{margin-bottom:5px;}
+  .pmsum-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+  .pmsum-card{padding:6px 8px;border-left-width:3px;border-radius:8px;}
+  .pmsum-num{font-size:17px;}
+  .pmsum-label{font-size:10.5px;line-height:1.25;margin-top:1px;}
+  .pmsum-sub{display:none;}
+  .pm-mc-col{min-width:118px;max-width:150px;font-size:12px;}
+  .mx-item-col{min-width:150px;max-width:180px;}
+  /* คอลัมน์แคบลง ชื่อข้อบรรทัดเดียวโดนตัด "…" จนอ่านไม่รู้เรื่อง → ให้ได้ 2 บรรทัดบนมือถือ */
+  /* ⚠ ต้องเจาะจงกว่า ".mx-item-col .mx-item-name{white-space:nowrap}" ที่อยู่ท้ายไฟล์ ไม่งั้นกฎนั้นชนะ */
+  .mx-table .mx-item-col .mx-item-name{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+}
+/* คอลัมน์ "ตอนนี้" (วันนี้ / เดือนนี้) ในตารางรายเดือน-รายวัน — หาเจอทันทีหลังเลื่อนมา */
+.mx-date-now:not(.mx-date-sel),.pm-mo-cur{box-shadow:inset 0 -3px 0 #2563eb;}
+.pm-mo-cur{color:#1d4ed8;}
+body.dark .mx-date-now:not(.mx-date-sel),body.dark .pm-mo-cur{box-shadow:inset 0 -3px 0 #60a5fa;}
+body.dark .pm-mo-cur{color:#93c5fd;}
+
+/* เตือนเมื่อไฟล์ฟอร์ม PM ไม่ตรงกับระบบ */
+.pm-form-warn{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:10px;padding:11px 14px;margin-bottom:12px;font-size:13.5px;font-weight:600;line-height:1.6;}
+.pm-form-warn small{font-weight:500;color:#dc2626;font-size:12px;}
+.pm-form-warn.hidden{display:none;}
+body.dark .pm-form-warn{background:rgba(185,28,28,.12);border-color:#7f1d1d;color:#fca5a5;}
+body.dark .pm-form-warn small{color:#f87171;}
+
+/* ===== PM: ปุ่ม "-" (เดือนนี้ไม่ได้เช็ค) ===== */
+.pm-tg-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.pm-skip{min-width:44px;min-height:44px;border:2px dashed #cbd5e1;border-radius:10px;background:#fff;
+  color:var(--muted);font-size:20px;font-weight:800;line-height:1;cursor:pointer;font-family:inherit;flex:none;}
+.pm-skip:hover{border-color:#94a3b8;color:#64748b;}
+.pm-skip.on{border-style:solid;border-color:#64748b;background:#64748b;color:#fff;}
+.pm-skip:disabled{opacity:.5;cursor:not-allowed;}
+.pm-week-skip{margin-top:8px;}
+.pm-skip-note{font-size:12px;color:var(--muted);}
+/* ข้อที่ไม่ถึงรอบเดือนนี้ (2 พ.ย. 2026) — เหลือชื่อกับบรรทัดบอกรอบ ไม่มีอะไรให้กด · ช่องอื่นซ่อนไว้ savePmRecord ยังอ่านได้ */
+#pmChecklist .pm-item2.pm-item-off{background:transparent;border-style:dashed;box-shadow:none;padding:8px 14px;}
+#pmChecklist .pm-item-off>:not(.pm-item2-head):not(.pm-off-note){display:none!important;}
+#pmChecklist .pm-item-off .pm-item2-name{color:var(--muted);font-weight:600;}
+.pm-off-note{font-size:12.5px;color:var(--muted);}
+.pm-item2.pm-item-part{background:#fffdf5;border-color:#fde68a;}
+.pm-sub-skip{opacity:.72;}
+.mx-skip{color:#64748b;font-weight:800;}
+.mx-subtag{display:inline-block;margin-left:4px;font-size:9.5px;font-weight:700;padding:1px 5px;border-radius:6px;background:#fee2e2;color:#b91c1c;vertical-align:middle;}
+.mx-subtag.ok{background:#dcfce7;color:#15803d;}
+/* จุดบอกว่าช่องนี้มีรูปที่ช่างถ่ายไว้ — กดดูรูปได้ (คลิกถูกดักแบบ capture ใน initMxShots) */
+.mx-shot{font-size:9px;margin-left:1px;vertical-align:super;opacity:.8;cursor:pointer;
+  border-radius:4px;padding:0 1px;}
+.mx-shot:hover{opacity:1;background:#fef3c7;}
+.mx-shot:focus-visible{outline:2px solid var(--brand);outline-offset:1px;}
+.mx-sub-name{display:block;font-size:10.5px;color:var(--muted);font-weight:600;margin-left:8px;}
+body.dark .pm-skip{background:#0f1826;border-color:#2c3a52;color:#64748b;}
+body.dark .pm-skip.on{background:#475569;border-color:#475569;color:#fff;}
+body.dark .pm-item2.pm-item-part{background:#241d0e;border-color:#78500f;}
+body.dark .mx-subtag{background:rgba(185,28,28,.25);color:#fca5a5;}
+body.dark .mx-subtag.ok{background:rgba(22,163,74,.2);color:#86efac;}
+
+/* ===== PM: ข้อย่อย (เช่น เปลี่ยนไส้กรอง) ===== */
+.pm-sub{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:8px 0 2px;padding:9px 12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px;}
+.pm-sub-tag{font-size:10px;font-weight:800;padding:2px 8px;border-radius:10px;background:#dbeafe;color:#2563eb;flex:none;}
+.pm-sub-name{font-size:13px;font-weight:700;color:#1e40af;}
+.modal-body .pm-tg-sub,.pm-tg-sub{min-height:38px;padding:6px 12px;}
+body.dark .pm-sub{background:rgba(37,99,235,.12);border-color:#2c4a7a;}
+body.dark .pm-sub-tag{background:rgba(37,99,235,.25);color:#93c5fd;}
+body.dark .pm-sub-name{color:#93c5fd;}
+
+/* ===== PM: งานรายปี (เปลี่ยนสายพาน ฯลฯ) ===== */
+.pm-year{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:8px 0 2px;padding:9px 12px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:9px;}
+.pm-year-tag{font-size:10px;font-weight:800;padding:2px 8px;border-radius:10px;background:#ede9fe;color:#7c3aed;flex:none;}
+.pm-year-name{font-size:13px;font-weight:700;color:#5b21b6;}
+.pm-year-hint{font-size:12px;color:#8b7bb8;}
+.pm-year-off{background:#f8fafc;border-color:#e2e8f0;border-style:dashed;}
+.pm-year-off .pm-year-tag{background:#e2e8f0;color:#64748b;}
+.pm-year-off .pm-year-name{color:#64748b;font-weight:600;}
+.modal-body .pm-tg-year,.pm-tg-year{min-height:38px;padding:6px 12px;}
+.pm-tg-off{opacity:.55;cursor:not-allowed;}
+.pm-freq-year{background:#ede9fe;color:#7c3aed;}
+body.dark .pm-year{background:rgba(124,58,237,.12);border-color:#4c3a7a;}
+body.dark .pm-year-tag{background:rgba(124,58,237,.25);color:#c4b5fd;}
+body.dark .pm-year-name{color:#c4b5fd;}
+body.dark .pm-year-hint{color:#8b81a8;}
+body.dark .pm-year-off{background:#131a26;border-color:#232f42;}
+body.dark .pm-year-off .pm-year-tag{background:#232f42;color:#94a3b8;}
+body.dark .pm-year-off .pm-year-name{color:#94a3b8;}
+body.dark .pm-freq-year{background:rgba(124,58,237,.22);color:#c4b5fd;}
+
+/* ===== PM บนมือถือ: ปุ่มใหญ่ แตะง่าย เรียงลงล่าง ไม่ต้องเลื่อนซ้ายขวา ===== */
+@media (max-width: 640px){
+  /* popup เต็มจอ อ่านง่ายกว่า
+   * ⚠ ต้องถอด padding 20px ของ .modal ด้วย (23 ต.ค. 2026 — "ใบเช็คเครื่อง PM ที่สแกน QR เข้าไปกรอกรายเดือน" บนมือถือ)
+   *   เดิมการ์ดสูง 100% แต่ยังมีขอบ 20px รอบตัว = ไม่เคยเต็มจอจริง แคบกว่าใบ Daily ที่เต็มจอ (.modal:has(.show-step2){padding:0}) */
+  #pmModal{padding:0;}
+  #pmModal .modal-card{max-width:100%;width:100%;max-height:100%;height:100%;border-radius:0;}
+  #pmModal .modal-body{padding:12px;}
+  #pmModal .modal-head h3{font-size:15px;line-height:1.35;}
+
+  /* แถบสรุปด้านบน: 2 บรรทัด ปุ่มเต็มแถว */
+  .pm-quick-bar{flex-wrap:wrap;gap:8px;padding:10px;}
+  .pm-progress{width:100%;justify-content:space-between;}
+  .pm-prog-track{flex:1;margin-left:8px;}
+  .pm-quick-bar .spacer{display:none;}
+  .pm-alldate{flex:1 1 100%;}
+  .pm-alldate input{flex:1;min-height:40px;}
+  .pm-quick-bar .mini-btn{flex:1;min-height:40px;font-size:13px;}
+
+  /* รายการเช็ค: ตัวหนังสือใหญ่ขึ้น กดง่ายขึ้น */
+  .pm-item2{padding:12px 12px 14px;}
+  .pm-item2-name{font-size:15px;}
+  /* ป้าย 2 อัน (Fixture: "📷 ต้องแนบรูป" + "ไม่ต้องเช็ค") บีบชื่อข้อเหลือคำละบรรทัด — ชื่อได้อย่างน้อย 160px ป้ายที่ไม่พอตกแถวล่าง
+     ใบ PM ป้ายเดียว ("monthly") ยังอยู่แถวเดียวกับชื่อเหมือนเดิม (26 ต.ค. 2026) */
+  .pm-item2-head{flex-wrap:wrap;row-gap:5px;}
+  .pm-item2-name{flex:1 1 160px;min-width:0;}
+  .pm-item2-method{font-size:13px;}
+  .pm-item-imgs img{width:64px;height:64px;}
+
+  /* W1-W4: 2 คอลัมน์ ปุ่มเต็มความกว้าง */
+  .pm-item2 .pm-weeks,.pm-weeks{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .pm-week-cell,.pm-mon-cell{width:100%;align-items:stretch;}
+  .modal-body .pm-tg,.pm-tg{width:100%;justify-content:center;min-height:48px;}
+  .pm-tg-row{gap:8px;width:100%;}
+  .pm-tg-row .pm-tg{flex:1;width:auto;min-width:0;}
+  .pm-skip{min-width:52px;min-height:48px;}
+  .pm-date,.pm-mon-cell .pm-date{width:100%;max-width:none;min-height:42px;font-size:14px;}
+
+  /* ข้อย่อย / รายปี: เรียงลงล่างเป็นบล็อก */
+  .pm-sub,.pm-year{flex-direction:column;align-items:stretch;gap:8px;}
+  .pm-sub .pm-tg,.pm-year .pm-tg{width:100%;}
+  .pm-sub-name,.pm-year-name{font-size:14px;}
+  .pm-vals{grid-template-columns:1fr;}
+  .pm-val input{height:42px;font-size:15px;}
+  .pm-item2 .pm-item-note{min-height:42px;font-size:14px;}
+
+  /* ปุ่มล่างของ popup ให้กดง่าย */
+  #pmModal .modal-foot{padding:10px 12px;gap:8px;}
+  #pmModal .modal-foot button{flex:1;min-height:46px;font-size:15px;}
+}
+
+/* ===== แก้ข้อมูลหลายรายการ: สลับ Daily/PM ===== */
+.bulk-type-switch{display:inline-flex;background:#e2e8f0;border-radius:8px;padding:3px;gap:2px;}
+.bulk-type{background:none;border:none;padding:6px 18px;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;color:#64748b;font-family:inherit;}
+.bulk-type.active{background:#2563eb;color:#fff;}
+body.dark .bulk-type-switch{background:#1a2230;}
+body.dark .bulk-type{color:#94a3b8;}
+
+/* ===== รายการทั้งหมด: สลับ Daily/PM ===== */
+.rec-type-switch{display:inline-flex;background:#e2e8f0;border-radius:9px;padding:3px;gap:2px;margin-right:6px;}
+.rec-type{background:none;border:none;padding:6px 16px;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;color:#64748b;font-family:inherit;}
+.rec-type.active{background:#2563eb;color:#fff;}
+.mo-card-empty{opacity:.72;}
+.mx-date-sel{background:#dbeafe !important;}
+.mx-item-col .pm-freq{margin-left:6px;display:inline-block;vertical-align:middle;}
+.pm-appr-btn{background:#eff6ff;color:#2563eb;border:1px solid #bfdbfe;border-radius:6px;padding:3px 9px;font-size:11.5px;font-weight:600;cursor:pointer;font-family:inherit;}
+.pm-appr-btn:hover{background:#dbeafe;}
+.pm-appr-btn.pm-reject{background:#fef2f2;color:#dc2626;border-color:#fecaca;}
+.pm-appr-btn.pm-reject:hover{background:#fee2e2;}
+.pm-rec-edit{background:#f1f5f9;color:#475569;border:1px solid #e2e8f0;border-radius:6px;padding:3px 9px;font-size:11.5px;cursor:pointer;font-family:inherit;}
+.pm-rec-edit:hover{background:#e2e8f0;}
+body.dark .rec-type-switch{background:#1a2230;}
+body.dark .rec-type{color:#94a3b8;}
+body.dark .mx-date-sel{background:rgba(37,99,235,.22) !important;}
+body.dark .pm-appr-btn{background:rgba(37,99,235,.15);border-color:#3b5b8c;}
+body.dark .pm-appr-btn.pm-reject{background:rgba(220,38,38,.15);border-color:#7f1d1d;color:#fca5a5;}
+body.dark .pm-rec-edit{background:#1a2230;border-color:#2c3a52;color:#cbd5e1;}
+
+
+/* ---- ตาราง Daily เครื่องเดียว: ชื่อหัวข้อ + รูปย่อ ---- */
+.mx-item-col .mx-item-no{display:inline-block;min-width:26px;font-size:11px;font-weight:700;
+  color:#64748b;background:#eef2f7;border-radius:4px;padding:1px 5px;margin-right:5px;text-align:center;}
+.mx-item-col .mx-item-parent{display:block;font-size:10.5px;font-weight:600;color:var(--muted);
+  line-height:1.3;margin-bottom:1px;}
+.mx-item-col .mx-item-name{font-size:12.5px;font-weight:600;line-height:1.35;}
+.mx-item-imgs{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap;}
+.mx-item-imgs img{width:30px;height:30px;object-fit:cover;border-radius:5px;
+  border:1px solid var(--line);cursor:pointer;transition:transform .12s;}
+.mx-item-imgs img:hover{transform:scale(1.15);}
+body.dark .mx-item-col .mx-item-no{background:#1e293b;color:#94a3b8;}
+body.dark .mx-item-col .mx-item-parent{color:#64748b;}
+
+/* ชื่อข้อแม่กำกับหน้าข้อย่อยในโมดัลกรอก */
+.chk-sub-parent{font-size:11px;font-weight:600;color:var(--muted);}
+body.dark .chk-sub-parent{color:#64748b;}
+
+
+/* รูปที่ยืมมาจากหัวข้อหลัก (ข้อย่อยยังไม่มีรูปของตัวเอง) */
+.mx-item-imgs.mx-img-inherit img{border-style:dashed;opacity:.75;}
+.mx-item-imgs.mx-img-inherit img:hover{opacity:1;}
+
+
+/* ---- บีบแถวตาราง Daily ให้เตี้ย: รูปอยู่ซ้าย ข้อความอยู่ขวา ---- */
+.mx-item-wrap{display:flex;align-items:center;gap:6px;}
+.mx-item-txt{min-width:0;flex:1;}
+.mx-item-col .mx-item-head{display:block;line-height:1.2;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;}
+.mx-item-col .mx-item-parent{display:inline;font-size:10px;font-weight:600;color:var(--muted);
+  margin:0;line-height:1.2;}
+.mx-item-col .mx-item-no{min-width:0;padding:0 4px;margin-right:4px;font-size:10px;}
+.mx-item-col .mx-item-name{display:block;font-size:12px;line-height:1.25;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mx-item-imgs{display:block;margin:0;flex:0 0 auto;line-height:0;}
+.mx-item-imgs img{width:26px;height:26px;}
+.mx-table td.mx-item-col,.mx-table th.mx-item-col{padding-top:3px;padding-bottom:3px;}
+
+.mx-img-toggle{margin-left:auto;font-size:11px;padding:3px 9px;border-radius:6px;
+  border:1px solid var(--line);background:#f8fafc;color:#475569;cursor:pointer;font-weight:600;}
+.mx-img-toggle:hover{background:#eef2f7;}
+body.dark .mx-img-toggle{background:#131a26;color:#cbd5e1;}
+
+
+/* ---- รูปไว้ขวาสุดของช่องหัวข้อ ล็อกความกว้างให้ทุกแถวตรงกัน ---- */
+.mx-item-wrap{justify-content:space-between;}
+.mx-item-txt{text-align:left;}
+.mx-item-imgs{flex:0 0 26px;width:26px;display:flex;justify-content:flex-end;}
+.mx-item-imgs.mx-img-gap{height:26px;}
+
+/* แถวหัวข้อใหญ่ของข้อที่มีข้อย่อย + ข้อย่อยเยื้องเข้า (6 ต.ค. 2026 — ชื่อเต็ม ไม่ตัด) */
+.mx-grp-col .mx-item-txt{display:flex;align-items:baseline;gap:0;}
+.mx-grp-col .mx-grp-name{font-size:12px;font-weight:700;line-height:1.25;white-space:normal;color:#1e293b;}
+.mx-cell-grp{background:#f1f5f9;}
+.mx-table tr.mx-grp-row td{border-bottom-color:transparent;}
+.mx-sub-row td.mx-item-col{padding-left:24px;}
+.mx-sub-row .mx-item-name{font-weight:600;color:#475569;}
+body.dark .mx-grp-col .mx-grp-name{color:#e2e8f0;}
+body.dark .mx-cell-grp{background:#161f2e;}
+body.dark .mx-sub-row .mx-item-name{color:#cbd5e1;}
+
+/* ---- ตาราง PM ใช้โครงเดียวกับ Daily แล้ว เหลือแต่ป้ายความถี่กับข้อย่อยที่ต้องบีบให้พอดีช่อง
+   ป้ายความถี่อยู่บรรทัดเดียวกับเลขข้อ (mx-item-head ตัดคำด้วย ellipsis อยู่แล้ว) ---- */
+.mx-item-col .pm-freq{margin-left:5px;padding:0 6px;font-size:9.5px;line-height:1.5;}
+.mx-item-col .mx-sub-name{margin-left:0;font-size:10px;line-height:1.25;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* ===== หัวข้อ "ส่งหา — แยกตามพื้นที่" ในกล่องตั้งค่าเมล ===== */
+.mail-zone-head{margin:10px 0 2px;font-size:12.5px;font-weight:700;color:var(--muted);}
+.mail-zone-name{padding-left:14px;font-weight:600;letter-spacing:.3px;}
+/* แถวพื้นที่: ช่อง "ส่งหา" กว้างกว่าช่อง cc เพราะมักมีหลายคน */
+.mail-zone-inputs{display:flex;gap:6px;flex:1;min-width:0;}
+.mail-zone-inputs input[type=text]{flex:2 1 0;min-width:0;}
+.mail-zone-inputs input[type=text]+input[type=text]{flex:1 1 0;}
+@media (max-width:560px){.mail-zone-inputs{flex-direction:column;}}
+
+/* ===== กล่องตั้งค่าอีเมล — แบ่งเป็นส่วน ๆ ให้อ่านง่าย ===== */
+.mail-sec{padding:14px 0 16px;border-top:1px solid var(--line);}
+.mail-sec:first-child{border-top:0;padding-top:2px;}
+.mail-sec-t{display:flex;align-items:center;gap:8px;margin-bottom:12px;
+  font-size:14px;font-weight:800;color:var(--ink);}
+.mail-sec-t b{display:inline-flex;align-items:center;justify-content:center;
+  width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;
+  font-size:12px;font-weight:800;flex:none;}
+.mail-sec-t em{font-style:normal;font-weight:500;font-size:12.5px;color:var(--muted);}
+.mail-note{margin:10px 0 0;font-size:12px;line-height:1.65;color:var(--muted);}
+.mail-note b{color:var(--ink);}
+
+/* ตารางส่งอัตโนมัติ: ติ๊กหน้า + คำอธิบายบรรทัดล่าง */
+.mail-check{display:flex;align-items:flex-start;gap:10px;padding:7px 0;cursor:pointer;}
+.mail-check input[type=checkbox]{width:18px;height:18px;margin-top:1px;flex:none;}
+.mail-check>span{font-size:13.5px;font-weight:600;line-height:1.4;}
+.mail-check>span em{display:block;font-style:normal;font-weight:400;font-size:12px;color:var(--muted);margin-top:2px;}
+
+/* ตารางส่งเองตอนนี้ */
+.mail-send-grid{border:1px solid var(--line);border-radius:10px;overflow:hidden;}
+.msg-row{display:grid;grid-template-columns:minmax(170px,1.5fr) repeat(5,minmax(78px,1fr));
+  align-items:center;gap:8px;padding:9px 12px;border-top:1px solid var(--line);}
+.msg-row:first-child{border-top:0;}
+.msg-head{background:var(--bg);font-size:12px;}
+body.dark .msg-head{background:var(--panel2);}
+.msg-zone{min-width:0;}
+.msg-zone b{display:block;font-size:13px;font-weight:700;letter-spacing:.3px;}
+.msg-zone em{display:block;font-style:normal;font-size:11.5px;color:var(--muted);
+  margin-top:2px;overflow-wrap:anywhere;}
+.msg-head .msg-zone{font-weight:700;color:var(--muted);}
+.msg-act{text-align:center;}
+.msg-act b{display:block;font-size:12px;font-weight:700;}
+.msg-act em{display:block;font-style:normal;font-size:10.5px;color:var(--muted);margin-top:1px;line-height:1.3;}
+/* ปุ่ม "ดู" (ตัวอย่างเมล) วางซ้อนบนปุ่ม "ส่ง" — คอลัมน์จะได้ไม่กว้างเกิน */
+.msg-pair{display:flex;flex-direction:column;gap:4px;}
+.msg-act .mini-btn{width:100%;min-height:30px;}
+.msg-see{background:transparent;border-style:dashed;color:var(--muted);font-weight:600;}
+.msg-see:hover{color:var(--brand);border-color:var(--brand);border-style:solid;}
+.msg-act .mini-btn:disabled{opacity:.45;cursor:default;}
+.msg-btn-label{display:none;}
+
+@media (max-width:760px){
+  /* มือถือ: แต่ละพื้นที่เป็นการ์ด ปุ่มเรียง 2 คอลัมน์ */
+  .msg-head{display:none;}
+  .msg-row{grid-template-columns:1fr 1fr;padding:12px;}
+  .msg-pair{flex-direction:row;}
+  .msg-zone{grid-column:1 / -1;}
+  .msg-act .mini-btn{min-height:40px;}
+  .msg-btn-label{display:inline;}   /* หัวตารางถูกซ่อน ปุ่มจึงต้องบอกชื่องานเอง */
+}
+
+
+/* ===== แถบเตือน "มีเวอร์ชันใหม่" (ลอยล่างจอ) =====
+ * หน้าที่เปิดค้างข้ามวันจะยังรัน .js ตัวเก่า ทำให้เห็นของเดิมทั้งที่แก้ไปแล้ว
+ * ไม่รีเฟรชให้เอง เพราะอาจกำลังกรอกใบเช็คค้างอยู่ */
+.ver-bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;
+  display:flex;align-items:center;gap:12px;max-width:calc(100vw - 24px);
+  padding:11px 16px;border-radius:10px;font-size:13.5px;line-height:1.5;
+  background:#1e293b;color:#f1f5f9;box-shadow:0 6px 24px rgba(0,0,0,.28);}
+.ver-bar b{color:#fde68a;}
+.ver-bar button{flex:none;padding:6px 14px;border:0;border-radius:7px;cursor:pointer;
+  font-family:inherit;font-size:13px;font-weight:700;background:#38bdf8;color:#082f49;}
+.ver-bar button:hover{background:#7dd3fc;}
+/* แถบแจ้ง error ที่ไม่มีใครรับ (errBar ใน appver.js) — ยกโครงจาก .ver-bar
+ * ลอยสูงกว่าแถบ "มีเวอร์ชันใหม่" เผื่อขึ้นพร้อมกันจะได้ไม่ทับกัน */
+.err-bar{bottom:74px;background:#7f1d1d;}
+.err-bar b{color:#fecaca;}
+.err-bar button{background:#fca5a5;color:#450a0a;}
+.err-bar button:hover{background:#fecaca;}
+body.dark .nice-input{background:#0f1826;border-color:#2c3a52;color:#e5eaf2;}
+body.dark .nice-scan{background:#1a2332;border-color:#2c3849;color:#cbd5e1;}
+body.dark .nice-scan-stop{background:#141d2b;border-color:#233047;color:#94a3b8;}
+
+/* ===== 📝 ป้ายบอกว่าใบนั้นมีบันทึกเพิ่มเติม / ปัญหาที่พบ (9 ก.ย. 2026) =====
+ * หน้าตาเดียวกับ .fx-mx-note ของใบ fixture เป๊ะ — หน้างานจำสัญลักษณ์เดียวกันทั้งสามที่
+ * (ตาราง Daily รายวัน · ตาราง PM 12 เดือน · หน้าต่างรายวันของปฏิทิน) */
+.mx-note{
+  border:0;background:transparent;cursor:pointer;padding:0 2px;
+  font-size:12px;line-height:1;vertical-align:middle;
+  filter:saturate(.9);transition:transform .12s ease;
+}
+.mx-note:hover{transform:scale(1.25);filter:none;}
+.mx-note:focus-visible{outline:2px solid #2563eb;border-radius:4px;}
+.day-rec-top .mx-note{font-size:14px;margin-left:2px;}
+
+/* ---- วันที่ยังไม่ได้เช็คในตาราง Daily รายเครื่อง ----
+ * กฎกลาง: วันที่ไม่ได้เช็คต้อง "เห็นเป็นช่องว่าง" ไม่ใช่หายไปจากตาราง
+ * ทำให้จางลงและมีลายพื้น จะได้แยกออกทันทีจากวันที่เช็คแล้วแต่ยังกรอกไม่ครบ */
+.mx-date-blank{background:#fafbfc;}
+.mx-dmiss{background:#f1f5f9;color:#94a3b8;}
+.mx-cell-blank{background:repeating-linear-gradient(45deg,#fcfdfe,#fcfdfe 4px,#f4f7fa 4px,#f4f7fa 8px);}
+body.dark .mx-date-blank{background:#131a26;}
+body.dark .mx-dmiss{background:#1e2836;color:#64748b;}
+body.dark .mx-cell-blank{background:repeating-linear-gradient(45deg,#111826,#111826 4px,#0e141f 4px,#0e141f 8px);}
+
+/* รูปย่อในกล่องโต้ตอบ ธีมมืด — ใช้สีทึบตามกฎ (สีโปร่งใสจะผสมกับพื้นกล่องที่เปลี่ยนได้) */
+body.dark .nice-imgs-btn{background:#141d2b;border-color:#2b3a52;color:#cbd5e1;}
+body.dark .nice-imgs-btn:hover{background:#1b2636;border-color:#4b6484;}
+
+/* ============ กล่อง "ข้อที่ผิดปกติ" ของ Daily + PM (7 ก.ย. 2026) ============
+ * ยกหน้าตามาจากใบ fixture (public/fixture.css .fx-prob / .fx-sum-*) ให้ทั้ง 3 พื้นที่
+ * เห็นเหมือนกันหมด — คนที่เช็ค BOSCH แล้วมาเช็ค AUTOMATION ต่อจะได้ไม่ต้องเรียนใหม่
+ * โครง markup อยู่ใน public/prob.js ที่เดียว (Daily กับ PM ใช้ตัวเดียวกัน) */
+.prob-box{margin-top:10px;padding:10px;border:1px solid #fca5a5;border-radius:10px;background:#fff1f2;}
+.prob-row{display:flex;flex-wrap:wrap;gap:10px;}
+/* ⚠ ต้องเจาะจงกว่า .modal-body label{display:block} ไม่งั้น flex ไม่ติด (กับดักเดิมของไฟล์นี้) */
+.prob-f,.modal-body .prob-f{flex:1 1 220px;display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#9f1239;margin:0;}
+.prob-f input{width:100%;padding:8px 10px;border:1px solid #fda4af;border-radius:8px;font-size:14px;
+  font-family:inherit;background:#fff;color:#111827;}
+.prob-f input:focus{outline:none;border-color:#e11d48;box-shadow:0 0 0 3px rgba(225,29,72,.15);}
+.prob-done-tg,.modal-body .prob-done-tg{display:inline-flex;align-items:center;gap:8px;margin:10px 0 0;padding:6px 12px;cursor:pointer;
+  border:1px solid #cbd5e1;border-radius:999px;background:#fff;font-size:13px;font-weight:700;color:#475569;user-select:none;}
+.prob-done-tg input{position:absolute;opacity:0;width:0;height:0;}
+.prob-done-tg .prob-done-box{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;
+  border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;color:transparent;font-weight:900;}
+.prob-done-tg.on{border-color:#16a34a;background:#dcfce7;color:#166534;}
+.prob-done-tg.on .prob-done-box{border-color:#16a34a;background:#16a34a;color:#fff;}
+.prob-after{margin-top:8px;}
+.prob-shot-lbl{font-size:12px;font-weight:700;color:#475569;margin:8px 0 4px;}
+.prob-before-lbl{color:#b45309;}
+/* ค่าที่กรอกถูกตัดสินตามเกณฑ์สด ๆ ตอนพิมพ์ (เหมือนใบ fixture) */
+.prob-band-msg{font-size:12px;font-weight:700;margin-top:4px;}
+.prob-band-msg-ok{color:#15803d;}
+.prob-band-msg-ng{color:#b91c1c;}
+input.prob-val-ok{border-color:#86efac !important;background:#f0fdf4 !important;}
+input.prob-val-ng{border-color:#fca5a5 !important;background:#fef2f2 !important;}
+.pm-band-ref{grid-column:1/-1;color:#b45309;font-weight:800;font-size:12px;}
+.pm-val .prob-band-msg{grid-column:1/-1;}
+/* ค่าหลุดเกณฑ์ = การ์ดแดงเหมือนติ๊ก X (หน้างานขอไว้: "กดผิดปกติในตอนเช็คให้เป็นสีแดงด้วย") */
+.pm-item2.pm-item-ng{background:#fef2f2;box-shadow:inset 3px 0 0 #dc2626;}
+.pm-item2.pm-item-ng .pm-item2-name{color:#b91c1c;}
+.chk-row.row-ng{box-shadow:inset 3px 0 0 #dc2626;}
+
+/* ---------- สรุปข้อที่ผิดปกติ เหนือ "บันทึกเพิ่มเติม" — อ่านอย่างเดียว ---------- */
+.prob-sum{margin-top:14px;border:1px solid #fecaca;border-radius:12px;background:#fff7f7;padding:10px 12px;}
+.prob-sum-h{font-size:13px;font-weight:800;color:#b91c1c;margin-bottom:8px;}
+.prob-sum-h span{font-weight:500;color:#6b7280;font-size:12px;}
+.prob-sum-it{border-top:1px dashed #fecaca;padding:8px 0;cursor:pointer;}
+.prob-sum-it:first-of-type{border-top:none;}
+.prob-sum-it:hover{background:#fff1f2;}
+.prob-sum-k{font-size:13px;font-weight:800;color:#7f1d1d;margin-bottom:2px;}
+.prob-sum-l{font-size:13px;color:#334155;line-height:1.5;}
+.prob-sum-l b{color:#64748b;font-weight:700;margin-right:4px;font-size:12px;}
+.prob-sum-miss{display:inline-block;color:#b45309;font-style:normal;font-weight:600;font-size:11.5px;line-height:1.5;}
+.prob-sum-done{color:#15803d;font-weight:800;margin-left:6px;}
+.prob-sum-pair{display:flex;flex-wrap:wrap;gap:14px;margin-top:6px;}
+.prob-sum-side{font-size:11.5px;}
+.prob-sum-side-h{font-size:11px;font-weight:700;color:#64748b;margin-bottom:3px;}
+.prob-sum-imgs{display:flex;gap:4px;flex-wrap:wrap;cursor:zoom-in;}
+.prob-sum-imgs img{width:46px;height:46px;object-fit:cover;border-radius:6px;border:1px solid #e2e8f0;}
+body.dark .prob-box{background:#3a1d22;border-color:#9f1239;}
+body.dark .prob-f{color:#fda4af;}
+body.dark .prob-f input{background:#1f2937;border-color:#7f1d1d;color:#e5e7eb;}
+body.dark .prob-done-tg{background:#1f2937;border-color:#374151;color:#cbd5e1;}
+body.dark .prob-done-tg .prob-done-box{background:#111827;border-color:#374151;}
+body.dark .prob-done-tg.on{background:#14532d;border-color:#16a34a;color:#bbf7d0;}
+body.dark .prob-shot-lbl{color:#94a3b8;}
+body.dark .prob-before-lbl{color:#fcd34d;}
+body.dark .prob-band-msg-ok{color:#4ade80;}
+body.dark .prob-band-msg-ng{color:#fca5a5;}
+body.dark input.prob-val-ok{border-color:#166534 !important;background:#14311f !important;}
+body.dark input.prob-val-ng{border-color:#b91c1c !important;background:#3a1d1d !important;}
+body.dark .pm-band-ref{color:#fcd34d;}
+body.dark .pm-item2.pm-item-ng{background:#3d151a;border-color:#b91c1c;}
+body.dark .pm-item2.pm-item-ng .pm-item2-name{color:#fca5a5;}
+body.dark .prob-sum{background:#2a1416;border-color:#7f1d1d;}
+body.dark .prob-sum-h{color:#fca5a5;}
+body.dark .prob-sum-h span{color:#94a3b8;}
+body.dark .prob-sum-it{border-color:#7f1d1d;}
+body.dark .prob-sum-it:hover{background:#3a1d1d;}
+body.dark .prob-sum-k{color:#fecaca;}
+body.dark .prob-sum-l{color:#cbd5e1;}
+body.dark .prob-sum-l b{color:#94a3b8;}
+body.dark .prob-sum-miss{color:#fcd34d;}
+body.dark .prob-sum-done{color:#4ade80;}
+body.dark .prob-sum-imgs img{border-color:#374151;}
+/* ปัญหา/วิธีแก้ของข้อที่ผิดปกติ ตอนเปิดดูใบจากปฏิทินหรือหน้ารายการ */
+.day-item-prob{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;
+  margin:4px 0 2px 26px;padding:5px 9px;border-left:3px solid #fca5a5;background:#fff5f5;border-radius:6px;font-size:12px;color:#334155;}
+.day-item-prob b{color:#b91c1c;font-weight:800;margin-right:3px;}
+.day-item-fixed{color:#15803d;font-weight:800;}
+body.dark .day-item-prob{background:rgba(220,38,38,.1);border-color:#b91c1c;color:#cbd5e1;}
+body.dark .day-item-prob b{color:#fca5a5;}
+body.dark .day-item-fixed{color:#4ade80;}
+
+/* ---------- ข้อ "นับสะสม" (Probe Pin) ของ Daily/PM — 7 ก.ย. 2026 ----------
+ * สองระดับเหมือนใบ fixture: เหลือง = ถึงคิวเปลี่ยน (ยังไม่ผิด) · แดง = เลยเกณฑ์/ติ๊ก X
+ * ยกสีมาจาก .fx-item-bad / .fx-item-ng ของ fixture.css ให้ตรงกันทั้งสามใบ */
+.chk-row.row-warn{border-color:#fcd34d;background:#fffbeb;box-shadow:inset 3px 0 0 #f59e0b;}
+.pm-item2.pm-item-warn{border-color:#fcd34d;background:#fffbeb;box-shadow:inset 3px 0 0 #f59e0b;}
+.pm-item2.pm-item-warn .pm-item2-name{color:#92400e;}
+.prob-band-msg-warn{color:#b45309;}
+input.prob-val-warn{border-color:#fcd34d !important;background:#fffbeb !important;}
+/* ปุ่ม "🔧 เปลี่ยน PROBE PIN แล้ว" — ทรงเดียวกับ .fx-repl ของใบ fixture */
+.prob-repl,.modal-body .prob-repl{display:inline-flex;align-items:center;gap:8px;margin:8px 0 0;
+  padding:7px 13px;border:1px solid #cbd5e1;border-radius:999px;background:#fff;cursor:pointer;
+  font-size:13px;font-weight:700;color:#475569;user-select:none;}
+.prob-repl input{position:absolute;opacity:0;width:0;height:0;}
+.prob-repl .prob-repl-box{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;
+  border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;color:transparent;font-weight:900;}
+.prob-repl.on{border-color:#0ea5e9;background:#e0f2fe;color:#075985;}
+.prob-repl.on .prob-repl-box{border-color:#0ea5e9;background:#0ea5e9;color:#fff;}
+/* ป้ายเลขที่ค้างมาจากใบก่อน — เหมือน .fx-carry ของหน้า fixture */
+.prob-carry{margin-top:6px;font-size:12px;font-weight:600;color:#475569;display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+.prob-carry b.prob-carry-v{font-size:15px;font-weight:800;color:#0f172a;background:#e2e8f0;border-radius:6px;
+  padding:1px 8px;cursor:pointer;border:1px solid #cbd5e1;}
+.prob-carry b.prob-carry-v:hover{background:#cbd5e1;}
+.prob-carry-when{color:#64748b;font-weight:500;}
+.prob-carry-repl{color:#15803d;font-weight:700;}
+.prob-carry-ok b.prob-carry-v{background:#dcfce7;border-color:#86efac;color:#166534;}
+.prob-carry-warn b.prob-carry-v{background:#fef3c7;border-color:#fcd34d;color:#92400e;}
+.prob-carry-ng b.prob-carry-v{background:#fee2e2;border-color:#fca5a5;color:#991b1b;}
+/* ค่าวัดครั้งก่อนรายช่องของใบ PM (7 ต.ค. 2026) — อยู่ใต้ช่องกรอก เต็มแถว ดูอย่างเดียว (ไม่มีกดเติม) */
+/* ป้ายเลขค้างรายช่อง (ค่าวัด .pm-prev + ข้อนับ Left/Right) อยู่ใต้ช่องกรอก เต็มแถว — ไม่งั้นมันแย่งคอลัมน์ของช่องกรอกจนช่องเหลือนิดเดียว (8 ต.ค. 2026) */
+.pm-val .prob-carry{grid-column:1/-1;margin-top:-3px;font-size:11.5px;gap:4px;}
+.pm-val .pm-prev{flex-wrap:nowrap;white-space:nowrap;}
+.pm-prev b.prob-carry-v{pointer-events:none;font-size:13px;padding:0 6px;}
+.pm-val .prob-band-msg:empty{display:none;}
+body.dark .chk-row.row-warn{background:#33260d;border-color:#a16207;}
+body.dark .pm-item2.pm-item-warn{background:#33260d;border-color:#a16207;}
+body.dark .pm-item2.pm-item-warn .pm-item2-name{color:#fcd34d;}
+body.dark .prob-band-msg-warn{color:#fcd34d;}
+body.dark input.prob-val-warn{border-color:#a16207 !important;background:#33260d !important;}
+body.dark .prob-repl{background:#1f2937;border-color:#374151;color:#cbd5e1;}
+body.dark .prob-repl .prob-repl-box{background:#111827;border-color:#374151;}
+body.dark .prob-repl.on{background:#0c4a6e;border-color:#0ea5e9;color:#bae6fd;}
+body.dark .prob-carry{color:#94a3b8;}
+body.dark .prob-carry b.prob-carry-v{background:#334155;border-color:#475569;color:#e2e8f0;}
+body.dark .prob-carry-when{color:#94a3b8;}
+body.dark .prob-carry-repl{color:#4ade80;}
+body.dark .prob-carry-ok b.prob-carry-v{background:#14532d;border-color:#166534;color:#bbf7d0;}
+body.dark .prob-carry-warn b.prob-carry-v{background:#422006;border-color:#a16207;color:#fde68a;}
+body.dark .prob-carry-ng b.prob-carry-v{background:#450a0a;border-color:#b91c1c;color:#fecaca;}
+
+/* ===== ป้าย "ใบซ้ำ" — เครื่องเดียวกัน วันเดียวกัน มีมากกว่า 1 ใบ (9 ก.ย. 2026) =====
+ * หน้างานถาม "Leader จะรู้ได้ไงว่ามีการเช็คซ้ำ" — เดิมไม่มีที่ไหนบอกเลย
+ * ใช้สีส้ม ไม่ใช่แดง เพราะแดงจองไว้ให้ "ผลตรวจผิดปกติ (NG)" อยู่แล้ว
+ * ใบซ้ำไม่ใช่ของเสีย แต่เป็นงานเอกสารที่ต้องมาเก็บกวาด — คนละเรื่องกัน */
+.dup-bar{margin:0 0 12px;padding:11px 14px;border:1px solid #fdba74;border-left:4px solid #f97316;
+  border-radius:10px;background:#fff7ed;}
+.dup-bar-h{font-size:13.5px;font-weight:800;color:#c2410c;}
+.dup-bar-sub{font-size:12px;color:#9a3412;margin-top:2px;}
+.dup-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.dup-chip{border:1px solid #fdba74;background:#fff;color:#9a3412;border-radius:999px;
+  padding:4px 11px;font:inherit;font-size:12px;cursor:pointer;}
+.dup-chip:hover{background:#ffedd5;}
+.dup-chip b{color:#c2410c;}
+.dup-more{font-size:12px;color:#9a3412;align-self:center;}
+/* หัวคอลัมน์วันในตารางเครื่องเดียว */
+.mx-date-dup{background:#fff7ed;}
+.mx-ddup{background:#f97316;color:#fff;cursor:pointer;}
+.mx-ddup:hover{background:#ea580c;}
+/* การ์ดสรุปเครื่อง / เดือน */
+.rc-dup{background:#ffedd5;color:#9a3412;}
+/* ช่องวันในปฏิทิน */
+.cal-dup{box-shadow:inset 0 0 0 2px #fdba74;}
+.cal-dup-tag{margin-left:5px;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;
+  background:#f97316;color:#fff;vertical-align:middle;}
+/* การ์ดใบในหน้าต่างรายวัน */
+.day-rec-isdup{background:#fff7ed;}
+.day-rec-dup{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;
+  background:#f97316;color:#fff;margin-left:6px;flex:none;}
+body.dark .dup-bar{background:rgba(249,115,22,.1);border-color:#9a3412;}
+body.dark .dup-bar-h{color:#fdba74;}
+body.dark .dup-bar-sub{color:#fed7aa;}
+body.dark .dup-chip{background:#0f1826;border-color:#9a3412;color:#fdba74;}
+body.dark .dup-chip:hover{background:rgba(249,115,22,.18);}
+body.dark .dup-more{color:#fed7aa;}
+body.dark .mx-date-dup{background:rgba(249,115,22,.12);}
+body.dark .rc-dup{background:rgba(249,115,22,.18);color:#fdba74;}
+body.dark .day-rec-isdup{background:rgba(249,115,22,.1);}
+
+/* ===== ช่องค้นหาเครื่องในหน้าบันทึก / หน้ารายการ (9 ก.ย. 2026) =====
+ * หน้างานสั่ง: "บันทึกการตรวจเช็คเพิ่มช่องค้นหามาด้วย ไม่งั้นบางอันหาตาเหลือก"
+ * พื้นที่ FCT มี 287 เครื่อง 45 กลุ่ม — dropdown เปล่า ๆ ใช้งานไม่ได้จริง */
+.mc-search{display:block;margin-bottom:6px;}
+.mc-search input{width:100%;padding:9px 12px;border:1.5px solid var(--line);border-radius:9px;
+  font:inherit;font-size:13.5px;background:var(--panel);}
+.mc-search input:focus{outline:none;border-color:var(--brand);}
+.mc-search-hint{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;min-height:14px;}
+/* ในแถบตัวกรองของหน้ารายการ — วางแนวนอนข้าง dropdown ไม่ใช่บรรทัดใหม่ */
+.mc-search-inline{display:inline-flex;flex-direction:column;margin-bottom:0;vertical-align:middle;}
+.mc-search-inline input{width:170px;padding:7px 10px;font-size:13px;}
+.mc-search-inline .mc-search-hint{margin-top:1px;min-height:0;}
+@media (max-width:640px){ .mc-search-inline{display:flex;width:100%;} .mc-search-inline input{width:100%;} }
+
+/* ===== ปุ่มลอย "📝 บันทึกใหม่ N" ของหัวหน้า (14 ก.ย. 2026) =====
+ * หน้างานสั่ง: ช่างเขียนบันทึกเพิ่มเติมในใบ Daily แล้วต้องมีแจ้งเตือนให้หัวหน้าเช็คว่าเขียนอะไรมา
+ * มุมขวาล่าง — ตรงกลางล่างเป็นที่ของแถบ "มีเวอร์ชันใหม่" (.ver-bar) ห้ามทับกัน
+ * z-index ต่ำกว่าเมนูมือถือ (60) เมนูกางออกต้องบังปุ่มนี้ได้
+ * สีอำพันชุดเดียวกับการ์ด 📝 ของ ui.js — หน้างานจำสัญลักษณ์เดียวกันทั้งระบบ */
+/* ⚠ "📝 บันทึกใหม่" เป็น **เมนูในแถบข้าง** (.nav-item) — ลองมาแล้ว 2 ที่ พังทั้งคู่ (14 ก.ย. 2026):
+ *   ลอยมุมจอ = ทับแถบปุ่มบันทึกบนมือถือ · ใส่ในแถวหัว .brand = ล้นแถบข้าง 230px ☰ หลุดกรอบ
+ * ⚠ .nav-item ตั้ง display:flex ซึ่งชนะ [hidden] ของเบราว์เซอร์ -> ต้องสั่งซ่อนเองตรงนี้ */
+.nav-item.nav-note[hidden]{display:none;}
+.nav-badge{margin-left:auto;min-width:22px;padding:1px 7px;border-radius:999px;background:#f59e0b;color:#fff;
+  font-size:12px;font-weight:700;line-height:18px;text-align:center;}
+.nav-item.nav-note{position:relative;}
+/* แถบข้างย่อ (คอม): ข้อความถูกย่อเป็น font-size:0 -> ตัวเลขต้องตั้งขนาดเองแล้วเกาะมุมไอคอน */
+.sidebar.collapsed .nav-note .nav-badge{position:absolute;top:4px;right:10px;margin:0;min-width:16px;padding:0 4px;
+  font-size:10px;line-height:15px;}
+/* เลขมุมปุ่ม ☰ — มือถือเท่านั้น (บนคอมเมนูเห็นอยู่แล้ว ไม่ต้องบอกซ้ำ) */
+.menu-toggle{position:relative;}
+.menu-badge{display:none;}
+@media (max-width:860px){
+  .menu-badge:not([hidden]){display:block;position:absolute;top:-5px;right:-5px;min-width:18px;padding:0 5px;
+    border-radius:999px;background:#f59e0b;color:#fff;font-size:11px;font-weight:700;line-height:18px;
+    text-align:center;box-shadow:0 0 0 2px var(--sidebar);}
+}
+.nav-note.pulse .nav-badge{animation:naPulse .9s ease 2;}
+@keyframes naPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.nav-note.pulse .nav-badge{animation:none;}}
+/* 🔔 ขอ Setup (setupbell.js) — แดง แยกจาก 📝 สีอำพัน · เลขมุม ☰ อยู่มุมซ้าย ไม่ทับเลขของ 📝 ที่มุมขวา */
+.nav-setup .nav-badge{background:#ef4444;}
+@media (max-width:860px){
+  .menu-badge.menu-badge-setup:not([hidden]){right:auto;left:-5px;background:#ef4444;}
+}
+/* ⏰ ถึงเวลา PM (pmbell.js · 26 พ.ย. 2026) — น้ำเงิน แยกจาก 📝 อำพัน / 🔔 แดง · แถบด้านบนใช้ .setup-banner ตัวเดียวกัน สีน้ำเงิน */
+.nav-pmdue .nav-badge{background:#2563eb;}
+.setup-banner.pm-banner{background:#1d4ed8;}
+.setup-banner.pm-banner .sb-go{color:#1d4ed8;border:0;font:inherit;font-weight:800;cursor:pointer;}
+/* แถบแจ้งคำขอ Setup ใหม่ (setupbell.js) — ลงมาจากด้านบน ⚠ ห้ามย้ายไปล่างจอ (ทับปุ่มบันทึกของใบเช็คบนมือถือ) */
+.setup-banner{position:fixed;top:10px;left:50%;transform:translate(-50%,-140%);z-index:95;display:flex;align-items:center;gap:10px;
+  width:min(560px,calc(100vw - 20px));padding:11px 12px 11px 14px;border-radius:14px;background:#b91c1c;color:#fff;
+  box-shadow:0 12px 30px rgba(0,0,0,.35);transition:transform .25s ease;font-size:14.5px;}
+.setup-banner.on{transform:translate(-50%,0);}
+.setup-banner .sb-ic{font-size:22px;}
+.setup-banner .sb-t{flex:1;min-width:0;line-height:1.35;}
+.setup-banner .sb-t small{display:block;font-size:12px;opacity:.9;}
+.setup-banner .sb-go{flex:none;padding:8px 14px;border-radius:10px;background:#fff;color:#b91c1c;font-weight:800;text-decoration:none;}
+.setup-banner .sb-x{flex:none;background:none;border:0;color:#fff;font-size:18px;cursor:pointer;padding:4px 6px;}
+@media (prefers-reduced-motion:reduce){.setup-banner{transition:none;}}
+
+/* กล่องรายการ — กว้างกว่า .nice-card ปกติ (400px) เพราะต้องอ่านข้อความยาว ๆ ของช่าง */
+.nice-card.na-card{max-width:560px;}
+.na-list{max-height:min(60vh,520px);max-height:min(60dvh,520px);overflow-y:auto;margin-top:12px;display:flex;flex-direction:column;gap:10px;}
+.na-row{border:1px solid #fde68a;background:#fffbeb;border-radius:12px;padding:10px 12px;}
+.na-top{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:#1f2937;}
+.na-top span{color:#92400e;font-weight:600;white-space:nowrap;}
+.na-who{font-size:12px;color:#78716c;margin-top:2px;}
+/* ข้อความของช่างต้องเห็นครบตามที่พิมพ์ — ไม่ตัด ไม่ย่อ */
+.na-note{margin-top:6px;font-size:14px;color:#1f2937;white-space:pre-line;word-break:break-word;}
+.na-act{display:flex;justify-content:flex-end;gap:8px;margin-top:8px;}
+.na-act button{border:1px solid #e5e7eb;background:#fff;color:#374151;border-radius:8px;padding:6px 12px;
+  font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;}
+.na-act .na-seen{border-color:#f59e0b;color:#b45309;}
+.na-act .na-seen:hover{background:#fef3c7;}
+body.dark .na-row{background:#2a1f0a;border-color:#78350f;}
+body.dark .na-top,body.dark .na-note{color:#e5e7eb;}
+body.dark .na-top span{color:#fcd34d;}
+body.dark .na-who{color:#a8a29e;}
+body.dark .na-act button{background:#1f2937;border-color:#374151;color:#e5e7eb;}
+body.dark .na-act .na-seen{border-color:#b45309;color:#fcd34d;}
+
+
+/* ===== รูปคู่มือ: ติ๊กเครื่องที่ใบเช็คเหมือนกัน (14 ก.ย. 2026) =====
+ * ใช้ในหน้าต่าง เพิ่ม/แก้/ลบ รูปคู่มือ (อื่นๆ) · ⚠ ใส่ :not([hidden]) เสมอ
+ * ถ้าตั้ง display ตรง ๆ มันจะชนะ [hidden] ของเบราว์เซอร์ แล้วกล่องที่สั่งซ่อนยังโผล่ */
+.guide-also:not([hidden]){display:block;margin-top:12px;padding:10px 12px;border:1px solid #bfdbfe;
+  background:#eff6ff;border-radius:10px;}
+.guide-also .ga-head{display:flex;justify-content:space-between;align-items:center;gap:8px;
+  font-size:13px;font-weight:700;color:#1e3a8a;}
+.guide-also .ga-all{border:1px solid #93c5fd;background:#fff;color:#1d4ed8;border-radius:8px;
+  padding:3px 10px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;}
+.guide-also .ga-sub{font-size:12px;color:#475569;margin:3px 0 8px;}
+.guide-also .ga-list{display:flex;flex-wrap:wrap;gap:6px;max-height:180px;overflow-y:auto;}
+.guide-also .ga-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border:1px solid #cbd5e1;
+  background:#fff;border-radius:999px;font-size:12.5px;color:#1f2937;cursor:pointer;margin:0;font-weight:500;}
+.guide-also .ga-chip input{margin:0;width:auto;}
+.guide-also .ga-chip i{font-style:normal;font-size:11px;color:#15803d;background:#dcfce7;border-radius:6px;padding:0 5px;}
+.guide-also .ga-chip i.ga-other{color:#92400e;background:#fef3c7;}
+.guide-also .ga-chip.off{opacity:.45;cursor:not-allowed;}
+body.dark .guide-also:not([hidden]){background:#0f1e36;border-color:#1e3a8a;}
+body.dark .guide-also .ga-head{color:#bfdbfe;}
+body.dark .guide-also .ga-sub{color:#94a3b8;}
+body.dark .guide-also .ga-chip,body.dark .guide-also .ga-all{background:#1f2937;border-color:#374151;color:#e5e7eb;}
+
+/* ปุ่มล่างของกล่องบันทึกรออ่าน — จอ 360px ข้อความ "รับทราบทั้งหมด" เคยตัดเป็น 2 บรรทัด ปุ่มสูงไม่เท่ากัน */
+.na-card .nice-btns button{white-space:nowrap;}
+
+/* ===== Dashboard Daily: การ์ดรายเครื่องแบบการ์ด BOSCH + ตารางวันที่ขาดเช็ค (18 ก.ย. 2026) =====
+   หน้าตายกมาจาก .fx-card ของ fixture.css — index.html ไม่ได้โหลด fixture.css จึงเขียนซ้ำที่นี่
+   **จำกัดวงไว้ใต้ .mc-card ทุกกฎ** ไม่งั้นไปทับหน้า fixture (โหลด style.css เหมือนกัน)
+   พื้น = ความเร่งด่วน (due-*) · แถบซ้าย = ความคืบหน้าของช่วงที่ดู (ok/part/none) — สองแกน เหมือน fixture
+   ⚠ พื้นเปลี่ยนสีด้วย border-top/right/bottom เท่านั้น — border-color ทั้งก้อนจะทับแถบซ้ายทิ้ง */
+#statCards.stat-grid{grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px;}
+.stat-card.mc-card{display:block;text-align:left;padding:11px 13px;border-radius:10px;
+  border:1px solid #e8edf3;border-left:4px solid #cbd5e1;box-shadow:none;transition:box-shadow .12s;}
+.stat-card.mc-card:hover{transform:none;box-shadow:0 6px 16px rgba(15,23,42,.08);}
+.mc-card.due-late{background:#fef2f2;border-top-color:#fecaca;border-right-color:#fecaca;border-bottom-color:#fecaca;}
+.mc-card.due-soon{background:#fffbeb;border-top-color:#fde68a;border-right-color:#fde68a;border-bottom-color:#fde68a;}
+.mc-card.due-done{background:#f0fdf4;border-top-color:#bbf7d0;border-right-color:#bbf7d0;border-bottom-color:#bbf7d0;}
+.mc-card.ok{border-left-color:#16a34a;}
+.mc-card.part{border-left-color:#d97706;}
+.mc-name{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:800;line-height:1.25;color:var(--ink);}
+.mc-dot{width:9px;height:9px;border-radius:50%;flex:none;}
+.mc-card .fx-card-name{display:block;font-size:11.5px;color:var(--muted);margin:2px 0 7px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mc-card .fx-card-pin{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px;margin:0 0 7px;
+  font-size:10px;font-weight:800;letter-spacing:.4px;color:#64748b;text-transform:uppercase;}
+.mc-card .fx-card-pin b{font-size:15px;font-weight:800;letter-spacing:0;color:#0f172a;}
+.mc-card .fx-card-pin i{font-size:10.5px;font-weight:600;font-style:normal;letter-spacing:0;text-transform:none;color:#94a3b8;}
+.mc-card .fx-card-pin .fx-pin-max{font-size:12px;font-weight:700;}
+.mc-card .fx-card-pin.pin-ok b{color:#15803d;}
+.mc-card .fx-card-pin.pin-warn b{color:#b45309;}
+.mc-card .fx-card-pin.pin-ng b{color:#b91c1c;}
+.mc-card .fx-card-when{display:block;margin:0 0 7px;font-size:11px;line-height:1.55;color:var(--muted);}
+.mc-card .fx-when-row{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mc-card .fx-card-never{color:#94a3b8;font-style:italic;}
+.mc-card .fx-when-next.late{color:#b91c1c;font-weight:800;}
+.mc-allok{color:#15803d;font-weight:700;}
+.mc-pm{display:block;font-size:11.5px;font-weight:700;line-height:1.35;margin:0 0 7px;padding:3px 8px;border-radius:6px;}
+.mc-pm.ok{background:#dcfce7;color:#15803d;}
+.mc-pm.part{background:#fef3c7;color:#b45309;}
+.mc-pm.none{background:#fee2e2;color:#b91c1c;}
+.mc-card .fx-card-foot{display:flex;flex-wrap:wrap;gap:5px;align-items:center;}
+.mc-card .fx-st{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:#f1f5f9;color:#64748b;}
+.mc-card .fx-st.ok{background:#dcfce7;color:#15803d;}
+.mc-card .fx-st.part{background:#fef3c7;color:#b45309;}
+.mc-card .fx-appr-tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:#dcfce7;color:#15803d;}
+.mc-wait{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:#eff6ff;color:#2563eb;}
+/* ธีมมืด: สีทึบเท่านั้น (กฎของ public/CLAUDE.md) และต้องเข้มพอจะแยกจากพื้นการ์ดปกติ #1a2332 ได้ */
+body.dark .stat-card.mc-card{background:var(--panel);border-color:#233047;border-left-color:#3a4a63;}
+body.dark .mc-card.due-late{background:#3d151a;border-top-color:#8c2a30;border-right-color:#8c2a30;border-bottom-color:#8c2a30;}
+body.dark .mc-card.due-soon{background:#3a2c0b;border-top-color:#8a6410;border-right-color:#8a6410;border-bottom-color:#8a6410;}
+body.dark .mc-card.due-done{background:#123322;border-top-color:#256b3f;border-right-color:#256b3f;border-bottom-color:#256b3f;}
+body.dark .mc-card.ok{border-left-color:#22c55e;}
+body.dark .mc-card.part{border-left-color:#f59e0b;}
+body.dark .mc-card .fx-card-pin{color:#94a3b8;}
+body.dark .mc-card .fx-card-pin b{color:#e2e8f0;}
+body.dark .mc-card .fx-card-pin i{color:#64748b;}
+body.dark .mc-card .fx-card-pin.pin-ok b{color:#4ade80;}
+body.dark .mc-card .fx-card-pin.pin-warn b{color:#fcd34d;}
+body.dark .mc-card .fx-card-pin.pin-ng b{color:#fca5a5;}
+/* ข้อนับหลายตัวบนการ์ด (SIS Probe pin / Connector Left-Right — 6 ต.ค. 2026): สีรายข้าง ไม่ใช่ทั้งบรรทัด */
+.mc-card .fx-card-pin.mc-cnt{margin:0 0 4px;}
+.mc-card .fx-card-pin.mc-cnt + .fx-card-pin.mc-cnt{margin-top:0;}
+.mc-card .mc-cnt{column-gap:12px;row-gap:0;}
+.mc-card .mc-cnt .mc-cnt-h{flex:0 0 100%;}
+.mc-card .mc-cnt .fx-pin-val,.mc-card .mc-cnt > i{white-space:nowrap;}
+.mc-card .mc-cnt .fx-pin-val i{font-weight:800;color:#64748b;}
+.mc-card .mc-cnt .cnt-ok b{color:#15803d;}
+.mc-card .mc-cnt .cnt-warn b{color:#b45309;}
+.mc-card .mc-cnt .cnt-ng b{color:#b91c1c;}
+body.dark .mc-card .mc-cnt .fx-pin-val i{color:#94a3b8;}
+body.dark .mc-card .mc-cnt .cnt-ok b{color:#4ade80;}
+body.dark .mc-card .mc-cnt .cnt-warn b{color:#fcd34d;}
+body.dark .mc-card .mc-cnt .cnt-ng b{color:#fca5a5;}
+body.dark .mc-card .fx-when-next.late{color:#fca5a5;}
+body.dark .mc-allok{color:#4ade80;}
+body.dark .mc-pm.ok{background:#052e16;color:#86efac;}
+body.dark .mc-pm.part{background:#422006;color:#fcd34d;}
+body.dark .mc-pm.none{background:#450a0a;color:#fca5a5;}
+body.dark .mc-card .fx-st{background:#232f42;color:#94a3b8;}
+body.dark .mc-card .fx-st.ok{background:#052e16;color:#86efac;}
+body.dark .mc-card .fx-st.part{background:#422006;color:#fcd34d;}
+body.dark .mc-card .fx-appr-tag{background:#052e16;color:#86efac;}
+body.dark .mc-wait{background:#172554;color:#93c5fd;}
+
+/* ---- ตารางวันที่ขาดเช็ค (แทนหลอดกราฟ "จำนวนครั้งที่ตรวจเช็คแต่ละเครื่อง") ----
+   เลื่อนในกล่องตัวเอง หัวตาราง + คอลัมน์ชื่อเครื่อง + คอลัมน์ "ขาด" ติดขอบ — FCT 263 เครื่อง x 31 วัน
+   ⚠ ช่องว่าง = "ยังไม่ถึงวัน" เท่านั้น วันที่ผ่านมาแล้วเป็น ✓ หรือ ✕ เสมอ (กฎกลางของตาราง) */
+.mt-tools{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:-6px 0 10px;font-size:12.5px;}
+.mt-only{display:inline-flex;gap:6px;align-items:center;font-weight:700;cursor:pointer;}
+.mt-legend{color:var(--muted);display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap;}
+.mt-legend b{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 3px;border-radius:4px;font-size:11px;margin-left:6px;}
+.mt-wrap{overflow:auto;max-height:min(68vh,640px);max-height:min(68dvh,640px);border:1px solid var(--line);border-radius:10px;}
+.miss-tbl{border-collapse:separate;border-spacing:0;font-size:12px;width:max-content;min-width:100%;}
+.miss-tbl th,.miss-tbl td{padding:0;text-align:center;border-bottom:1px solid var(--line);}
+.miss-tbl thead th{position:sticky;top:0;z-index:2;background:var(--panel);height:28px;min-width:25px;
+  font-size:11px;font-weight:700;color:var(--muted);}
+.miss-tbl .mt-name{position:sticky;left:0;z-index:1;background:var(--panel);text-align:left;
+  min-width:140px;max-width:210px;border-right:1px solid var(--line);}
+.miss-tbl thead .mt-name{z-index:3;padding:0 10px;}
+.mt-mc{display:block;width:100%;max-width:210px;background:none;border:0;padding:5px 10px;font:inherit;font-weight:600;
+  color:var(--ink);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;}
+.mt-mc:hover{color:var(--brand);text-decoration:underline;}
+.mt-c{height:26px;min-width:25px;font-size:11px;font-weight:800;}
+.mt-months .mt-c,.mt-months thead th{min-width:46px;}
+.mt-ok{background:#f0fdf4;color:#15803d;}
+.mt-ng{background:#f97316;color:#fff;}
+.mt-miss{background:#fee2e2;color:#b91c1c;}
+.mt-now{background:#fef3c7;color:#b45309;}
+/* ยังไม่เริ่มใช้ในระบบ (ก่อนใบแรกของเครื่อง) — ลายเฉียงจาง ๆ ต้องไม่ดูเหมือนทั้ง "ขาด" และ "ยังไม่ถึงวัน" */
+.mt-pre{background:repeating-linear-gradient(135deg,#f1f5f9 0 4px,#e2e8f0 4px 6px);}
+.miss-tbl .mt-sun:not(.mt-ok):not(.mt-ng):not(.mt-miss){background:#f8fafc;}
+.miss-tbl th.mt-sun{color:#dc2626;}
+.miss-tbl th.mt-todayh{color:var(--brand);box-shadow:inset 0 -2px 0 var(--brand);}
+.miss-tbl .mt-sum{position:sticky;right:0;z-index:1;background:var(--panel);min-width:44px;font-weight:800;border-left:1px solid var(--line);}
+.miss-tbl thead .mt-sum{z-index:3;}
+.miss-tbl .mt-sum.bad{color:#b91c1c;}
+.mt-grp td{position:sticky;left:0;text-align:left;padding:5px 10px;font-size:11px;font-weight:800;letter-spacing:.5px;
+  color:var(--muted);background:#f1f5f9;}
+.mt-empty{padding:18px;text-align:center;color:#15803d;font-weight:700;}
+body.dark .mt-ok{background:#0f2a1c;color:#4ade80;}
+body.dark .mt-ng{background:#c2410c;color:#fff;}
+body.dark .mt-miss{background:#3d151a;color:#fca5a5;}
+body.dark .mt-now{background:#3a2c0b;color:#fcd34d;}
+body.dark .mt-pre{background:repeating-linear-gradient(135deg,#1e293b 0 4px,#273449 4px 6px);}
+body.dark .miss-tbl .mt-sun:not(.mt-ok):not(.mt-ng):not(.mt-miss){background:#1e293b;}
+body.dark .miss-tbl th.mt-sun{color:#fca5a5;}
+body.dark .miss-tbl .mt-sum.bad{color:#fca5a5;}
+body.dark .mt-grp td{background:#232f42;color:var(--ink);}
+body.dark .mt-empty{color:#4ade80;}
+/* 23 ก.ย. 2026 — สวิตช์ [Daily|PM] + [ทุกเครื่อง|เฉพาะที่ขาด] (แทนช่องติ๊กเดิม) */
+.mt-segs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.mt-seg{margin-right:0;}
+.mt-seg .rec-type{padding:6px 14px;min-height:32px;}
+/* 26 ต.ค. 2026 ช่องตาราง PM กดไม่ได้แล้ว (เดิมเป็นปุ่ม .mt-cb) — เหลือแค่ไม่ให้ "3/7" ตัดบรรทัด */
+.mt-pmc{white-space:nowrap;padding:0 3px;}
+.mt-empty-none{color:var(--muted);}
+body.dark .mt-empty-none{color:var(--muted);}
+/* ชื่อกลุ่มต้องค้างอยู่ซ้ายตอนเลื่อนตารางไปทางขวา — sticky ที่ td ที่กินทั้งแถว (colspan) ไม่ช่วย ต้องทำที่ตัวข้อความ */
+.mt-grp-l{position:sticky;left:10px;}
+@media (max-width:560px){
+  /* minmax(0,1fr) + min-width:0 (21 ต.ค. 2026 — หน้างาน: "เห็น PM ในโทรศัพท์มันเลยกรอบ")
+     1fr เฉย ๆ = กว้างอย่างน้อยเท่าข้อความ nowrap ในการ์ด ("AUTOMATION 1 · เดือนนี้ 21 ใบ") คอลัมน์ขวาจึงล้นจอ 360px
+     ตัดทั้งแถบ "PM ต.ค. …" กับขอบการ์ด — ตอนนี้ข้อความ nowrap ตัดเป็น … แทน */
+  #statCards.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .stat-card.mc-card{padding:9px 10px;min-width:0;}
+  .mc-name{font-size:13.5px;}
+  .mc-card .fx-card-pin b{font-size:13.5px;}
+  .miss-tbl .mt-name{min-width:110px;max-width:140px;}
+  .mt-mc{max-width:140px;padding:5px 8px;}
+}
+
+/* ===== ธีมมืด: เก็บของที่ยังสว่าง/จางเกินไป (21 ก.ย. 2026) =====
+   หน้างานสั่ง "ทำให้เหมาะกับ Theme Dark ด้วยสิ" — วัดด้วยสคริปต์ไล่ทุกกล่องบนหน้าจริง
+   (อัตราส่วนความต่างสี < 4.5 = อ่านยากบนจอโรงงาน) แล้วแก้เฉพาะตัวที่ตก
+   ⚠ ทุกกฎต้องอยู่ "ท้ายไฟล์" หรือเจาะจงกว่ากฎเดิม ไม่งั้นแพ้กฎธีมสว่างที่ specificity เท่ากัน */
+
+/* หัวปฏิทิน (วันอาทิตย์-เสาร์) พื้นฟ้า #5b9bd5 + ตัวอักษรขาว = ต่างกันแค่ 2.96 เท่า
+   ธีมมืดยิ่งแสบตาเพราะเป็นแถบสว่างแถบเดียวกลางหน้าจอดำ */
+body.dark .cal-weekdays{background:#2f5d85;}
+body.dark .wd.sun,body.dark .wd.sat{background:#27506f;}
+/* วันอาทิตย์ในช่องปฏิทิน — .cal-cell.sun .cal-date (3 คลาส) ชนะ body.dark .cal-date อยู่
+   เลยยังเป็นแดงเข้ม #dc2626 บนพื้นดำ ต้องเขียนเจาะจงกว่า */
+body.dark .cal-cell.sun .cal-date{color:#f87171;}
+
+/* ปุ่ม "ไม่ผ่าน" ของใบ PM — ธีมมืดใช้สีทึบเสมอ (กฎของ public/CLAUDE.md)
+   ของเดิมเป็น rgba ซึ่งจะผสมกับพื้นของแถวที่มันไปวางอยู่ */
+body.dark .pm-appr-btn.pm-reject{background:#3d151a;border-color:#8c2a30;color:#fca5a5;}
+body.dark .pm-appr-btn.pm-reject:hover{background:#4d191f;}
+body.dark .mx-appr-btn.mx-reject{background:#b91c1c;}
+body.dark .mx-appr-btn.mx-reject:hover{background:#991b1b;}
+
+/* การ์ดเครื่องใน Dashboard: "/6,000" ท้ายจำนวน Probe pin จาง (2.9 เท่า) บนพื้นการ์ดที่เขียวแล้ว */
+body.dark .mc-card .fx-card-pin i{color:#94a3b8;}
+/* หัวคอลัมน์ "วันนี้" ในตารางวันที่ขาดเช็ค — #3b82f6 บนพื้น #1a2332 ยังไม่ถึงเกณฑ์ */
+body.dark .miss-tbl th.mt-todayh{color:#60a5fa;box-shadow:inset 0 -2px 0 #60a5fa;}
+/* เลขวันนี้ในปฏิทิน — .cal-cell.today .cal-date (3 คลาส) ชนะ body.dark .cal-date เหมือนวันอาทิตย์ */
+body.dark .cal-cell.today .cal-date{color:#93c5fd;}
+/* ===== Approve รายเดือน (Daily) + Approve ในหน้า PM (30 ก.ย. 2026) =====
+   ปุ่มพวกนี้ติดคลาส mx-dash / pm-dash (ให้ตัวผูกรายใบข้าม) — ทับหน้าตาปุ่มเทาของ Approve − ให้เป็นปุ่มเขียว */
+.mx-appr-btn.mx-dash.mx-appr-month{display:inline-block;margin:0 0 0 auto;background:#16a34a;color:#fff;font-size:12.5px;padding:6px 12px;}
+.mx-appr-btn.mx-dash.mx-appr-month:hover{background:#15803d;}
+body.dark .mx-appr-btn.mx-dash.mx-appr-month{background:#16a34a;color:#fff;}
+.pm-appr-row td{background:#f8fafc;border-top:2px solid #e2e8f0;}
+.pm-appr-row .pm-mc-col{font-weight:700;font-size:12px;color:#475569;}
+.pm-appr-cell{text-align:center;padding:4px 2px;}
+.pm-appr-btn.pm-dash.pm-appr-month{display:inline-block;margin:0;background:#16a34a;border-color:#16a34a;color:#fff;font-size:11px;padding:3px 6px;}
+.pm-appr-btn.pm-dash.pm-appr-month:hover{background:#15803d;}
+.pm-appr-btn.pm-dash.pm-appr-month.pm-appr-ghost{background:transparent;border-color:#cbd5e1;color:#64748b;}
+.pm-appr-done{font-size:11px;font-weight:700;color:#16a34a;}
+.pm-appr-btn.pm-dash.pm-appr-year{display:inline-block;margin:0 0 0 auto;background:#16a34a;border-color:#16a34a;color:#fff;font-size:12.5px;padding:6px 12px;}
+.pm-mc-head{align-items:center;}
+.pm-card-btn{margin-top:8px;}
+.pm-card-btn.pm-card-ok{background:#16a34a;border-color:#16a34a;color:#fff;}
+body.dark .pm-appr-row td{background:#141c28;border-top-color:#2c3849;}
+body.dark .pm-appr-row .pm-mc-col{color:#cbd5e1;}
+body.dark .pm-appr-btn.pm-dash.pm-appr-month,body.dark .pm-appr-btn.pm-dash.pm-appr-year,body.dark .pm-card-btn.pm-card-ok{background:#16a34a;border-color:#16a34a;color:#fff;}
+body.dark .pm-appr-btn.pm-dash.pm-appr-month.pm-appr-ghost{background:transparent;border-color:#475569;color:#94a3b8;}
+body.dark .pm-appr-done{color:#4ade80;}
+
+/* ===== Supervisor รับรองรายเดือน (30 ก.ย. 2026) — สีม่วง แยกจากเขียวของ Approve รายวัน ===== */
+/* .btn-approve-all ใน admin.css (โหลดทีหลัง) ตั้งพื้นเขียว — ต้องเจาะจงกว่า ไม่งั้นปุ่มนี้เขียวเหมือนอนุมัติรายวัน */
+.btn-approve-all.btn-sup-sign{background:#7c3aed;}
+.btn-approve-all.btn-sup-sign:hover{background:#6d28d9;}
+.btn-sup-sign[hidden]{display:none;}
+.sup-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;
+  background:#f1f5f9;color:#64748b;border:1px dashed #cbd5e1;}
+.sup-badge.on{background:#f5f3ff;color:#6d28d9;border:1px solid #c4b5fd;}
+.mini-btn.sup-sign-one{background:#7c3aed;border-color:#7c3aed;color:#fff;}
+.mini-btn.sup-undo{color:#b91c1c;}
+body.dark .sup-badge{background:#1a2332;color:#94a3b8;border-color:#334155;}
+body.dark .sup-badge.on{background:#2e1065;color:#ddd6fe;border-color:#6d28d9;}
+body.dark .mini-btn.sup-sign-one{background:#7c3aed;border-color:#7c3aed;color:#fff;}
+body.dark .mini-btn.sup-undo{color:#fca5a5;}
+
+/* ===== แถบอนุมัติในตารางรายเครื่อง (30 ก.ย. 2026) — apprStripDaily / apprStripPm ใน app.js =====
+ * แทนปุ่ม "อนุมัติทั้งหมด" / "Supervisor รับรองทั้งเดือน" บนแถบเครื่องมือ · ① เขียว = หัวหน้า ② ม่วง = Supervisor
+ * วงกลมเลขกลายเป็น ✓ สีเต็มเมื่อชั้นนั้นเสร็จ — ดูแวบเดียวรู้ว่าเครื่องนี้ค้างที่ชั้นไหน */
+.appr-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:-2px 0 12px;}
+.appr-strip.as-one{grid-template-columns:minmax(0,560px);}
+.appr-strip.as-hint{display:block;padding:9px 12px;border:1px dashed var(--line);border-radius:10px;font-size:12.5px;color:var(--muted);}
+.as-step{display:flex;align-items:center;gap:10px;min-width:0;padding:8px 8px 8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);}
+.as-no{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:800;
+  background:#f1f5f9;color:#64748b;border:1.5px solid #cbd5e1;}
+.as-lead.as-done .as-no{background:#16a34a;border-color:#16a34a;color:#fff;}
+.as-sup.as-done .as-no{background:#7c3aed;border-color:#7c3aed;color:#fff;}
+.as-txt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3;}
+.as-txt b{font-size:13px;font-weight:800;}
+.as-st{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.as-st em{font-style:normal;color:#b45309;font-weight:700;}
+.as-done .as-st{color:#15803d;font-weight:600;}
+.as-sup.as-done .as-st{color:#6d28d9;}
+.as-btn{flex:none;border:1px solid transparent;border-radius:8px;padding:7px 13px;font-size:12.5px;font-weight:700;color:#fff;background:#16a34a;cursor:pointer;white-space:nowrap;}
+.as-btn:hover{background:#15803d;}
+.as-sup .as-btn{background:#7c3aed;}
+.as-sup .as-btn:hover{background:#6d28d9;}
+.as-btn.as-undo,.as-sup .as-btn.as-undo{background:transparent;color:#b91c1c;border-color:#fecaca;font-weight:600;}
+.as-btn.as-undo:hover{background:#fef2f2;}
+.as-btn:disabled{opacity:.6;cursor:default;}
+body.dark .as-no{background:#1e293b;color:#94a3b8;border-color:#334155;}
+body.dark .as-lead.as-done .as-no{background:#16a34a;border-color:#16a34a;color:#fff;}
+body.dark .as-sup.as-done .as-no{background:#7c3aed;border-color:#7c3aed;color:#fff;}
+body.dark .as-st em{color:#fbbf24;}
+body.dark .as-done .as-st{color:#4ade80;}
+body.dark .as-sup.as-done .as-st{color:#c4b5fd;}
+body.dark .as-btn.as-undo{color:#fca5a5;border-color:#7f1d1d;}
+body.dark .as-btn.as-undo:hover{background:rgba(127,29,29,.25);}
+@media (max-width:860px){
+  .appr-strip,.appr-strip.as-one{grid-template-columns:minmax(0,1fr);gap:6px;margin-bottom:10px;}
+  .as-btn{min-height:38px;}
+  .as-st{white-space:normal;}   /* มือถือ: สถานะยาว ("ไม่ได้เช็ค 7 วัน") ให้ขึ้นบรรทัดใหม่ ไม่ตัดเป็น … */
+  /* แถบเครื่องมือของหน้านี้ 3 แถวพอ: Daily|PM ปี เดือน / ค้นหา เครื่อง / Export — เดิมกินครึ่งจอ */
+  /* 12 ช่อง (26 ต.ค. 2026 เดิม 6 ช่องเท่ากัน): จอ 360 ช่องเดือนเห็นแค่ "whole yea" + Daily|PM ล้นกรอบ
+     → ปี (เลข 4 ตัว) แคบลง เดือนกว้างขึ้น · ปุ่ม Daily/PM เอา padding ออก */
+  #view-records .filters{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;}
+  #view-records .rec-type-switch{grid-column:span 4;margin-right:0;min-width:0;}
+  #view-records .rec-type-switch .rec-type{flex:1;min-width:0;padding-left:4px;padding-right:4px;}
+  #view-records #recYear{grid-column:span 3;order:1;min-width:0;padding-left:8px;padding-right:4px;}
+  #view-records #recMonth{grid-column:span 5;order:2;min-width:0;padding-left:8px;padding-right:4px;}
+  #view-records .mc-search-inline{grid-column:span 6;order:3;width:auto;}
+  #view-records #recMachine{grid-column:span 6;order:4;min-width:0;}
+  #view-records #recExport{grid-column:1 / -1;order:5;}
+  #view-records #approveAllBtn{grid-column:span 6;order:6;}
+  #view-records .filters:has(#approveAllBtn:not([hidden])) #recExport{grid-column:span 6;}
+  #view-records #recZone{grid-column:1 / -1;}
+  #view-records .filters select,#view-records .filters button,#view-records .mc-search-inline input{min-height:38px;}
+  #view-records .mx-head-bar{gap:6px 10px;}
+  #view-records .mx-head-bar .mx-sub{order:3;width:100%;}
+}
+
+/* ===== เรียงลำดับเครื่อง (30 ก.ย. 2026) — clOrderOpen() ใน app.js ใช้กรอบเดียวกับ .cl-newbox ===== */
+.co-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:2px;}
+.co-head .cl-new-t{margin-bottom:0;}
+.co-zone{max-width:220px;}
+.co-list{display:flex;flex-direction:column;gap:8px;margin:8px 0 10px;}
+.co-grp{border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden;}
+.co-gh{display:flex;align-items:center;gap:8px;padding:7px 10px;background:#f1f5f9;border-bottom:1px solid var(--line);font-size:13px;}
+.co-gh span:not(.cl-mv){font-size:11.5px;color:var(--muted);}
+.co-row{display:flex;align-items:center;gap:8px;padding:5px 10px;border-top:1px solid #f1f5f9;font-size:13px;}
+.co-row:first-of-type{border-top:0;}
+.co-no{flex:none;min-width:24px;text-align:right;font-size:11.5px;font-weight:700;color:var(--muted);}
+.co-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.co-name small{color:var(--muted);font-size:11px;}
+body.dark .co-gh{background:var(--panel2);}
+body.dark .co-row{border-top-color:var(--line);}
+@media (max-width:860px){ .co-row{padding:7px 10px;} .co-list .cl-mv button{width:36px;height:32px;font-size:12px;} }
+
+/* ข้อที่ค่าตามข้ออื่น ไม่ต้องกรอกซ้ำ (4 พ.ย. 2026) */
+.chk-linked{padding:8px 12px;margin:4px 0;border-radius:8px;border:1px dashed #cbd5e1;font-size:14px;color:#475569;}
+.chk-linked small{display:block;font-size:12.5px;}
+body.dark .chk-linked{border-color:#475569;color:#cbd5e1;}
+
+/* ที่ว่างให้ปุ่มเข้า/ออกจากระบบมุมขวาบน (public/userbar.js) บนคอม — อยู่ที่นี่ (ไม่ใช่ใน userbar.js) จะได้มีตั้งแต่โหลดหน้า
+ * เดิมใส่หลังโหลดเสร็จ เนื้อหาถูกดันลง 20px ให้เห็นทุกครั้งที่เปลี่ยนหน้า (16 พ.ย. 2026)
+ * Line Stop: .ls-bar ติดขอบบนด้วย margin ลบเท่า padding ของ .content (linestop.css) — ดึงกลับขึ้นขอบ + เว้นขวาให้ปุ่ม */
+@media (min-width:861px){
+  .app .content{padding-top:46px;}
+  .app .ls-bar{margin-top:-46px;top:-46px;padding-right:290px;}
+}
+/* 17 พ.ย. 2026 หน้างาน: "ไหนๆก็มี LOGout ขวาบนแล้วเอา LOGOUT ซ้ายล่างออกกับ Back to home แล้วเอาเป็น ICON รูปบ้านมาไว้ขวาบนแทน"
+ * ซ่อนด้วย CSS (ไม่ลบจาก HTML) — JS ของแต่ละหน้ายังผูก onclick/เปลี่ยน href ของปุ่มพวกนี้อยู่
+ * ปุ่มบ้านมุมขวาบน (userbar.js) อ่าน href ของลิงก์ที่ซ่อนนี้ตอนกด (setup/linestop ใส่ ?zone= ให้เอง)
+ * ⚠ .back-home ในหน้า login (#loginScreen) ยังอยู่ — ตอนนั้นแถบมุมขวาบนซ่อน */
+.app .sidebar-foot #logoutBtn,
+.app .sidebar-foot #loginOpen,   /* 17 พ.ย. 2026 ปุ่ม 🔑 ซ้ายล่าง /setup /linestop — ซ่อนเฉย ๆ userbar.js ยังสั่ง .click() มันได้ */
+.app .sidebar .nav a.nav-item[href="/"],
+.app .sidebar .nav a.nav-item[href^="/?"],
+.app .sidebar .nav #homeLink{display:none !important;}
+
+/* ===== Probe PIN กะดึก (25 พ.ย. 2026 · app.js nightBoxHtml / fType night) ===== */
+.qrp.qrp-night{border-color:#6366f1;}
+.qrp.qrp-night b{color:#4338ca;}
+body.dark .qrp.qrp-night b{color:#a5b4fc;}
+.fm-night .modal-head{background:linear-gradient(90deg,rgba(99,102,241,.12),transparent);}
+.nt-wrap{margin-top:18px;padding-top:12px;border-top:3px solid #6366f1;}
+.nt-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;}
+.nt-title{font-weight:800;font-size:16px;color:#4338ca;}
+body.dark .nt-title{color:#a5b4fc;}
+.nt-sub{font-size:12.5px;color:var(--muted);}
+.nt-all{margin-left:auto;font:inherit;font-size:13px;font-weight:800;padding:7px 12px;border-radius:8px;border:0;background:#16a34a;color:#fff;cursor:pointer;}
+.nt-load{font-size:13px;color:var(--muted);padding:8px 0;}
+.nt-table .mx-date{background:#eef2ff;}
+body.dark .nt-table .mx-date{background:#1e1b4b;}
+.nt-btn{font:inherit;font-size:11px;font-weight:700;padding:3px 7px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:inherit;cursor:pointer;margin-top:2px;}
+.nt-btn.nt-ok{background:#16a34a;border-color:#16a34a;color:#fff;}
+.nt-btn.nt-reject{background:#fee2e2;border-color:#fca5a5;color:#b91c1c;}
+body.dark .nt-btn.nt-reject{background:#3d151a;border-color:#7f1d1d;color:#fca5a5;}

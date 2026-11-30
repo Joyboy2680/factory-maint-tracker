@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>ระบบ Shift Change Meeting — ประชุมส่งกะ</title>
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="shift.css" />
+<link rel="stylesheet" href="sx-kit.css" />
+<link rel="stylesheet" href="/i18n.css" />
+<script src="/nosave.js"></script>
+<!-- คำแปลอังกฤษ 300 KB โหลดเฉพาะตอนใช้ภาษาอังกฤษ (30 ก.ย. 2026) — เดิมโหลดทุกหน้าแม้ใช้ภาษาไทย
+     ⚠ ต้องเป็น document.write (ไม่ใช่ async) — i18n.js/I18N.auto() ข้างล่างต้องได้ I18N_DICT ก่อนเริ่มแปล
+     กติกาเลือกภาษาต้องตรงกับ pickLang() ใน i18n.js: ?lang= มาก่อน แล้วค่อย localStorage.dcm_lang -->
+<script>try{var _l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("dcm_lang");if(_l==="en")document.write("<script src=\"/i18n-dict.js\"><\/script>");}catch(e){}</script>
+<script src="/i18n.js"></script>
+<script>I18N.auto();</script>
+</head>
+<body>
+<!-- 18 ก.ย. 2026 ทำหน้านี้ใหม่ทั้งหน้า — หน้างาน: "ปรับเปลี่ยนให้ SHIFT CHANGING ใช้งานได้ง่ายขึ้น
+     RENEW ไปเลย เอาให้สวย เข้าใจง่าย กรอกง่าย … มีการแสดงให้เลือกอาการย้อนหลังของเครื่องนั้นๆ
+     ปรับให้ใช้กับโทรศัพท์ได้ด้วย … แต่ห้ามข้อมูลหาย"
+     ⚠ API และรูปแบบข้อมูลเดิมทั้งหมด (/api/shift/*) ไม่ได้เปลี่ยน — ใบเก่าเปิดได้ครบทุกช่อง
+     ดู docs/shift-revision.md -->
+
+<!-- ====== Login ====== -->
+<div id="loginScreen" class="login-screen sh-login"><div data-lang-switch class="login-lang"></div>
+  <div class="lg-decor sh-decor">
+    <span class="shd-wave shd-w1"></span><span class="shd-wave shd-w2"></span>
+    <span class="shd-sun">🌅</span><span class="shd-moon">🌙</span>
+    <span class="shd-arrow">⇄</span>
+  </div>
+  <div class="login-card">
+    <div class="login-logo">🔄</div>
+    <h1>Shift Change Meeting</h1>
+    <div id="loginBox">
+      <p class="login-sub">เข้าสู่ระบบเพื่อใช้งาน</p>
+      <label>ชื่อผู้ใช้งาน</label>
+      <input id="loginName" type="text" placeholder="ชื่อผู้ใช้" />
+      <label>รหัสผ่าน</label>
+      <input id="loginPass" type="password" placeholder="ใส่รหัสผ่าน" />
+      <button id="loginBtn">เข้าสู่ระบบ</button>
+      <div id="loginErr" class="login-err"></div>
+      <div class="login-links">
+        <button type="button" id="guestBtn" class="link-btn">👁️ เข้าดูแบบผู้เยี่ยมชม</button>
+        <button type="button" id="showRegister" class="link-btn">สมัครสมาชิกใหม่</button>
+      </div>
+    </div>
+    <div id="regBox" style="display:none">
+      <p class="login-sub">สมัครสมาชิกใหม่ (เริ่มเป็นผู้เยี่ยมชม รอผู้ดูแลอนุมัติ)</p>
+      <label>ตั้งชื่อผู้ใช้</label>
+      <input id="regName" type="text" placeholder="ชื่อผู้ใช้" />
+      <!-- ชื่อจริง — /api/auth/register บังคับตั้งแต่ 11 ก.ย. 2026 (ดู public/CLAUDE.md) -->
+      <label>ชื่อจริง</label>
+      <input id="regReal" type="text" placeholder="ชื่อต้น ไม่ต้องใส่นามสกุล" maxlength="30" />
+      <label>ตั้งรหัสผ่าน</label>
+      <input id="regPass" type="password" placeholder="รหัสผ่าน" />
+      <button id="registerBtn">สมัครสมาชิก</button>
+      <div id="regErr" class="login-err"></div>
+      <div class="login-links">
+        <button type="button" id="showLogin" class="link-btn">← กลับไปเข้าสู่ระบบ</button>
+      </div>
+    </div>
+    <a href="/" class="back-home">← กลับหน้าหลัก</a>
+  </div>
+</div>
+
+<!-- ====== App ====== -->
+<div id="app" class="app hidden">
+  <aside class="sidebar shift-side">
+    <div class="brand">
+      <span class="brand-icon">🔄</span>
+      <span class="brand-text">Shift Meeting</span>
+      <button class="menu-toggle" id="menuToggle">☰</button>
+    </div>
+    <nav class="nav">
+      <button class="nav-close" id="navClose" type="button">✕</button>
+      <button class="nav-item active" data-view="now"><span class="nav-ic">⏱️</span> กะนี้</button>
+      <button class="nav-item" data-view="issues"><span class="nav-ic">🔧</span> ปัญหาทั้งหมด</button>
+      <button class="nav-item" data-view="handover"><span class="nav-ic">📋</span> ส่งกะ (Handover)</button>
+      <button class="nav-item" data-view="calendar"><span class="nav-ic">📅</span> ปฏิทิน</button>
+      <button class="nav-item" data-view="dash"><span class="nav-ic">📊</span> สรุปภาพรวม</button>
+      <button class="nav-item" data-view="owner"><span class="nav-ic">📌</span> Process Owner</button>
+      <a class="nav-item" href="/"><span class="nav-ic">🏠</span> กลับหน้าหลัก</a>
+    </nav>
+    <div class="sidebar-foot">
+      <div data-lang-switch></div>
+      <div class="user-chip"><span class="user-dot"></span>
+        <div><div id="sideName" class="user-name">—</div><div id="sideIP" class="user-ip">—</div></div>
+        <button id="themeToggle" class="theme-toggle" title="สลับธีมสว่าง/มืด">🌙</button>
+      </div>
+      <button id="logoutBtn" class="logout-btn">ออกจากระบบ</button>
+    </div>
+  </aside>
+  <div id="navOverlay" class="nav-overlay"></div>
+
+  <main class="content">
+    <!-- ===== กะนี้ (หน้าแรก) ===== -->
+    <section id="view-now" class="view">
+      <div id="nowHero" class="sx-hero"></div>
+      <div class="sx-actions">
+        <button id="nowAddIssue" class="sx-big sx-big-issue edit-only"><span>⚠️</span><b>แจ้งปัญหา</b><i>เครื่องมีอาการ / หยุด</i></button>
+        <button id="nowAddHo" class="sx-big sx-big-ho edit-only"><span>📋</span><b>ฝากงานส่งกะ</b><i>เรื่องที่กะถัดไปต้องรู้</i></button>
+      </div>
+      <div class="sx-sec">
+        <div class="sx-sec-h"><h3>🏭 สถานะเครื่องตอนนี้</h3><span class="sx-sec-sub">แตะเครื่องเพื่อดูประวัติ / แจ้งปัญหา</span></div>
+        <div id="nowMachines" class="sx-mgrid"></div>
+      </div>
+      <div class="sx-sec">
+        <div class="sx-sec-h"><h3>🔴 ยังไม่จบ <span id="nowOpenN" class="sx-count"></span></h3><span class="sx-sec-sub">รวมที่ค้างมาจากกะก่อน ๆ — กดปุ่มเปลี่ยนสถานะได้เลย</span></div>
+        <div id="nowOpen" class="sx-cards"></div>
+      </div>
+      <div class="sx-sec">
+        <div class="sx-sec-h"><h3>📋 ส่งกะวันนี้ <span id="nowHoN" class="sx-count"></span></h3></div>
+        <div id="nowHo" class="sx-cards"></div>
+      </div>
+      <div class="sx-sec">
+        <details class="sx-done-box"><summary>✅ จบแล้วในกะนี้ <span id="nowDoneN" class="sx-count"></span></summary>
+          <div id="nowDone" class="sx-cards"></div></details>
+      </div>
+    </section>
+
+    <!-- ===== ปัญหาทั้งหมด ===== -->
+    <section id="view-issues" class="view hidden">
+      <div class="page-head">
+        <h2>🔧 ปัญหาทั้งหมด</h2>
+        <div class="filters">
+          <input type="date" id="isFrom" title="ตั้งแต่วันที่" />
+          <span class="f-sep">ถึง</span>
+          <input type="date" id="isTo" title="ถึงวันที่" />
+          <select id="isShift"><option value="ALL">ทุกกะ</option></select>
+          <select id="isProcess"><option value="ALL">ทุกเครื่อง</option></select>
+          <button id="isAdd" class="btn-primary edit-only">+ แจ้งปัญหา</button>
+        </div>
+      </div>
+      <div class="sx-seg sx-seg-filter" id="isStatusSeg"></div>
+      <input type="search" id="isSearch" class="sx-search" placeholder="🔍 ค้นในรายละเอียด / ผู้รับผิดชอบ / หมายเหตุ" />
+      <div id="issueList"></div>
+    </section>
+
+    <!-- ===== ส่งกะ ===== -->
+    <section id="view-handover" class="view hidden">
+      <div class="page-head">
+        <h2>📋 ส่งกะ (Shift Handover)</h2>
+        <div class="filters">
+          <button id="hoAdd" class="btn-primary edit-only">+ ฝากงานส่งกะ</button>
+        </div>
+      </div>
+      <div id="hoDays" class="ho-days"></div>
+    </section>
+
+    <!-- ===== ปฏิทิน ===== -->
+    <section id="view-calendar" class="view hidden">
+      <div class="page-head">
+        <div class="cal-nav">
+          <button id="calPrev" class="cal-btn">‹</button>
+          <button id="calNext" class="cal-btn">›</button>
+          <button id="calToday" class="cal-btn cal-today">วันนี้</button>
+          <h2 id="calTitle">—</h2>
+        </div>
+        <div class="filters"><button id="calAdd" class="btn-primary edit-only">+ แจ้งปัญหา</button></div>
+      </div>
+      <div class="sh-legend">
+        <span class="lg"><i class="dot st-run"></i>Run</span>
+        <span class="lg"><i class="dot st-stop"></i>Stop</span>
+        <span class="lg"><i class="dot st-pending"></i>Pending</span>
+        <span class="lg"><i class="dot st-resolved"></i>Resolved</span>
+        <span class="lg-sep">|</span>
+        <span class="lg cal-hint">คลิกที่วันเพื่อดูรายการทั้งหมด</span>
+      </div>
+      <div class="calendar">
+        <div class="cal-weekdays">
+          <div class="wd sun">อาทิตย์</div><div class="wd">จันทร์</div><div class="wd">อังคาร</div>
+          <div class="wd">พุธ</div><div class="wd">พฤหัส</div><div class="wd">ศุกร์</div><div class="wd sat">เสาร์</div>
+        </div>
+        <div id="calGrid" class="cal-grid"></div>
+      </div>
+    </section>
+
+    <!-- ===== สรุปภาพรวม ===== -->
+    <section id="view-dash" class="view hidden">
+      <div class="page-head">
+        <h2>📊 สรุปภาพรวมปัญหา</h2>
+        <div class="filters">
+          <input type="date" id="dashFrom" />
+          <span class="f-sep">ถึง</span>
+          <input type="date" id="dashTo" />
+          <button id="shExportBtn" class="mini-btn">⬇ Export Excel</button>
+        </div>
+      </div>
+      <div id="dashStats" class="sh-stats"></div>
+      <div class="panel">
+        <div class="panel-head"><h3>เครื่องที่มีปัญหาบ่อย</h3></div>
+        <div id="dashTop" class="sh-top"></div>
+      </div>
+    </section>
+
+    <!-- ===== Process Owner ===== -->
+    <section id="view-owner" class="view hidden">
+      <div class="page-head">
+        <h2>📌 Process Owner</h2>
+        <div class="filters"><button id="ownSave" class="btn-primary admin-only">บันทึก</button></div>
+      </div>
+      <p class="own-hint">ผู้รับผิดชอบหลักของแต่ละเครื่อง — ระบบเติมชื่อให้เองตอนเลือกเครื่องในใบแจ้งปัญหา (แก้ในใบได้เสมอ) · แก้รายชื่อที่นี่ได้เฉพาะผู้ดูแลระบบ</p>
+      <div id="ownGrid" class="own-grid"></div>
+    </section>
+  </main>
+</div>
+
+<!-- ====== ใบแจ้งปัญหา (เพิ่ม/แก้) ====== -->
+<div id="issueModal" class="modal hidden">
+  <div class="modal-card modal-wide sx-form">
+    <div class="modal-head">
+      <h3 id="imTitle">แจ้งปัญหา</h3>
+      <button class="modal-x" data-close="issueModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="sx-step">
+        <div class="sx-step-h"><span class="sx-num">1</span> เครื่อง / Process ไหน? <b class="sx-req">*</b></div>
+        <input type="search" id="imProcQ" class="sx-search" placeholder="🔍 พิมพ์หาเครื่อง" />
+        <div id="imProcGrid" class="sx-pick"></div>
+      </div>
+
+      <div id="imHist" class="sx-hist hidden"></div>
+
+      <div class="sx-step">
+        <div class="sx-step-h"><span class="sx-num">2</span> อาการ / สิ่งที่ทำไป <b class="sx-req">*</b></div>
+        <textarea id="imDetail" rows="3" placeholder="เช่น เครื่องไม่จับ PCB · Error code ... · แตะอาการเดิมด้านบนเพื่อใช้ได้เลย"></textarea>
+      </div>
+
+      <div class="sx-step">
+        <div class="sx-step-h"><span class="sx-num">3</span> ตอนนี้เครื่องเป็นยังไง?</div>
+        <div id="imStatusSeg" class="sx-seg sx-seg-big"></div>
+        <div class="sx-sub-h">ความรุนแรง</div>
+        <div id="imSevSeg" class="sx-seg"></div>
+      </div>
+
+      <div class="sx-step">
+        <div class="sx-step-h"><span class="sx-num">4</span> เมื่อไร · ใครดูแล</div>
+        <div class="sx-row">
+          <label class="sx-f"><span>วันที่ <b class="sx-req">*</b></span><input type="date" id="imDate" /></label>
+          <div class="sx-f"><span>กะ</span><div id="imShiftSeg" class="sx-seg"></div></div>
+        </div>
+        <div class="sx-row">
+          <label class="sx-f"><span>ผู้รับผิดชอบ</span><input type="text" id="imOwner" placeholder="พิมพ์ชื่อ" list="ownerList" /></label>
+        </div>
+        <div class="sx-row">
+          <div class="sx-f"><span>เริ่มเป็น</span><div class="sx-time"><input type="time" id="imStartTime" /><button type="button" class="sx-now" data-now="imStartTime">ตอนนี้</button></div></div>
+          <div class="sx-f"><span>แก้เสร็จ</span><div class="sx-time"><input type="time" id="imResolvedTime" /><button type="button" class="sx-now" data-now="imResolvedTime">ตอนนี้</button></div></div>
+        </div>
+        <details class="sx-more" id="imMoreDays"><summary>วันที่เริ่ม / วันที่แก้เสร็จ (ถ้าข้ามวัน)</summary>
+          <div class="sx-row">
+            <label class="sx-f"><span>วันที่เริ่ม</span><input type="date" id="imStartDay" /></label>
+            <label class="sx-f"><span>วันที่แก้เสร็จ</span><input type="date" id="imResolvedDay" /></label>
+          </div>
+        </details>
+      </div>
+
+      <div class="sx-step">
+        <div class="sx-step-h"><span class="sx-num">5</span> รูป · วิธีแก้ / ติดตามต่อ</div>
+        <div class="sx-photo-btns">
+          <button type="button" id="imCamBtn" class="sx-photo">📷 ถ่ายรูป</button>
+          <button type="button" id="imImgBtn" class="sx-photo">🖼️ เลือกรูป</button>
+          <span class="sx-photo-n" id="imImgN"></span>
+        </div>
+        <input type="file" id="imImages" accept="image/*" multiple hidden />
+        <input type="file" id="imCam" accept="image/*" capture="environment" hidden />
+        <div id="imImgPreview" class="img-preview"></div>
+        <textarea id="imRemark" rows="2" placeholder="วิธีแก้ / ต้องติดตามอะไรต่อ (ครั้งหน้ามีคนเจออาการเดิม จะเห็นข้อความนี้)"></textarea>
+      </div>
+      <div id="imErr" class="guide-err"></div>
+    </div>
+    <div class="modal-foot sx-foot">
+      <button id="imDel" class="btn-ghost btn-del hidden">ลบ</button>
+      <div class="spacer"></div>
+      <button class="btn-ghost" data-close="issueModal">ยกเลิก</button>
+      <button id="imSave" class="btn-primary">💾 บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== ใบฝากงานส่งกะ ====== -->
+<div id="hoModal" class="modal hidden">
+  <div class="modal-card modal-wide sx-form">
+    <div class="modal-head">
+      <h3 id="hmTitle">ฝากงานส่งกะ</h3>
+      <button class="modal-x" data-close="hoModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="sx-step">
+        <div class="sx-step-h"><span class="sx-num">1</span> เรื่องของเครื่องไหน?</div>
+        <input type="search" id="hmTopicQ" class="sx-search" placeholder="🔍 พิมพ์หาเครื่อง หรือพิมพ์หัวข้ออื่นแล้วกด ＋" />
+        <div id="hmTopicGrid" class="sx-pick"></div>
+      </div>
+      <div id="hmHist" class="sx-hist hidden"></div>
+      <div class="sx-step">
+        <div class="sx-step-h"><span class="sx-num">2</span> ต้องทำอะไรต่อ / ต้องรู้อะไร <b class="sx-req">*</b></div>
+        <textarea id="hmAction" rows="3" placeholder="เรื่องที่ต้องส่งต่อกะถัดไป..."></textarea>
+      </div>
+      <div class="sx-step">
+        <div class="sx-step-h"><span class="sx-num">3</span> สถานะ · ความสำคัญ</div>
+        <div id="hmStatusSeg" class="sx-seg sx-seg-big"></div>
+        <div class="sx-sub-h">ความสำคัญ</div>
+        <div id="hmPriSeg" class="sx-seg"></div>
+      </div>
+      <div class="sx-step">
+        <div class="sx-step-h"><span class="sx-num">4</span> เมื่อไร · ใครรับ</div>
+        <div class="sx-row">
+          <label class="sx-f"><span>วันที่ <b class="sx-req">*</b></span><input type="date" id="hmDate" /></label>
+          <div class="sx-f"><span>กะ</span><div id="hmShiftSeg" class="sx-seg"></div></div>
+        </div>
+        <div class="sx-row"><label class="sx-f"><span>ผู้รับผิดชอบ</span><input type="text" id="hmOwner" placeholder="พิมพ์ชื่อ" list="ownerList" /></label></div>
+        <textarea id="hmRemark" rows="2" placeholder="หมายเหตุ (ถ้ามี)"></textarea>
+      </div>
+      <div id="hmErr" class="guide-err"></div>
+    </div>
+    <div class="modal-foot sx-foot">
+      <button id="hmDel" class="btn-ghost btn-del hidden">ลบ</button>
+      <div class="spacer"></div>
+      <button class="btn-ghost" data-close="hoModal">ยกเลิก</button>
+      <button id="hmSave" class="btn-primary">💾 บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== ดูรายละเอียดปัญหา + ประวัติเครื่อง ====== -->
+<div id="viewModal" class="modal hidden">
+  <div class="modal-card modal-wide sx-form">
+    <div class="modal-head">
+      <h3 id="vmTitle">รายละเอียด</h3>
+      <button class="modal-x" data-close="viewModal">✕</button>
+    </div>
+    <div class="modal-body"><div id="vmBody" class="vm-body"></div></div>
+    <div class="modal-foot sx-foot">
+      <button id="vmBack" class="btn-ghost">← ย้อนกลับ</button>
+      <div class="spacer"></div>
+      <button id="vmEdit" class="btn-primary edit-only">✏️ แก้ไข</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== รายการของวัน (จากปฏิทิน) ====== -->
+<div id="dayModal" class="modal hidden">
+  <div class="modal-card modal-wide">
+    <div class="modal-head dm-head">
+      <div><h3 id="dmTitle">รายการ</h3><div id="dmSub" class="dm-sub"></div></div>
+      <button class="modal-x" data-close="dayModal">✕</button>
+    </div>
+    <div class="modal-body"><div id="dmList" class="dm-list"></div></div>
+    <div class="modal-foot">
+      <div class="spacer"></div>
+      <button class="btn-ghost" data-close="dayModal">ปิด</button>
+      <button id="dmAdd" class="btn-primary edit-only">+ แจ้งปัญหาวันนี้</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Lightbox ดูรูปใหญ่ ===== -->
+<!-- <img> สร้างตอนเปิดดูรูปครั้งแรก (openLightbox) — ไม่วาง <img src=""> เปล่าไว้ในหน้า -->
+<div id="lightbox" class="lightbox hidden" onclick="this.classList.add('hidden')"></div>
+
+<datalist id="ownerList"></datalist>
+<script src="/appver.js"></script>
+<script src="/livesync.js"></script>
+<script src="shift.js"></script>
+<!-- ถามข้อมูล V7 — วงกลมมุมขวาล่าง (askbot.js · ask_v7.js · docs/ask-v7.md) -->
+<script src="/askbot.js" defer></script>
+<!-- ปุ่มเข้า/ออกจากระบบมุมขวาบน ทุกหน้า (16 พ.ย. 2026) -->
+<script src="/userbar.js" defer></script>
+</body>
+</html>

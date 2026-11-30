@@ -1,0 +1,137 @@
+=== MAIL ===
+      <div class="guide-panel" style="margin-top:16px">
+        <div class="guide-head"><span>📧 อีเมลแจ้งเตือน</span></div>
+        <div class="mail-form">
+
+          <!-- ── 1 บัญชีผู้ส่ง ── -->
+          <div class="mail-sec">
+            <div class="mail-sec-t"><b>1</b> บัญชีผู้ส่ง <em>ใช้ร่วมกันทุกพื้นที่</em></div>
+            <label class="mail-row"><span>เปิดใช้งาน</span>
+              <input type="checkbox" id="mailEnabled" /></label>
+            <label class="mail-row"><span>ผู้ให้บริการ</span>
+              <select id="mailProvider">
+                <option value="gmail">Gmail</option>
+                <option value="outlook">Outlook / Office365</option>
+                <option value="custom">กำหนดเอง (SMTP)</option>
+              </select></label>
+            <label class="mail-row"><span>อีเมลผู้ส่ง</span>
+              <input type="text" id="mailUser" autocomplete="off" spellcheck="false" placeholder="you@gmail.com" /></label>
+            <label class="mail-row"><span>App Password</span>
+              <input type="password" id="mailPass" placeholder="รหัส App Password 16 หลัก" /></label>
+            <!-- ช่อง SMTP เอง แสดงเฉพาะเลือก "กำหนดเอง" -->
+            <div id="mailCustomRows">
+              <label class="mail-row"><span>SMTP Host</span>
+                <input type="text" id="mailHost" placeholder="smtp.example.com" /></label>
+              <label class="mail-row"><span>Port</span>
+                <input type="number" id="mailPort" value="587" /></label>
+              <label class="mail-row"><span>SSL/TLS (port 465)</span>
+                <input type="checkbox" id="mailSecure" /></label>
+            </div>
+            <p class="mail-note">Gmail ต้องเปิด 2-Step ก่อน แล้วสร้าง <b>App Password</b> มาใส่ — ใช้รหัสเข้า Gmail ปกติไม่ได้<br>Host / Port ระบบเติมให้เองเมื่อเลือก Gmail หรือ Outlook</p>
+          </div>
+
+          <!-- ── 2 ผู้รับ ── -->
+          <div class="mail-sec">
+            <div class="mail-sec-t"><b>2</b> ผู้รับ <em>ใครได้เมลบ้าง</em></div>
+            <label class="mail-row"><span>ส่งหา — ทุกพื้นที่</span>
+              <input type="text" id="mailTo" autocomplete="off" spellcheck="false" placeholder="boss@factory.com, qa@factory.com (คั่นด้วย ,)" /></label>
+            <!-- ช่องรายพื้นที่ — app.js วาดตามรายชื่อที่ /api/mail-settings ส่งมา -->
+            <div id="mailZoneRows"></div>
+            <p class="mail-note">ช่องรายพื้นที่ <b>เว้นว่าง = ใช้ "ส่งหา — ทุกพื้นที่"</b> ด้านบน กรอกเมื่อต้องการแยกคนรับเฉพาะพื้นที่นั้น<br>ถ้าหลายพื้นที่ใช้ผู้รับคนเดียวกัน ระบบจะรวมเป็นเมลฉบับเดียว ไม่ส่งซ้ำหลายใบ</p>
+          </div>
+
+          <!-- ── 3 ตารางส่งอัตโนมัติ ── -->
+          <div class="mail-sec">
+            <div class="mail-sec-t"><b>3</b> ส่งอัตโนมัติ <em>เลือกว่าจะให้ส่งอะไรบ้าง</em></div>
+            <label class="mail-check"><input type="checkbox" id="mailAutoSend" />
+              <span>🔗 ลิงก์ให้หัวหน้าเข้ามา Approve<em>วันที่ 1, 8, 15, 22 และวันสุดท้ายของเดือน · 8:00 น.</em></span></label>
+            <label class="mail-check"><input type="checkbox" id="mailPmRemind" />
+              <span>🔧 เตือน PM ที่ยังทำไม่ครบ<em>ทุกวันที่ 25 · 8:00 น.</em></span></label>
+            <label class="mail-check"><input type="checkbox" id="mailWeekly" />
+              <span>📋 สรุปอะไหล่ใกล้หมด + งานค้างในกะ<em>ทุกวันจันทร์ · 8:00 น.</em></span></label>
+          </div>
+
+          <!-- ── 4 ส่งเองตอนนี้ ── -->
+          <div class="mail-sec">
+            <div class="mail-sec-t"><b>4</b> ส่งเองตอนนี้ <em>ไว้ทดสอบ / ส่งนอกรอบ</em></div>
+            <div id="mailSendGrid" class="mail-send-grid"></div>
+            <p class="mail-note">แต่ละแถวคือหนึ่งพื้นที่ พร้อมบอกว่าเมลจะไปเข้ากล่องของใคร<br>ปุ่มที่จางอยู่ = พื้นที่นั้นยังไม่มีข้อมูลให้ส่ง (ยังไม่มีเครื่อง / ใบ PM / อะไหล่)</p>
+          </div>
+
+          <div class="mail-btns">
+            <button type="button" id="mailSave" class="mini-btn mini-ok">💾 บันทึกการตั้งค่า</button>
+            <span id="mailMsg" class="mail-msg"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="guide-panel" style="margin-top:16px">
+
+=== NET ===
+      <div class="guide-panel" style="margin-top:16px">
+        <div class="guide-head"><span>📁 Auto-Export สิ้นเดือน (ไป Network)</span></div>
+        <div class="mail-form">
+          <label class="mail-row"><span>เปิดใช้งาน</span>
+            <input type="checkbox" id="netEnabled" /></label>
+          <label class="mail-row"><span>ที่อยู่ปลายทาง</span>
+            <input type="text" id="netPath" placeholder="\\200.100.100.18\Engineer\...\Check Machine" /></label>
+          <div class="mail-btns">
+            <button type="button" id="netSave" class="mini-btn mini-ok">บันทึก</button>
+            <button type="button" id="netExportNow" class="mini-btn">📤 Export เดือนนี้เดี๋ยวนี้</button>
+            <span id="netMsg" class="mail-msg"></span>
+          </div>
+          <p class="mail-hint">ระบบจะ Export ไฟล์ Excel ทุกเครื่องไปเก็บที่ Network อัตโนมัติ วันสุดท้ายของเดือน (22:00)<br>
+            <b>Daily:</b> สร้างโฟลเดอร์ <b>ปี → เดือน → ชื่อเครื่อง → ไฟล์.xls</b><br>
+            <b>PM:</b> ฟอร์มจริงทั้งเล่ม (19 เครื่อง) ไปที่ <b>ปี → PM → 01. PM machine automation line - Update &lt;ปี&gt;.xlsx</b> ทับไฟล์เดิมทุกครั้ง<br>
+            ปุ่ม "Export ตอนนี้" ได้ทั้ง Daily และ PM เหมือนกัน</p>
+        </div>
+      </div>
+
+      <!-- จัดการรายการตรวจเช็ค -->
+
+=== BACKUP ===
+      <div class="guide-panel" style="margin-top:16px">
+        <div class="guide-head"><span>💾 สำรองข้อมูล (อัตโนมัติทุกวัน)</span></div>
+        <div class="bulk-form">
+          <div id="backupInfo" class="mail-hint">กำลังโหลด…</div>
+          <div class="mail-btns">
+            <button type="button" id="backupNow" class="mini-btn mini-ok">💾 สำรองตอนนี้</button>
+            <span id="backupMsg" class="mail-msg"></span>
+          </div>
+          <p class="mail-hint">ระบบก๊อปฐานข้อมูลวันละครั้งไว้ที่ <b>db\backup\</b> เก็บย้อนหลัง 30 วัน · ถ้าตั้ง Network path ไว้ (กล่อง Auto-Export) จะก๊อปตามไปที่ <b>&lt;path&gt;\_backup_db\</b> อีกชุด เก็บ 7 วัน<br>เวลาจะกู้คืน: ปิดโปรแกรม → ก๊อปไฟล์สำรองมาทับ <b>db\data.db</b> → เปิดใหม่</p>
+        </div>
+      </div>
+
+      <!-- เปลี่ยนรหัสแอดมิน -->
+      <div class="guide-panel" style="margin-top:16px">
+
+=== ADMINPW ===
+      <div class="guide-panel" style="margin-top:16px">
+        <div class="guide-head"><span>🔑 เปลี่ยนรหัสแอดมิน</span></div>
+        <div class="bulk-form">
+          <p id="adminPwWarn" class="bulk-warn hidden">⚠ ตอนนี้ยังใช้รหัสเริ่มต้นอยู่ (admin1234) ซึ่งคนอื่นเดาได้ — แนะนำให้เปลี่ยน</p>
+          <label class="bulk-row"><span>รหัสเดิม</span><input type="password" id="apwCur" placeholder="รหัสแอดมินปัจจุบัน" /></label>
+          <label class="bulk-row"><span>รหัสใหม่</span><input type="password" id="apwNew" placeholder="อย่างน้อย 6 ตัว" /></label>
+          <label class="bulk-row"><span>ยืนยันรหัสใหม่</span><input type="password" id="apwNew2" placeholder="พิมพ์รหัสใหม่อีกครั้ง" /></label>
+          <div class="mail-btns">
+            <button type="button" id="apwSave" class="mini-btn mini-ok">บันทึกรหัสใหม่</button>
+            <span id="apwMsg" class="mail-msg"></span>
+          </div>
+          <p class="mail-hint">รหัสนี้ใช้ตอนเพิ่ม/ลบรูปคู่มือ ตั้งรหัสเครื่อง และงานของผู้ดูแลระบบ · เก็บไว้ในไฟล์ <b>config.local.json</b> ในเครื่อง server เท่านั้น (ไม่ได้อยู่ในโค้ด)</p>
+        </div>
+      </div>
+
+      <!-- แก้ข้อมูลหลายรายการ (เฉพาะผู้ดูแลระบบ) -->
+      <div class="guide-panel bulk-panel" style="margin-top:16px">
+
+=== USERS ===
+    <section id="view-users" class="view hidden">
+      <div class="page-head">
+        <h2>👥 จัดการผู้ใช้</h2>
+        <div class="filters">
+          <button id="cleanGuestBtn" class="btn-ghost" title="ลบบัญชีผู้เยี่ยมชมที่ไม่ได้ใช้งานแล้ว">🧹 ล้างผู้เยี่ยมชม</button>
+        </div>
+      </div>
+      <div id="usersStats" class="users-stats"></div>
+      <div id="usersPending" class="users-section"></div>
+      <div id="usersActive" class="users-section"></div>

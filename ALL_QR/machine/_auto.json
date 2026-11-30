@@ -1,0 +1,1599 @@
+{
+ "zones": {
+  "AUTOMATION/AUTOMATION LINE 1": {
+   "sig": "2155ac30f432686c",
+   "files": [
+    "AUTOMATION/AUTOMATION LINE 1/AUTOMATION LINE 1.html",
+    "AUTOMATION/AUTOMATION LINE 1/AUTOMATION LINE 1 20x20mm.html"
+   ],
+   "n": 21
+  },
+  "SIS": {
+   "sig": "8d5d13600bd83fb4",
+   "files": [
+    "SIS/SIS.html",
+    "SIS/SIS 20x20mm.html"
+   ],
+   "n": 13
+  },
+  "ALL MACHINE/ICT": {
+   "sig": "00fd4c7fc2ca53bf",
+   "files": [
+    "ALL MACHINE/ICT/ICT.html",
+    "ALL MACHINE/ICT/ICT 20x20mm.html"
+   ],
+   "n": 39
+  },
+  "KOITO": {
+   "sig": "9b045c2879506fef",
+   "files": [
+    "KOITO/KOITO.html",
+    "KOITO/KOITO 20x20mm.html"
+   ],
+   "n": 15
+  },
+  "ALL MACHINE/FCT": {
+   "sig": "bc0e7ebfedf00d0a",
+   "files": [
+    "ALL MACHINE/FCT/FCT 1-200.html",
+    "ALL MACHINE/FCT/FCT 201-260.html",
+    "ALL MACHINE/FCT/FCT 20x20mm.html"
+   ],
+   "n": 260
+  },
+  "NAL": {
+   "sig": "c82abcd0cb976ede",
+   "files": [
+    "NAL/NAL.html",
+    "NAL/NAL 20x20mm.html"
+   ],
+   "n": 3
+  },
+  "MAKITA": {
+   "sig": "b10adad036b6d3c5",
+   "files": [
+    "MAKITA/MAKITA.html",
+    "MAKITA/MAKITA 20x20mm.html"
+   ],
+   "n": 6
+  },
+  "ALL MACHINE/CUTTING": {
+   "sig": "387aa5df4c5e10f4",
+   "files": [
+    "ALL MACHINE/CUTTING/CUTTING.html",
+    "ALL MACHINE/CUTTING/CUTTING 20x20mm.html"
+   ],
+   "n": 11
+  },
+  "ROBOT SOLDERING": {
+   "sig": "6456a4d12da3b053",
+   "files": [
+    "ROBOT SOLDERING/ROBOT SOLDERING.html",
+    "ROBOT SOLDERING/ROBOT SOLDERING 20x20mm.html"
+   ],
+   "n": 12
+  }
+ },
+ "png": {
+  "ICT": {
+   "file": "AUTOMATION/AUTOMATION LINE 1/png/ICT - ICT + Flashing.png",
+   "sig": "a32308bae1d7c6b9"
+  },
+  "FCT": {
+   "file": "AUTOMATION/AUTOMATION LINE 1/png/FCT - FCT.png",
+   "sig": "ff1b8c2a04605991"
+  },
+  "FLIPICT": {
+   "file": "AUTOMATION/AUTOMATION LINE 1/png/FLIPICT - Conveyor OK-NG.png",
+   "sig": "fa2b73ca7c8ad51f"
+  },
+  "FLIP": {
+   "file": "AUTOMATION/AUTOMATION LINE 1/png/FLIP - Flip.png",
+   "sig": "51178ef92fb2e204"
+  },
+  "MILLING": {
+   "file": "AUTOMATION/AUTOMATION LINE 1/png/MILLING - Milling.png",
+   "sig": "fa3b5ce6afdc4dc2"
+  },
+  "UNLOAD": {
+   "file": "AUTOMATION/AUTOMATION LINE 1/png/UNLOAD - Unload.png",
+   "sig": "e7a59524e5e49c3b"
+  },
+  "LOADCAR": {
+   "file": "AUTOMATION/AUTOMATION LINE 1/png/LOADCAR - Load carrier.png",
+   "sig": "732a381af9cc4e42"
+  },
+  "DUSTRM": {
+   "file": "AUTOMATION/AUTOMATION LINE 1/png/DUSTRM - Dust removal.png",
+   "sig": "89563c6e501a8051"
+  },
+  "PRINTLBL": {
+   "file": "AUTOMATION/AUTOMATION LINE 1/png/PRINTLBL - Print label.png",
+   "sig": "e0482f26564311c5"
+  },
+  "PRESSFIT": {
+   "file": "AUTOMATION/AUTOMATION LINE 1/png/PRESSFIT - Press-fit.png",
+   "sig": "fd8f593f68597550"
+  },
+  "HEATSTAKE": {
+   "file": "AUTOMATION/AUTOMATION LINE 1/png/HEATSTAKE - Heat staking.png",
+   "sig": "5805db285dd2d3a3"
+  },
+  "ASSYCOV": {
+   "file": "AUTOMATION/AUTOMATION LINE 1/png/ASSYCOV - Assy cover.png",
+   "sig": "38faaac7a4caa499"
+  },
+  "DISPENSE": {
+   "file": "AUTOMATION/AUTOMATION LINE 1/png/DISPENSE - Dispensing sealant.png",
+   "sig": "33dabfe7d3737ff4"
+  },
+  "UVCURE": {
+   "file": "AUTOMATION/AUTOMATION LINE 1/png/UVCURE - UV curing.png",
+   "sig": "483d04edb323a294"
+  },
+  "AOIUV": {
+   "file": "AUTOMATION/AUTOMATION LINE 1/png/AOIUV - AOI UV.png",
+   "sig": "601f61bac684a51e"
+  },
+  "LEAKAGE": {
+   "file": "AUTOMATION/AUTOMATION LINE 1/png/LEAKAGE - Leakage test.png",
+   "sig": "b810e81e88b2bd17"
+  },
+  "OKNGSEP": {
+   "file": "AUTOMATION/AUTOMATION LINE 1/png/OKNGSEP - OK-NG separation.png",
+   "sig": "64ae5d783a06958a"
+  },
+  "EOL3": {
+   "file": "AUTOMATION/AUTOMATION LINE 1/png/EOL3 - EOL No.3.png",
+   "sig": "b0d966b3d8e5c8b0"
+  },
+  "EOL4": {
+   "file": "AUTOMATION/AUTOMATION LINE 1/png/EOL4 - EOL No.4.png",
+   "sig": "d1890d66bd651f2d"
+  },
+  "RUNIN": {
+   "file": "AUTOMATION/AUTOMATION LINE 1/png/RUNIN - Run-In.png",
+   "sig": "9749bf839649bf45"
+  },
+  "COMMU": {
+   "file": "AUTOMATION/AUTOMATION LINE 1/png/COMMU - Communication.png",
+   "sig": "902f612117b4afc3"
+  },
+  "SISMCU": {
+   "file": "SIS/png/SISMCU - FCT MCU Burning.png",
+   "sig": "eb5e96b39cc4ff9f"
+  },
+  "SISTSU": {
+   "file": "SIS/png/SISTSU - Honda TSU FCT.png",
+   "sig": "b7188ce960f838ab"
+  },
+  "SISTHPAD": {
+   "file": "SIS/png/SISTHPAD - Check Thermal Pad.png",
+   "sig": "1639eab7d9d28d16"
+  },
+  "SISINSBAT": {
+   "file": "SIS/png/SISINSBAT - Insert screw Battery.png",
+   "sig": "0fc8bb8351e3835d"
+  },
+  "SISINSCOV": {
+   "file": "SIS/png/SISINSCOV - Insert screw Cover.png",
+   "sig": "200422611eb9bb4c"
+  },
+  "SIS5G": {
+   "file": "SIS/png/SIS5G - 5G Test.png",
+   "sig": "46a6e300997e1999"
+  },
+  "SISEOL": {
+   "file": "SIS/png/SISEOL - Honda EOL.png",
+   "sig": "c38bbdab98f3e83d"
+  },
+  "SISINSBRK": {
+   "file": "SIS/png/SISINSBRK - Insert screw Bracket.png",
+   "sig": "d1f896dfb381835f"
+  },
+  "SISOQC": {
+   "file": "SIS/png/SISOQC - OQC 3BWT.png",
+   "sig": "c96b8189253d8b88"
+  },
+  "SISOQC2": {
+   "file": "SIS/png/SISOQC2 - OQC 27M CRV.png",
+   "sig": "55fb5a4144361461"
+  },
+  "SISOQC3": {
+   "file": "SIS/png/SISOQC3 - OQC 3DPA.png",
+   "sig": "a2e35949bba9b4e0"
+  },
+  "SISFROM": {
+   "file": "SIS/png/SISFROM - Write F-Rom NO.3.png",
+   "sig": "31fd82796d7b5ad8"
+  },
+  "SISFROM2": {
+   "file": "SIS/png/SISFROM2 - Write F-Rom NO.4.png",
+   "sig": "947a56fdeae332c8"
+  },
+  "FOCUS1": {
+   "file": "ALL MACHINE/ICT/png/FOCUS1 - FOCUS 1.png",
+   "sig": "38e028ee2e2081c2"
+  },
+  "FOCUS2": {
+   "file": "ALL MACHINE/ICT/png/FOCUS2 - FOCUS 2.png",
+   "sig": "97911c1e5c835d1b"
+  },
+  "FOCUS3": {
+   "file": "ALL MACHINE/ICT/png/FOCUS3 - FOCUS 3.png",
+   "sig": "2e3b1faa49094363"
+  },
+  "WILLTECH1": {
+   "file": "ALL MACHINE/ICT/png/WILLTECH1 - WILLTECH 1.png",
+   "sig": "c6792254ae2d78b1"
+  },
+  "WILLTECH2": {
+   "file": "ALL MACHINE/ICT/png/WILLTECH2 - WILLTECH 2.png",
+   "sig": "ad4954285a02c794"
+  },
+  "WILLTECH3": {
+   "file": "ALL MACHINE/ICT/png/WILLTECH3 - WILLTECH 3.png",
+   "sig": "6472f47e89872257"
+  },
+  "WILLTECH4": {
+   "file": "ALL MACHINE/ICT/png/WILLTECH4 - WILLTECH 4.png",
+   "sig": "699b3f1c4b54a0bc"
+  },
+  "WILLTECH5": {
+   "file": "ALL MACHINE/ICT/png/WILLTECH5 - WILLTECH 5.png",
+   "sig": "2fbaa18999a99b72"
+  },
+  "WILLTECH6": {
+   "file": "ALL MACHINE/ICT/png/WILLTECH6 - WILLTECH 6.png",
+   "sig": "5e53ffc32f934d53"
+  },
+  "WILLTECH7": {
+   "file": "ALL MACHINE/ICT/png/WILLTECH7 - WILLTECH 7.png",
+   "sig": "8c68bed5eb593ed0"
+  },
+  "WILLTECH8": {
+   "file": "ALL MACHINE/ICT/png/WILLTECH8 - WILLTECH 8.png",
+   "sig": "e2082bd7485c26fc"
+  },
+  "WILLTECH9": {
+   "file": "ALL MACHINE/ICT/png/WILLTECH9 - WILLTECH 9.png",
+   "sig": "38d6ee55ce31f9e7"
+  },
+  "WILLTECH10": {
+   "file": "ALL MACHINE/ICT/png/WILLTECH10 - WILLTECH 10.png",
+   "sig": "fedb2b848654f5df"
+  },
+  "WILLTECH11": {
+   "file": "ALL MACHINE/ICT/png/WILLTECH11 - WILLTECH 11.png",
+   "sig": "e58cff000afab73c"
+  },
+  "WILLTECH12": {
+   "file": "ALL MACHINE/ICT/png/WILLTECH12 - WILLTECH 12.png",
+   "sig": "3526ab438f150572"
+  },
+  "WILLTECH14": {
+   "file": "ALL MACHINE/ICT/png/WILLTECH14 - WILLTECH 14.png",
+   "sig": "01d4d50f482ddae1"
+  },
+  "WILLTECH15": {
+   "file": "ALL MACHINE/ICT/png/WILLTECH15 - WILLTECH 15.png",
+   "sig": "27dd5a293e2b6751"
+  },
+  "ICTP77M": {
+   "file": "ALL MACHINE/ICT/png/ICTP77M - WILLTECH 20.png",
+   "sig": "554d68093649f5dc"
+  },
+  "ICTAJSW": {
+   "file": "ALL MACHINE/ICT/png/ICTAJSW - WILLTECH 21.png",
+   "sig": "52545c972d2dec9c"
+  },
+  "ICTWMJC": {
+   "file": "ALL MACHINE/ICT/png/ICTWMJC - WILLTECH 22.png",
+   "sig": "65577cb76f310467"
+  },
+  "ICTN3G5": {
+   "file": "ALL MACHINE/ICT/png/ICTN3G5 - WILLTECH 23.png",
+   "sig": "c4bcdefa2c25953d"
+  },
+  "ICTUBCW": {
+   "file": "ALL MACHINE/ICT/png/ICTUBCW - WILLTECH 24.png",
+   "sig": "8efd865746d8f705"
+  },
+  "ALMAX1": {
+   "file": "ALL MACHINE/ICT/png/ALMAX1 - ALMAX 1.png",
+   "sig": "9ad38e966b172b77"
+  },
+  "ALMAX2": {
+   "file": "ALL MACHINE/ICT/png/ALMAX2 - ALMAX 2.png",
+   "sig": "014a9cfe4f43695b"
+  },
+  "ALMAX3": {
+   "file": "ALL MACHINE/ICT/png/ALMAX3 - ALMAX 3.png",
+   "sig": "cdf7435eb32202f6"
+  },
+  "ALMAX4": {
+   "file": "ALL MACHINE/ICT/png/ALMAX4 - ALMAX 4.png",
+   "sig": "7f262fcde02bdbc9"
+  },
+  "ALMAX5": {
+   "file": "ALL MACHINE/ICT/png/ALMAX5 - ALMAX 5.png",
+   "sig": "35acaaf18357dc5c"
+  },
+  "ALMAX6": {
+   "file": "ALL MACHINE/ICT/png/ALMAX6 - ALMAX 6.png",
+   "sig": "e56fd5e6a8e2b688"
+  },
+  "ALMAX7": {
+   "file": "ALL MACHINE/ICT/png/ALMAX7 - ALMAX 7.png",
+   "sig": "5aee6ee2242fe6c1"
+  },
+  "ALMAX8": {
+   "file": "ALL MACHINE/ICT/png/ALMAX8 - ALMAX 8.png",
+   "sig": "12f6f597c6c14428"
+  },
+  "ALMAX9": {
+   "file": "ALL MACHINE/ICT/png/ALMAX9 - ALMAX 9.png",
+   "sig": "185c242b98f274d0"
+  },
+  "ALMAX10": {
+   "file": "ALL MACHINE/ICT/png/ALMAX10 - ALMAX 10.png",
+   "sig": "08b37fea778efd3d"
+  },
+  "ALMAX11": {
+   "file": "ALL MACHINE/ICT/png/ALMAX11 - ALMAX 11.png",
+   "sig": "ad2ec0bc8adc13a6"
+  },
+  "ALMAX12": {
+   "file": "ALL MACHINE/ICT/png/ALMAX12 - ALMAX 12.png",
+   "sig": "686f649a5a5d48de"
+  },
+  "OKANO1": {
+   "file": "ALL MACHINE/ICT/png/OKANO1 - OKANO 1.png",
+   "sig": "ac22aca2249d5500"
+  },
+  "OKANO2": {
+   "file": "ALL MACHINE/ICT/png/OKANO2 - OKANO 2.png",
+   "sig": "7aa6c813591ec266"
+  },
+  "TRI1": {
+   "file": "ALL MACHINE/ICT/png/TRI1 - TRI 1.png",
+   "sig": "cffdf2177e8f965d"
+  },
+  "TRI2": {
+   "file": "ALL MACHINE/ICT/png/TRI2 - TRI 2.png",
+   "sig": "97420b341bf43c67"
+  },
+  "TRI3": {
+   "file": "ALL MACHINE/ICT/png/TRI3 - TRI 3.png",
+   "sig": "1985a8f5f41c7aa5"
+  },
+  "FCTAIRCOOLER": {
+   "file": "KOITO/png/FCTAIRCOOLER - Air cooler.png",
+   "sig": "14aa7c69c2ee8ec2"
+  },
+  "FCTAUTOSCREWKOI": {
+   "file": "KOITO/png/FCTAUTOSCREWKOI - Auto screw KOITO 581D.png",
+   "sig": "b6fee754503f8562"
+  },
+  "FCTAUTOSCREWKOIB": {
+   "file": "KOITO/png/FCTAUTOSCREWKOIB - Auto screw KOITO 582D.png",
+   "sig": "2be6337b51188d90"
+  },
+  "FCTKOITOC": {
+   "file": "KOITO/png/FCTKOITOC - KOITO-A.png",
+   "sig": "d70a457c763bbe3f"
+  },
+  "FCTKOITOD": {
+   "file": "KOITO/png/FCTKOITOD - KOITO-C.png",
+   "sig": "bf0f242687797ac4"
+  },
+  "FCTKOITO": {
+   "file": "KOITO/png/FCTKOITO - KOITO-ROM-6.png",
+   "sig": "1896a886bee41dd6"
+  },
+  "FCTKOITOB": {
+   "file": "KOITO/png/FCTKOITOB - KOITO-26.png",
+   "sig": "c2c8bfc381eee37a"
+  },
+  "FCT1971": {
+   "file": "KOITO/png/FCT1971 - AIR LEAK DESTER LS-R700 (FJ-HD-1971).png",
+   "sig": "071e2e2cd2aeaa66"
+  },
+  "FCT1974": {
+   "file": "KOITO/png/FCT1974 - OVEN ST-120 no.1 (FJ-HD-1974).png",
+   "sig": "89d3f402fbce9877"
+  },
+  "FCT1975": {
+   "file": "KOITO/png/FCT1975 - OVEN ST-120 no.2 (FJ-HD-1975).png",
+   "sig": "cdea8940a73f7d69"
+  },
+  "FCT1976": {
+   "file": "KOITO/png/FCT1976 - OVEN ST-120 no.3 (FJ-HD-1976).png",
+   "sig": "6af6a5dc64b5fb76"
+  },
+  "FCT2035": {
+   "file": "KOITO/png/FCT2035 - 581D Oven ST-120 no.6 (FJ-HD-2035).png",
+   "sig": "26d18311e4d003e4"
+  },
+  "FCT2036": {
+   "file": "KOITO/png/FCT2036 - 581D Oven ST-120 no.5 (FJ-HD-2036).png",
+   "sig": "7a35ba30c1f616ff"
+  },
+  "FCT2037": {
+   "file": "KOITO/png/FCT2037 - 581D Oven ST-120 no.4 (FJ-HD-2037).png",
+   "sig": "e26717b15c40f633"
+  },
+  "FCT2038": {
+   "file": "KOITO/png/FCT2038 - AIR LEAK DESTER LS-R700 (FJ-HD-2038).png",
+   "sig": "8224584ea7414dda"
+  },
+  "FCT0888": {
+   "file": "ALL MACHINE/FCT/png/FCT0888 - Alpha 0888.png",
+   "sig": "3a6ddd75d06e1332"
+  },
+  "FCT1022": {
+   "file": "ALL MACHINE/FCT/png/FCT1022 - Alpha 1022.png",
+   "sig": "0578344e2daff376"
+  },
+  "FCT1023": {
+   "file": "ALL MACHINE/FCT/png/FCT1023 - Alpha 1023.png",
+   "sig": "4496f2c9bc8a71d5"
+  },
+  "FCT1024": {
+   "file": "ALL MACHINE/FCT/png/FCT1024 - Alpha 1024.png",
+   "sig": "2bccc1ac957bb040"
+  },
+  "FCT1025": {
+   "file": "ALL MACHINE/FCT/png/FCT1025 - Alpha 1025.png",
+   "sig": "fb2cb3e59b7bfd86"
+  },
+  "FCT1064": {
+   "file": "ALL MACHINE/FCT/png/FCT1064 - Alpha 1064.png",
+   "sig": "8003d2ae4205a825"
+  },
+  "FCT1065": {
+   "file": "ALL MACHINE/FCT/png/FCT1065 - Alpha 1065.png",
+   "sig": "a79d159b730494f7"
+  },
+  "FCT1090": {
+   "file": "ALL MACHINE/FCT/png/FCT1090 - Alpha 1090.png",
+   "sig": "efef9eeced67b5f4"
+  },
+  "FCT1183": {
+   "file": "ALL MACHINE/FCT/png/FCT1183 - Alpha 1183.png",
+   "sig": "7ef4134049bd6e06"
+  },
+  "FCT1227": {
+   "file": "ALL MACHINE/FCT/png/FCT1227 - Alpha 1227.png",
+   "sig": "b8b8ca5cd253826e"
+  },
+  "FCT1287": {
+   "file": "ALL MACHINE/FCT/png/FCT1287 - Alpha 1287.png",
+   "sig": "18c11401b79f56ff"
+  },
+  "FCT1354": {
+   "file": "ALL MACHINE/FCT/png/FCT1354 - Alpha 1354.png",
+   "sig": "e422511c860a026f"
+  },
+  "FCT1441": {
+   "file": "ALL MACHINE/FCT/png/FCT1441 - Alpha 1441.png",
+   "sig": "3b18743dca509cb4"
+  },
+  "FCT1514": {
+   "file": "ALL MACHINE/FCT/png/FCT1514 - Alpha 1514.png",
+   "sig": "b44a6c19b53beefd"
+  },
+  "FCT1515": {
+   "file": "ALL MACHINE/FCT/png/FCT1515 - Alpha 1515.png",
+   "sig": "0b6eae53f7eed2de"
+  },
+  "FCT1516": {
+   "file": "ALL MACHINE/FCT/png/FCT1516 - Alpha 1516.png",
+   "sig": "e7435329d9f87127"
+  },
+  "FCT1613": {
+   "file": "ALL MACHINE/FCT/png/FCT1613 - Alpha 1613.png",
+   "sig": "91382cc5956db618"
+  },
+  "FCT1615": {
+   "file": "ALL MACHINE/FCT/png/FCT1615 - Alpha 1615.png",
+   "sig": "57fce1bbd2e4a477"
+  },
+  "FCT1616": {
+   "file": "ALL MACHINE/FCT/png/FCT1616 - Alpha 1616.png",
+   "sig": "4871067ce543d7eb"
+  },
+  "FCT1629": {
+   "file": "ALL MACHINE/FCT/png/FCT1629 - Alpha 1629.png",
+   "sig": "2624d25ba34a5dd5"
+  },
+  "FCT1630": {
+   "file": "ALL MACHINE/FCT/png/FCT1630 - Alpha 1630.png",
+   "sig": "e054b9b579f3469f"
+  },
+  "FCT1680": {
+   "file": "ALL MACHINE/FCT/png/FCT1680 - Alpha 1680.png",
+   "sig": "64ce9c46cfd80c0b"
+  },
+  "FCT1681": {
+   "file": "ALL MACHINE/FCT/png/FCT1681 - Alpha 1681.png",
+   "sig": "e310abec16d684e4"
+  },
+  "FCT1684": {
+   "file": "ALL MACHINE/FCT/png/FCT1684 - Alpha 1684.png",
+   "sig": "f62c9ac452303c54"
+  },
+  "FCT1771": {
+   "file": "ALL MACHINE/FCT/png/FCT1771 - Alpha 1771.png",
+   "sig": "51eb5c20c1f01a77"
+  },
+  "FCT1772": {
+   "file": "ALL MACHINE/FCT/png/FCT1772 - Alpha 1772.png",
+   "sig": "246985cd373ddf77"
+  },
+  "FCT1773": {
+   "file": "ALL MACHINE/FCT/png/FCT1773 - Alpha 1773.png",
+   "sig": "08f9d47375697e85"
+  },
+  "FCT1774": {
+   "file": "ALL MACHINE/FCT/png/FCT1774 - Alpha 1774.png",
+   "sig": "f21ace3136dc14f1"
+  },
+  "FCT1820": {
+   "file": "ALL MACHINE/FCT/png/FCT1820 - Alpha 1820.png",
+   "sig": "c18f8f668c1898ee"
+  },
+  "FCT1821": {
+   "file": "ALL MACHINE/FCT/png/FCT1821 - Alpha 1821.png",
+   "sig": "7a8fe0cf528ff111"
+  },
+  "FCT1965": {
+   "file": "ALL MACHINE/FCT/png/FCT1965 - Alpha 1965.png",
+   "sig": "6a03ca5b4d688cbf"
+  },
+  "FCT1985": {
+   "file": "ALL MACHINE/FCT/png/FCT1985 - Alpha 1985.png",
+   "sig": "a9ec26fc782b43ca"
+  },
+  "FCT1986": {
+   "file": "ALL MACHINE/FCT/png/FCT1986 - Alpha 1986.png",
+   "sig": "ccea58953fbcb82b"
+  },
+  "FCT2013": {
+   "file": "ALL MACHINE/FCT/png/FCT2013 - Alpha 2013.png",
+   "sig": "38f63c2fe38a28a5"
+  },
+  "FCT2014": {
+   "file": "ALL MACHINE/FCT/png/FCT2014 - Alpha 2014.png",
+   "sig": "39de4ccc1ed549e2"
+  },
+  "FCT0800": {
+   "file": "ALL MACHINE/FCT/png/FCT0800 - Ampas 0800.png",
+   "sig": "1f5d0e3149076d77"
+  },
+  "FCT1151": {
+   "file": "ALL MACHINE/FCT/png/FCT1151 - Ampas 1151.png",
+   "sig": "34f4e06decdfd213"
+  },
+  "FCT1152": {
+   "file": "ALL MACHINE/FCT/png/FCT1152 - Ampas 1152.png",
+   "sig": "0ec634a2fa092ade"
+  },
+  "FCT1161": {
+   "file": "ALL MACHINE/FCT/png/FCT1161 - Ampas 1161.png",
+   "sig": "2970f74a98c1a495"
+  },
+  "FCT1162": {
+   "file": "ALL MACHINE/FCT/png/FCT1162 - Ampas 1162.png",
+   "sig": "2e9f7eec998b021d"
+  },
+  "FCT1163": {
+   "file": "ALL MACHINE/FCT/png/FCT1163 - Ampas 1163.png",
+   "sig": "0dfe9824f152c8dd"
+  },
+  "FCT1164": {
+   "file": "ALL MACHINE/FCT/png/FCT1164 - Ampas 1164.png",
+   "sig": "82d5b6eab2c10780"
+  },
+  "FCT1167": {
+   "file": "ALL MACHINE/FCT/png/FCT1167 - Ampas 1167.png",
+   "sig": "f55b33fcbe8355e5"
+  },
+  "FCT1168": {
+   "file": "ALL MACHINE/FCT/png/FCT1168 - Ampas 1168.png",
+   "sig": "24b336ce96ac1bde"
+  },
+  "FCT1169": {
+   "file": "ALL MACHINE/FCT/png/FCT1169 - Ampas 1169.png",
+   "sig": "28d89a21055df65f"
+  },
+  "FCT1179": {
+   "file": "ALL MACHINE/FCT/png/FCT1179 - Ampas 1179.png",
+   "sig": "1efabb2c9f3d09a4"
+  },
+  "FCT1180": {
+   "file": "ALL MACHINE/FCT/png/FCT1180 - Ampas 1180.png",
+   "sig": "b576d639955bd6e6"
+  },
+  "FCT1221": {
+   "file": "ALL MACHINE/FCT/png/FCT1221 - Ampas 1221.png",
+   "sig": "2af6f9e39ba5e525"
+  },
+  "FCT1417": {
+   "file": "ALL MACHINE/FCT/png/FCT1417 - Ampas 1417.png",
+   "sig": "bfdf722762bef45d"
+  },
+  "FCT1488": {
+   "file": "ALL MACHINE/FCT/png/FCT1488 - Ampas 1488.png",
+   "sig": "c0ffd11ddf884748"
+  },
+  "FCT1489": {
+   "file": "ALL MACHINE/FCT/png/FCT1489 - Ampas 1489.png",
+   "sig": "e3e9e2a252c3b178"
+  },
+  "FCT1517": {
+   "file": "ALL MACHINE/FCT/png/FCT1517 - Ampas 1517.png",
+   "sig": "b79321f54b7c27df"
+  },
+  "FCT1528": {
+   "file": "ALL MACHINE/FCT/png/FCT1528 - Ampas 1528.png",
+   "sig": "4a91f88ae73f1e9d"
+  },
+  "FCT1694": {
+   "file": "ALL MACHINE/FCT/png/FCT1694 - Ampas 1694.png",
+   "sig": "a1d183214483fb66"
+  },
+  "FCT1728": {
+   "file": "ALL MACHINE/FCT/png/FCT1728 - Ampas 1728.png",
+   "sig": "a1a38abf7cb36b91"
+  },
+  "FCT1891": {
+   "file": "ALL MACHINE/FCT/png/FCT1891 - Ampas 1891.png",
+   "sig": "4473f10635a350aa"
+  },
+  "FCTAUTOSCREWAMP": {
+   "file": "ALL MACHINE/FCT/png/FCTAUTOSCREWAMP - Auto screw AMPAS no.1.png",
+   "sig": "4675b7fb191f5012"
+  },
+  "FCTAUTOSCREWAMPB": {
+   "file": "ALL MACHINE/FCT/png/FCTAUTOSCREWAMPB - Auto screw AMPAS no.2.png",
+   "sig": "15102bb3d4ae566e"
+  },
+  "FCTAUTOSCREWPW": {
+   "file": "ALL MACHINE/FCT/png/FCTAUTOSCREWPW - Auto screw P-W.png",
+   "sig": "52cb6353667dbb8d"
+  },
+  "FCTAUTOSCREWSIN": {
+   "file": "ALL MACHINE/FCT/png/FCTAUTOSCREWSIN - Auto screw SINFONIA.png",
+   "sig": "da65dc6e1e8c4952"
+  },
+  "FCTROBOTSINFONI": {
+   "file": "ALL MACHINE/FCT/png/FCTROBOTSINFONI - Robot SINFONIA.png",
+   "sig": "b27e6555b1003f76"
+  },
+  "FCTAUTOLASERSOL": {
+   "file": "ALL MACHINE/FCT/png/FCTAUTOLASERSOL - Auto laser solder robot.png",
+   "sig": "5cb5213a233ee385"
+  },
+  "FCTCUTTINGMACHI": {
+   "file": "ALL MACHINE/FCT/png/FCTCUTTINGMACHI - Cutting machine.png",
+   "sig": "f2c4c0d8e4c0ef14"
+  },
+  "FCT7000": {
+   "file": "ALL MACHINE/FCT/png/FCT7000 - data IO bosch 7000.png",
+   "sig": "29d742ba97f4d91e"
+  },
+  "FCT0777": {
+   "file": "ALL MACHINE/FCT/png/FCT0777 - Diawa 0777.png",
+   "sig": "d1c4475855ec04b2"
+  },
+  "FCT0976": {
+   "file": "ALL MACHINE/FCT/png/FCT0976 - Diawa 0976.png",
+   "sig": "e94be2adc5664b84"
+  },
+  "FCTDIPSTAR": {
+   "file": "ALL MACHINE/FCT/png/FCTDIPSTAR - Dipstar.png",
+   "sig": "324835fa9b51457a"
+  },
+  "FCT2002": {
+   "file": "ALL MACHINE/FCT/png/FCT2002 - EVB 2002.png",
+   "sig": "26a1f472f8d77a7e"
+  },
+  "FCT2003": {
+   "file": "ALL MACHINE/FCT/png/FCT2003 - EVB 2003.png",
+   "sig": "d9212ee700fb49d4"
+  },
+  "FCT2004": {
+   "file": "ALL MACHINE/FCT/png/FCT2004 - EVB 2004.png",
+   "sig": "4226beb131e2dbc4"
+  },
+  "FCT2024": {
+   "file": "ALL MACHINE/FCT/png/FCT2024 - EVB 2024.png",
+   "sig": "5dfeabd6dc23c281"
+  },
+  "FCT2025": {
+   "file": "ALL MACHINE/FCT/png/FCT2025 - EVB 2025.png",
+   "sig": "8b3adbfdde120a94"
+  },
+  "FCT2026": {
+   "file": "ALL MACHINE/FCT/png/FCT2026 - EVB 2026.png",
+   "sig": "b49dba819dfaa4ed"
+  },
+  "FCT2028": {
+   "file": "ALL MACHINE/FCT/png/FCT2028 - EVB 2028.png",
+   "sig": "b65727d94b532288"
+  },
+  "FCT2029": {
+   "file": "ALL MACHINE/FCT/png/FCT2029 - EVB 2029.png",
+   "sig": "33db62e9dd941d51"
+  },
+  "FCT1656": {
+   "file": "ALL MACHINE/FCT/png/FCT1656 - FG 1656.png",
+   "sig": "579b002595acdaaf"
+  },
+  "FCT1657": {
+   "file": "ALL MACHINE/FCT/png/FCT1657 - FG 1657.png",
+   "sig": "2c1eec214818dede"
+  },
+  "FCT1735": {
+   "file": "ALL MACHINE/FCT/png/FCT1735 - FG 1735.png",
+   "sig": "f4cdcb044945cb4e"
+  },
+  "FCT1736": {
+   "file": "ALL MACHINE/FCT/png/FCT1736 - FG 1736.png",
+   "sig": "59c3752f2c3928ba"
+  },
+  "FCT1841": {
+   "file": "ALL MACHINE/FCT/png/FCT1841 - FG 1841.png",
+   "sig": "dd6f3a48874f4334"
+  },
+  "FCT1903": {
+   "file": "ALL MACHINE/FCT/png/FCT1903 - FG 1903.png",
+   "sig": "9c74d80e3ce2892d"
+  },
+  "FCT1904": {
+   "file": "ALL MACHINE/FCT/png/FCT1904 - FG 1904.png",
+   "sig": "c61f70bf4a5f0a22"
+  },
+  "FCT1567": {
+   "file": "ALL MACHINE/FCT/png/FCT1567 - G-Printec 1567.png",
+   "sig": "70d5cea5556a0d04"
+  },
+  "FCT1568": {
+   "file": "ALL MACHINE/FCT/png/FCT1568 - G-Printec 1568.png",
+   "sig": "a0946077c78e2407"
+  },
+  "FCT1569": {
+   "file": "ALL MACHINE/FCT/png/FCT1569 - G-Printec 1569.png",
+   "sig": "bf90425c4b118f5b"
+  },
+  "FCT1571": {
+   "file": "ALL MACHINE/FCT/png/FCT1571 - G-Printec 1571.png",
+   "sig": "7476db52842bfe31"
+  },
+  "FCT1572": {
+   "file": "ALL MACHINE/FCT/png/FCT1572 - G-Printec 1572.png",
+   "sig": "b21408fa5ae83a41"
+  },
+  "FCT1573": {
+   "file": "ALL MACHINE/FCT/png/FCT1573 - G-Printec 1573.png",
+   "sig": "c35911d5296ac986"
+  },
+  "FCT1576": {
+   "file": "ALL MACHINE/FCT/png/FCT1576 - G-Printec 1576.png",
+   "sig": "1b60e290558c4bbf"
+  },
+  "FCT1589": {
+   "file": "ALL MACHINE/FCT/png/FCT1589 - G-Printec 1589.png",
+   "sig": "e81a9f1f05e31e98"
+  },
+  "FCT1590": {
+   "file": "ALL MACHINE/FCT/png/FCT1590 - G-Printec 1590.png",
+   "sig": "165f90a7113f674f"
+  },
+  "FCT1593": {
+   "file": "ALL MACHINE/FCT/png/FCT1593 - G-Printec 1593.png",
+   "sig": "274f33672ba02a09"
+  },
+  "FCT1617": {
+   "file": "ALL MACHINE/FCT/png/FCT1617 - G-Printec 1617.png",
+   "sig": "c2c6635fba7cb7ec"
+  },
+  "FCT1626": {
+   "file": "ALL MACHINE/FCT/png/FCT1626 - G-Printec 1626.png",
+   "sig": "de8ef44237eb332e"
+  },
+  "FCT1786": {
+   "file": "ALL MACHINE/FCT/png/FCT1786 - G-Printec 1786.png",
+   "sig": "03095c5258c42117"
+  },
+  "FCT1982": {
+   "file": "ALL MACHINE/FCT/png/FCT1982 - G-Printec 1982.png",
+   "sig": "77f5094892e997be"
+  },
+  "FCT1153": {
+   "file": "ALL MACHINE/FCT/png/FCT1153 - Ichikoh Japan 1153.png",
+   "sig": "522bbcb70c6ddd08"
+  },
+  "FCT1230": {
+   "file": "ALL MACHINE/FCT/png/FCT1230 - Ichikoh Japan 1230.png",
+   "sig": "7e283bf5467521a0"
+  },
+  "FCT1234": {
+   "file": "ALL MACHINE/FCT/png/FCT1234 - Ichikoh Japan 1234.png",
+   "sig": "0ba446a6442b25c3"
+  },
+  "FCT1242": {
+   "file": "ALL MACHINE/FCT/png/FCT1242 - Ichikoh Japan 1242.png",
+   "sig": "b6ad01ed0c38d055"
+  },
+  "FCT1277": {
+   "file": "ALL MACHINE/FCT/png/FCT1277 - Ichikoh Japan 1277.png",
+   "sig": "a79f9ad5f9dcfbd3"
+  },
+  "FCT1278": {
+   "file": "ALL MACHINE/FCT/png/FCT1278 - Ichikoh Japan 1278.png",
+   "sig": "ab01f83dd2b1c1c5"
+  },
+  "FCT1721": {
+   "file": "ALL MACHINE/FCT/png/FCT1721 - Ichikoh Malaysia 1721.png",
+   "sig": "30b14e3daa4290f9"
+  },
+  "FCT1092": {
+   "file": "ALL MACHINE/FCT/png/FCT1092 - Ichikoh Thai 1092.png",
+   "sig": "5dc451dd7ccbb0e7"
+  },
+  "FCT1595": {
+   "file": "ALL MACHINE/FCT/png/FCT1595 - Ichikoh Thai 1595.png",
+   "sig": "94a98f6591f9c582"
+  },
+  "FCT1818": {
+   "file": "ALL MACHINE/FCT/png/FCT1818 - Ichikoh Thai 1818.png",
+   "sig": "023ef299a7e7d11e"
+  },
+  "FCT1966": {
+   "file": "ALL MACHINE/FCT/png/FCT1966 - INOVANCE 1966.png",
+   "sig": "9fd0acb37ff9c1b4"
+  },
+  "FCTKSJ1789LAMIN": {
+   "file": "ALL MACHINE/FCT/png/FCTKSJ1789LAMIN - KSJ1789 ( Laminator ).png",
+   "sig": "4a3db34727726fc3"
+  },
+  "FCTKSJ1792LAMIN": {
+   "file": "ALL MACHINE/FCT/png/FCTKSJ1792LAMIN - KSJ1792 ( Laminator ).png",
+   "sig": "c9ab698ea849592b"
+  },
+  "FCTKSJ1793LAMIN": {
+   "file": "ALL MACHINE/FCT/png/FCTKSJ1793LAMIN - KSJ1793 ( Laminator ).png",
+   "sig": "668b523551370603"
+  },
+  "FCTKSJ1802LAMIN": {
+   "file": "ALL MACHINE/FCT/png/FCTKSJ1802LAMIN - KSJ1802 ( Laminator ).png",
+   "sig": "d6ee855dae51ee44"
+  },
+  "FCTKSJ3457PRINT": {
+   "file": "ALL MACHINE/FCT/png/FCTKSJ3457PRINT - KSJ3457 ( Printer ).png",
+   "sig": "3194af5544470614"
+  },
+  "FCTKSJ3458PRINT": {
+   "file": "ALL MACHINE/FCT/png/FCTKSJ3458PRINT - KSJ3458 ( Printer ).png",
+   "sig": "f3ef7773c73d6926"
+  },
+  "FCTKSJ3461PRINT": {
+   "file": "ALL MACHINE/FCT/png/FCTKSJ3461PRINT - KSJ3461 ( Printer ).png",
+   "sig": "b07c9180037f58ac"
+  },
+  "FCTKSJ3462PRINT": {
+   "file": "ALL MACHINE/FCT/png/FCTKSJ3462PRINT - KSJ3462 ( Printer ).png",
+   "sig": "0f866bcdbe7f9648"
+  },
+  "FCTKSJ3464PRINT": {
+   "file": "ALL MACHINE/FCT/png/FCTKSJ3464PRINT - KSJ3464 ( Printer ).png",
+   "sig": "8fda888c1df94980"
+  },
+  "FCTKSJ3469PRINT": {
+   "file": "ALL MACHINE/FCT/png/FCTKSJ3469PRINT - KSJ3469 ( Printer ).png",
+   "sig": "6611d59c0beeef0f"
+  },
+  "FCTKSJ3486PRINT": {
+   "file": "ALL MACHINE/FCT/png/FCTKSJ3486PRINT - KSJ3486 ( Printer ).png",
+   "sig": "45bb793bbc7a8fca"
+  },
+  "FCT1416": {
+   "file": "ALL MACHINE/FCT/png/FCT1416 - Kyoei 1416.png",
+   "sig": "ff144efc6e343ce7"
+  },
+  "FCTLADYBIRDAOI": {
+   "file": "ALL MACHINE/FCT/png/FCTLADYBIRDAOI - Ladybird AOI.png",
+   "sig": "7007cc29bdf344be"
+  },
+  "FCT1044": {
+   "file": "ALL MACHINE/FCT/png/FCT1044 - Matco 1044.png",
+   "sig": "64e8eca8efd156da"
+  },
+  "FCT1348": {
+   "file": "ALL MACHINE/FCT/png/FCT1348 - Matco 1348.png",
+   "sig": "09e8b5ff3631a4ea"
+  },
+  "FCT1961": {
+   "file": "ALL MACHINE/FCT/png/FCT1961 - Matco 1961.png",
+   "sig": "9809375d33d04cd4"
+  },
+  "FCT2034": {
+   "file": "ALL MACHINE/FCT/png/FCT2034 - Matco 2034.png",
+   "sig": "13ad057fc1dcdb40"
+  },
+  "FCT1699": {
+   "file": "ALL MACHINE/FCT/png/FCT1699 - Meath 1699.png",
+   "sig": "0b609d48e450d97c"
+  },
+  "FCT1700": {
+   "file": "ALL MACHINE/FCT/png/FCT1700 - Meath 1700.png",
+   "sig": "a06a2a3b56fa6f35"
+  },
+  "FCT1701": {
+   "file": "ALL MACHINE/FCT/png/FCT1701 - Meath 1701.png",
+   "sig": "92bef3c8c1c580bf"
+  },
+  "FCT2030": {
+   "file": "ALL MACHINE/FCT/png/FCT2030 - Meath 2030.png",
+   "sig": "70dff3ee964e0d28"
+  },
+  "FCT1314": {
+   "file": "ALL MACHINE/FCT/png/FCT1314 - Mitsubishi 1314.png",
+   "sig": "dc96f312f18f809c"
+  },
+  "FCT1448": {
+   "file": "ALL MACHINE/FCT/png/FCT1448 - Mitsubishi 1448.png",
+   "sig": "e1415efd60f94dd7"
+  },
+  "FCT1473": {
+   "file": "ALL MACHINE/FCT/png/FCT1473 - Mitsubishi 1473.png",
+   "sig": "bdcda45134cab03d"
+  },
+  "FCT1474": {
+   "file": "ALL MACHINE/FCT/png/FCT1474 - Mitsubishi 1474.png",
+   "sig": "686941efd132cd49"
+  },
+  "FCT1638": {
+   "file": "ALL MACHINE/FCT/png/FCT1638 - Mitsubishi 1638.png",
+   "sig": "d59bf810d1759f60"
+  },
+  "FCT1792": {
+   "file": "ALL MACHINE/FCT/png/FCT1792 - Mitsubishi 1792.png",
+   "sig": "1ed5149490a16880"
+  },
+  "FCT1892": {
+   "file": "ALL MACHINE/FCT/png/FCT1892 - Mitsubishi 1892.png",
+   "sig": "bd44a8ee07577056"
+  },
+  "FCT1907": {
+   "file": "ALL MACHINE/FCT/png/FCT1907 - Mitsubishi 1907.png",
+   "sig": "277aff286563305e"
+  },
+  "FCT1934": {
+   "file": "ALL MACHINE/FCT/png/FCT1934 - Mitsubishi 1934.png",
+   "sig": "ca29f9973c74c4b2"
+  },
+  "FCT1935": {
+   "file": "ALL MACHINE/FCT/png/FCT1935 - Mitsubishi 1935.png",
+   "sig": "6f2113813a72583e"
+  },
+  "FCT1181": {
+   "file": "ALL MACHINE/FCT/png/FCT1181 - Murakami 1181.png",
+   "sig": "f2cbce6064225561"
+  },
+  "FCTN1NO1": {
+   "file": "ALL MACHINE/FCT/png/FCTN1NO1 - N1 No.1.png",
+   "sig": "a8d60960df90a9ad"
+  },
+  "FCTN1NO2": {
+   "file": "ALL MACHINE/FCT/png/FCTN1NO2 - N1 No.2.png",
+   "sig": "b5b0f70512d31c4d"
+  },
+  "FCT1444": {
+   "file": "ALL MACHINE/FCT/png/FCT1444 - Nidec Copal 1444.png",
+   "sig": "bb7da3f5e51e0ade"
+  },
+  "FCT1204": {
+   "file": "ALL MACHINE/FCT/png/FCT1204 - Nikon 1204.png",
+   "sig": "236e25022c4381a1"
+  },
+  "FCT1205": {
+   "file": "ALL MACHINE/FCT/png/FCT1205 - Nikon 1205.png",
+   "sig": "0fd403cc674eb64e"
+  },
+  "FCT1206": {
+   "file": "ALL MACHINE/FCT/png/FCT1206 - Nikon 1206.png",
+   "sig": "a6cd871f77bf8481"
+  },
+  "FCT1256": {
+   "file": "ALL MACHINE/FCT/png/FCT1256 - Nikon 1256.png",
+   "sig": "152e7ecb8f0d9aff"
+  },
+  "FCT1258": {
+   "file": "ALL MACHINE/FCT/png/FCT1258 - Nikon 1258.png",
+   "sig": "900b4029c0244e3b"
+  },
+  "FCT1260": {
+   "file": "ALL MACHINE/FCT/png/FCT1260 - Nikon 1260.png",
+   "sig": "4389e0c06e56453c"
+  },
+  "FCT1261": {
+   "file": "ALL MACHINE/FCT/png/FCT1261 - Nikon 1261.png",
+   "sig": "be6d483b1d3a9fb5"
+  },
+  "FCT1262": {
+   "file": "ALL MACHINE/FCT/png/FCT1262 - Nikon 1262.png",
+   "sig": "44d7037d0bd2eeaa"
+  },
+  "FCT1292": {
+   "file": "ALL MACHINE/FCT/png/FCT1292 - Nikon 1292.png",
+   "sig": "182a92c5fb1e2c8f"
+  },
+  "FCT1293": {
+   "file": "ALL MACHINE/FCT/png/FCT1293 - Nikon 1293.png",
+   "sig": "04c90a532bf6def8"
+  },
+  "FCT1299": {
+   "file": "ALL MACHINE/FCT/png/FCT1299 - Nikon 1299.png",
+   "sig": "ce1369e447601230"
+  },
+  "FCT1301": {
+   "file": "ALL MACHINE/FCT/png/FCT1301 - Nikon 1301.png",
+   "sig": "f136956150234e90"
+  },
+  "FCT1315": {
+   "file": "ALL MACHINE/FCT/png/FCT1315 - Nikon 1315.png",
+   "sig": "7ff1ef6fe8616253"
+  },
+  "FCT1316": {
+   "file": "ALL MACHINE/FCT/png/FCT1316 - Nikon 1316.png",
+   "sig": "3605533bcd9e6e85"
+  },
+  "FCT1386": {
+   "file": "ALL MACHINE/FCT/png/FCT1386 - Nikon 1386.png",
+   "sig": "e4dc3988292fba45"
+  },
+  "FCT1401": {
+   "file": "ALL MACHINE/FCT/png/FCT1401 - Nikon 1401.png",
+   "sig": "92182650816a83f2"
+  },
+  "FCT1403": {
+   "file": "ALL MACHINE/FCT/png/FCT1403 - Nikon 1403.png",
+   "sig": "05b1440bda5aba5e"
+  },
+  "FCT1405": {
+   "file": "ALL MACHINE/FCT/png/FCT1405 - Nikon 1405.png",
+   "sig": "40d13a9b90a96d47"
+  },
+  "FCTOKAFTER": {
+   "file": "ALL MACHINE/FCT/png/FCTOKAFTER - ok.-after.png",
+   "sig": "6e17d48b38efdeb0"
+  },
+  "FCT1704": {
+   "file": "ALL MACHINE/FCT/png/FCT1704 - Panasonic 1704.png",
+   "sig": "2e519c72eaf4d0cc"
+  },
+  "FCT1705": {
+   "file": "ALL MACHINE/FCT/png/FCT1705 - Panasonic 1705.png",
+   "sig": "9eefd35069d49acb"
+  },
+  "FCT1706": {
+   "file": "ALL MACHINE/FCT/png/FCT1706 - Panasonic 1706.png",
+   "sig": "f22dec602d37d9df"
+  },
+  "FCT1707": {
+   "file": "ALL MACHINE/FCT/png/FCT1707 - Panasonic 1707.png",
+   "sig": "3e28a552ce8842b8"
+  },
+  "FCT1708": {
+   "file": "ALL MACHINE/FCT/png/FCT1708 - Panasonic 1708.png",
+   "sig": "a0d4bf5a01e45de5"
+  },
+  "FCT1709": {
+   "file": "ALL MACHINE/FCT/png/FCT1709 - Panasonic 1709.png",
+   "sig": "8a328fa02478e4ca"
+  },
+  "FCT1863": {
+   "file": "ALL MACHINE/FCT/png/FCT1863 - Panasonic 1863.png",
+   "sig": "9a65f7554c0ee6ff"
+  },
+  "FCT1864": {
+   "file": "ALL MACHINE/FCT/png/FCT1864 - Panasonic 1864.png",
+   "sig": "75e47d26287302ca"
+  },
+  "FCT1865": {
+   "file": "ALL MACHINE/FCT/png/FCT1865 - Panasonic 1865.png",
+   "sig": "a92b329615b75976"
+  },
+  "FCT1866": {
+   "file": "ALL MACHINE/FCT/png/FCT1866 - Panasonic 1866.png",
+   "sig": "bbde49176def5eb3"
+  },
+  "FCT1867": {
+   "file": "ALL MACHINE/FCT/png/FCT1867 - Panasonic 1867.png",
+   "sig": "23b3278b1f466558"
+  },
+  "FCT1868": {
+   "file": "ALL MACHINE/FCT/png/FCT1868 - Panasonic 1868.png",
+   "sig": "f79bcc073171ff34"
+  },
+  "FCT1940": {
+   "file": "ALL MACHINE/FCT/png/FCT1940 - Panasonic 1940.png",
+   "sig": "338558f5fabed7cb"
+  },
+  "FCT1941": {
+   "file": "ALL MACHINE/FCT/png/FCT1941 - Panasonic 1941.png",
+   "sig": "ed5217849a34af7c"
+  },
+  "FCT1942": {
+   "file": "ALL MACHINE/FCT/png/FCT1942 - Panasonic 1942.png",
+   "sig": "955d3ada8e60a188"
+  },
+  "FCT1943": {
+   "file": "ALL MACHINE/FCT/png/FCT1943 - Panasonic 1943.png",
+   "sig": "65e1e3101888eaa0"
+  },
+  "FCT1944": {
+   "file": "ALL MACHINE/FCT/png/FCT1944 - Panasonic 1944.png",
+   "sig": "74a0670774d953fa"
+  },
+  "FCT1945": {
+   "file": "ALL MACHINE/FCT/png/FCT1945 - Panasonic 1945.png",
+   "sig": "a2fb92d271d3e06b"
+  },
+  "FCT1979": {
+   "file": "ALL MACHINE/FCT/png/FCT1979 - Panasonic 1979.png",
+   "sig": "2be5d95a149781d5"
+  },
+  "FCT2001": {
+   "file": "ALL MACHINE/FCT/png/FCT2001 - Panasonic 2001.png",
+   "sig": "7b092eba2e35eada"
+  },
+  "FCT2023": {
+   "file": "ALL MACHINE/FCT/png/FCT2023 - Panasonic 2023.png",
+   "sig": "1a1cbeee63a73fb0"
+  },
+  "FCTBMBCK194A294": {
+   "file": "ALL MACHINE/FCT/png/FCTBMBCK194A294 - BMBCK194A-294A_T2 (R-L).png",
+   "sig": "71bd88ef2eecf265"
+  },
+  "FCTBMBSB0191291": {
+   "file": "ALL MACHINE/FCT/png/FCTBMBSB0191291 - BM_BSB0-191,291(RH,LH).png",
+   "sig": "6816aa4390307c36"
+  },
+  "FCTROBOTCOATING": {
+   "file": "ALL MACHINE/FCT/png/FCTROBOTCOATING - Robot Coating.png",
+   "sig": "f0bc0183f7dcc969"
+  },
+  "FCTROBOTCUTTING": {
+   "file": "ALL MACHINE/FCT/png/FCTROBOTCUTTING - Robot Cutting.png",
+   "sig": "63b3217bd6bc6a32"
+  },
+  "FCT1905": {
+   "file": "ALL MACHINE/FCT/png/FCT1905 - Sawafuji 1905.png",
+   "sig": "2bfec5913dce7212"
+  },
+  "FCT1906": {
+   "file": "ALL MACHINE/FCT/png/FCT1906 - Sawafuji 1906.png",
+   "sig": "3f12198c82d1989e"
+  },
+  "FCT0872": {
+   "file": "ALL MACHINE/FCT/png/FCT0872 - Sinfonia 0872.png",
+   "sig": "ce8a8b5466e9579a"
+  },
+  "FCT1223": {
+   "file": "ALL MACHINE/FCT/png/FCT1223 - Sinfonia 1223.png",
+   "sig": "68295eae7bd56455"
+  },
+  "FCT1224": {
+   "file": "ALL MACHINE/FCT/png/FCT1224 - Sinfonia 1224.png",
+   "sig": "0766dd8de6e3c288"
+  },
+  "FCT1225": {
+   "file": "ALL MACHINE/FCT/png/FCT1225 - Sinfonia 1225.png",
+   "sig": "a8834a044b8811db"
+  },
+  "FCT1226": {
+   "file": "ALL MACHINE/FCT/png/FCT1226 - Sinfonia 1226.png",
+   "sig": "b40999698cde17ca"
+  },
+  "FCT1471": {
+   "file": "ALL MACHINE/FCT/png/FCT1471 - Sinfonia 1471.png",
+   "sig": "c456bc94346a5ff3"
+  },
+  "FCT1472": {
+   "file": "ALL MACHINE/FCT/png/FCT1472 - Sinfonia 1472.png",
+   "sig": "9047e0cb28b0dd18"
+  },
+  "FCT1554": {
+   "file": "ALL MACHINE/FCT/png/FCT1554 - Sinfonia 1554.png",
+   "sig": "4a3cdd96fd0233d0"
+  },
+  "FCT1642": {
+   "file": "ALL MACHINE/FCT/png/FCT1642 - Tatung 1642.png",
+   "sig": "132ce05d7cea483d"
+  },
+  "FCT1683": {
+   "file": "ALL MACHINE/FCT/png/FCT1683 - Tatung 1683.png",
+   "sig": "c04b78823e15311e"
+  },
+  "FCT1485": {
+   "file": "ALL MACHINE/FCT/png/FCT1485 - Thai Honda 1485.png",
+   "sig": "8cd8f3647d36b0dc"
+  },
+  "FCT0411": {
+   "file": "ALL MACHINE/FCT/png/FCT0411 - Transtron 0411.png",
+   "sig": "0b47d3f4a687c2fe"
+  },
+  "FCT0412": {
+   "file": "ALL MACHINE/FCT/png/FCT0412 - Transtron 0412.png",
+   "sig": "170a37e4161cb331"
+  },
+  "FCT0430": {
+   "file": "ALL MACHINE/FCT/png/FCT0430 - Transtron 0430.png",
+   "sig": "ec812d3a93315963"
+  },
+  "FCT0505": {
+   "file": "ALL MACHINE/FCT/png/FCT0505 - Transtron 0505.png",
+   "sig": "9a9260687c605e47"
+  },
+  "FCT0571": {
+   "file": "ALL MACHINE/FCT/png/FCT0571 - Transtron 0571.png",
+   "sig": "c7edaa2af1f3a60a"
+  },
+  "FCT0572": {
+   "file": "ALL MACHINE/FCT/png/FCT0572 - Transtron 0572.png",
+   "sig": "6a87d3b90e5306b7"
+  },
+  "FCT0608": {
+   "file": "ALL MACHINE/FCT/png/FCT0608 - Transtron 0608.png",
+   "sig": "c0562083dad251e9"
+  },
+  "FCT0752": {
+   "file": "ALL MACHINE/FCT/png/FCT0752 - Transtron 0752.png",
+   "sig": "8015fb6111e609ff"
+  },
+  "FCT0753": {
+   "file": "ALL MACHINE/FCT/png/FCT0753 - Transtron 0753.png",
+   "sig": "2eabb985e9282f05"
+  },
+  "FCT0812": {
+   "file": "ALL MACHINE/FCT/png/FCT0812 - Transtron 0812.png",
+   "sig": "aec284c5358d7ed4"
+  },
+  "FCT0819": {
+   "file": "ALL MACHINE/FCT/png/FCT0819 - Transtron 0819.png",
+   "sig": "d9c5dbdc062254cb"
+  },
+  "FCT0820": {
+   "file": "ALL MACHINE/FCT/png/FCT0820 - Transtron 0820.png",
+   "sig": "bb51879ffb22ca89"
+  },
+  "FCT0970": {
+   "file": "ALL MACHINE/FCT/png/FCT0970 - Transtron 0970.png",
+   "sig": "69ccd558c7272543"
+  },
+  "FCT0979": {
+   "file": "ALL MACHINE/FCT/png/FCT0979 - Transtron 0979.png",
+   "sig": "6f96807150050612"
+  },
+  "FCT1012": {
+   "file": "ALL MACHINE/FCT/png/FCT1012 - Transtron 1012.png",
+   "sig": "0ddb1eb8d4439d72"
+  },
+  "FCT1013": {
+   "file": "ALL MACHINE/FCT/png/FCT1013 - Transtron 1013.png",
+   "sig": "2b0498ee62ed4a69"
+  },
+  "FCT1014": {
+   "file": "ALL MACHINE/FCT/png/FCT1014 - Transtron 1014.png",
+   "sig": "22b3d2bc2d35284e"
+  },
+  "FCT1015": {
+   "file": "ALL MACHINE/FCT/png/FCT1015 - Transtron 1015.png",
+   "sig": "0a20bd03a6b6001a"
+  },
+  "FCT1149": {
+   "file": "ALL MACHINE/FCT/png/FCT1149 - Transtron 1149.png",
+   "sig": "2e55b72d141d81cb"
+  },
+  "FCT1446": {
+   "file": "ALL MACHINE/FCT/png/FCT1446 - Transtron 1446.png",
+   "sig": "1c0eb067df037e0e"
+  },
+  "FCT1447": {
+   "file": "ALL MACHINE/FCT/png/FCT1447 - Transtron 1447.png",
+   "sig": "07ac19a97afd7ecb"
+  },
+  "FCT1454": {
+   "file": "ALL MACHINE/FCT/png/FCT1454 - Transtron 1454.png",
+   "sig": "892014541a81e0c5"
+  },
+  "FCT1455": {
+   "file": "ALL MACHINE/FCT/png/FCT1455 - Transtron 1455.png",
+   "sig": "e325f46b4a01a59c"
+  },
+  "FCT1456": {
+   "file": "ALL MACHINE/FCT/png/FCT1456 - Transtron 1456.png",
+   "sig": "452fdbe00d9ff6cb"
+  },
+  "FCT1457": {
+   "file": "ALL MACHINE/FCT/png/FCT1457 - Transtron 1457.png",
+   "sig": "ea910de80c706fe3"
+  },
+  "FCT1458": {
+   "file": "ALL MACHINE/FCT/png/FCT1458 - Transtron 1458.png",
+   "sig": "ca6871a8d6b2bd0e"
+  },
+  "FCT1703": {
+   "file": "ALL MACHINE/FCT/png/FCT1703 - Transtron 1703.png",
+   "sig": "ad7aa430c7316f22"
+  },
+  "FCT1824": {
+   "file": "ALL MACHINE/FCT/png/FCT1824 - Transtron 1824.png",
+   "sig": "2ee5b66fdaa61d94"
+  },
+  "FCT1882": {
+   "file": "ALL MACHINE/FCT/png/FCT1882 - Transtron 1882.png",
+   "sig": "3ee73b28ca546191"
+  },
+  "FCT1883": {
+   "file": "ALL MACHINE/FCT/png/FCT1883 - Transtron 1883.png",
+   "sig": "6855b056c61e0a90"
+  },
+  "FCT1927": {
+   "file": "ALL MACHINE/FCT/png/FCT1927 - Transtron 1927.png",
+   "sig": "01edbdf2bca25b3c"
+  },
+  "FCT1928": {
+   "file": "ALL MACHINE/FCT/png/FCT1928 - Transtron 1928.png",
+   "sig": "c5096417ab5d527c"
+  },
+  "FCT1929": {
+   "file": "ALL MACHINE/FCT/png/FCT1929 - Transtron 1929.png",
+   "sig": "e881ba56c59ed183"
+  },
+  "FCT1930": {
+   "file": "ALL MACHINE/FCT/png/FCT1930 - Transtron 1930.png",
+   "sig": "da508aaeae33c552"
+  },
+  "FCT1931": {
+   "file": "ALL MACHINE/FCT/png/FCT1931 - Transtron 1931.png",
+   "sig": "1ad0e74ce942ea52"
+  },
+  "FCT1932": {
+   "file": "ALL MACHINE/FCT/png/FCT1932 - Transtron 1932.png",
+   "sig": "f80ac34fd575952b"
+  },
+  "FCT1191": {
+   "file": "ALL MACHINE/FCT/png/FCT1191 - TTEC 1191.png",
+   "sig": "91b729046363b6ba"
+  },
+  "FCT1193": {
+   "file": "ALL MACHINE/FCT/png/FCT1193 - TTEC 1193.png",
+   "sig": "fef905f67e4f9a5e"
+  },
+  "FCT1251": {
+   "file": "ALL MACHINE/FCT/png/FCT1251 - TTEC 1251.png",
+   "sig": "9f4e71fe9b4da589"
+  },
+  "FCT1271": {
+   "file": "ALL MACHINE/FCT/png/FCT1271 - TTEC 1271.png",
+   "sig": "d11de085333d745c"
+  },
+  "FCT1272": {
+   "file": "ALL MACHINE/FCT/png/FCT1272 - TTEC 1272.png",
+   "sig": "658a4e98036ce7df"
+  },
+  "FCT1390": {
+   "file": "ALL MACHINE/FCT/png/FCT1390 - TTEC 1390.png",
+   "sig": "2312b2252a2fe6e4"
+  },
+  "FCT1425": {
+   "file": "ALL MACHINE/FCT/png/FCT1425 - TTEC 1425.png",
+   "sig": "a6c4242575b58beb"
+  },
+  "FCT1585": {
+   "file": "ALL MACHINE/FCT/png/FCT1585 - TTEC 1585.png",
+   "sig": "8560fe14be50c075"
+  },
+  "FCT1812": {
+   "file": "ALL MACHINE/FCT/png/FCT1812 - TTEC 1812.png",
+   "sig": "f2f6dcdf47c09517"
+  },
+  "FCT1813": {
+   "file": "ALL MACHINE/FCT/png/FCT1813 - TTEC 1813.png",
+   "sig": "62fa16c15f87030a"
+  },
+  "FCT0286": {
+   "file": "ALL MACHINE/FCT/png/FCT0286 - U-Shin 0286.png",
+   "sig": "a986c6baf652196f"
+  },
+  "FCT0298": {
+   "file": "ALL MACHINE/FCT/png/FCT0298 - U-Shin 0298.png",
+   "sig": "6790c787b94b379b"
+  },
+  "FCT0385": {
+   "file": "ALL MACHINE/FCT/png/FCT0385 - U-Shin 0385.png",
+   "sig": "8cafe0d1a10bf33f"
+  },
+  "FCT0779": {
+   "file": "ALL MACHINE/FCT/png/FCT0779 - U-Shin 0779.png",
+   "sig": "2a2f97df7b5903a3"
+  },
+  "FCT1119": {
+   "file": "ALL MACHINE/FCT/png/FCT1119 - U-Shin 1119.png",
+   "sig": "e405915d64271303"
+  },
+  "FCT1124": {
+   "file": "ALL MACHINE/FCT/png/FCT1124 - U-Shin 1124.png",
+   "sig": "d7b8ca220d3621b2"
+  },
+  "FCT1150": {
+   "file": "ALL MACHINE/FCT/png/FCT1150 - U-Shin 1150.png",
+   "sig": "e4d863cc4c52a26b"
+  },
+  "FCT1182": {
+   "file": "ALL MACHINE/FCT/png/FCT1182 - U-Shin 1182.png",
+   "sig": "be7e27156ac0c236"
+  },
+  "FCT1184": {
+   "file": "ALL MACHINE/FCT/png/FCT1184 - U-Shin 1184.png",
+   "sig": "ac7c973e7bf3ac68"
+  },
+  "FCT1275": {
+   "file": "ALL MACHINE/FCT/png/FCT1275 - U-Shin 1275.png",
+   "sig": "4bbbc637a675f680"
+  },
+  "FCT1276": {
+   "file": "ALL MACHINE/FCT/png/FCT1276 - U-Shin 1276.png",
+   "sig": "4121077ebb1b0016"
+  },
+  "FCT1279": {
+   "file": "ALL MACHINE/FCT/png/FCT1279 - U-Shin 1279.png",
+   "sig": "85aff65537116e0a"
+  },
+  "FCT1290": {
+   "file": "ALL MACHINE/FCT/png/FCT1290 - U-Shin 1290.png",
+   "sig": "237abf9b0d2dc5bb"
+  },
+  "FCT0789": {
+   "file": "ALL MACHINE/FCT/png/FCT0789 - Yazaki Tap 0789.png",
+   "sig": "55ce7c4faa2d7396"
+  },
+  "FCT0790": {
+   "file": "ALL MACHINE/FCT/png/FCT0790 - Yazaki Tap 0790.png",
+   "sig": "60848ddf21d29ee4"
+  },
+  "FCTNALB": {
+   "file": "NAL/png/FCTNALB - NAL-A.png",
+   "sig": "626698a102b8f668"
+  },
+  "FCTNALC": {
+   "file": "NAL/png/FCTNALC - NAL-C.png",
+   "sig": "05c54aebf5212057"
+  },
+  "FCTNAL": {
+   "file": "NAL/png/FCTNAL - NAL-20.png",
+   "sig": "eff8fd507eaf80b6"
+  },
+  "FCT1752": {
+   "file": "MAKITA/png/FCT1752 - Automatic soldering (FA-ZZ-1752).png",
+   "sig": "d5d1eb42c830ea5e"
+  },
+  "FCT1754": {
+   "file": "MAKITA/png/FCT1754 - Automatic screw (FA-ZZ-1754).png",
+   "sig": "76dc608a141bf8ed"
+  },
+  "FCT2048": {
+   "file": "MAKITA/png/FCT2048 - FCT1-620S13-5 no.1 (FJ-HD-2048).png",
+   "sig": "aa49bb75186ad2e1"
+  },
+  "FCT2049": {
+   "file": "MAKITA/png/FCT2049 - FCT2-620S13-5 no.1 (FJ-HD-2049).png",
+   "sig": "61b51a81424175e5"
+  },
+  "FCT2050": {
+   "file": "MAKITA/png/FCT2050 - Write Rom 16G445 FW no.1 (FJ-HD-2050).png",
+   "sig": "3f7650da227b5113"
+  },
+  "FCTAUTOSOLDERIN": {
+   "file": "MAKITA/png/FCTAUTOSOLDERIN - Auto soldering robot no.1.png",
+   "sig": "a4c061b7b97774ff"
+  },
+  "CUT18": {
+   "file": "ALL MACHINE/CUTTING/png/CUT18 - Sayaka SAM-CT22S No.18.png",
+   "sig": "cbd595df030cd3c1"
+  },
+  "CUT26": {
+   "file": "ALL MACHINE/CUTTING/png/CUT26 - Sayaka SAM-CT23V No.26.png",
+   "sig": "df14c8d8086c04ef"
+  },
+  "CUT27": {
+   "file": "ALL MACHINE/CUTTING/png/CUT27 - Sayaka SAM-CT23NJ No.27.png",
+   "sig": "dec666f561f27ddf"
+  },
+  "CUT32": {
+   "file": "ALL MACHINE/CUTTING/png/CUT32 - Sayaka SAM-CT23NJ No.32.png",
+   "sig": "da4ad82f44afa9ce"
+  },
+  "CUT36": {
+   "file": "ALL MACHINE/CUTTING/png/CUT36 - Sayaka SAM-CT23ZL No.36.png",
+   "sig": "51716381f5107b3f"
+  },
+  "CUT37": {
+   "file": "ALL MACHINE/CUTTING/png/CUT37 - Aurotek AUO3000 No.37.png",
+   "sig": "25c1e44c783511dd"
+  },
+  "CUTTR7QK": {
+   "file": "ALL MACHINE/CUTTING/png/CUTTR7QK - Aurotek AUO4000 No.38.png",
+   "sig": "d75c03832b442edc"
+  },
+  "CUT39": {
+   "file": "ALL MACHINE/CUTTING/png/CUT39 - Aurotek AUO4000 No.39.png",
+   "sig": "6eff8f1edad80bb5"
+  },
+  "CUTTJDAH": {
+   "file": "ALL MACHINE/CUTTING/png/CUTTJDAH - Aurotek AUO4000 No.40.png",
+   "sig": "5a5ca507daae4d2a"
+  },
+  "CUTT8KK2": {
+   "file": "ALL MACHINE/CUTTING/png/CUTT8KK2 - Aurotek AUO4000 No.41.png",
+   "sig": "5d085f00fd641105"
+  },
+  "CUTTB5PY": {
+   "file": "ALL MACHINE/CUTTING/png/CUTTB5PY - Aurotek AUO4000 No.42.png",
+   "sig": "7825917cb432bf4f"
+  },
+  "RSAPL2": {
+   "file": "ROBOT SOLDERING/png/RSAPL2 - APOLLO No.2.png",
+   "sig": "88dac6fd455f8db1"
+  },
+  "RSAPL3": {
+   "file": "ROBOT SOLDERING/png/RSAPL3 - APOLLO No.3.png",
+   "sig": "6c842f593682d6b3"
+  },
+  "RSAPL7": {
+   "file": "ROBOT SOLDERING/png/RSAPL7 - APOLLO No.7.png",
+   "sig": "a3135585febdf09e"
+  },
+  "RSAPL8": {
+   "file": "ROBOT SOLDERING/png/RSAPL8 - APOLLO No.8.png",
+   "sig": "2396bb0195f31526"
+  },
+  "RSAPL9": {
+   "file": "ROBOT SOLDERING/png/RSAPL9 - APOLLO No.9.png",
+   "sig": "149d5bbe00804c47"
+  },
+  "RSAPL10": {
+   "file": "ROBOT SOLDERING/png/RSAPL10 - APOLLO No.10.png",
+   "sig": "848d29b25460d610"
+  },
+  "RSAPL11": {
+   "file": "ROBOT SOLDERING/png/RSAPL11 - APOLLO No.11.png",
+   "sig": "074e88ad78c1ab78"
+  },
+  "RSJPU1": {
+   "file": "ROBOT SOLDERING/png/RSJPU1 - JAPAN UNIX No.1.png",
+   "sig": "46393313a32b60f3"
+  },
+  "RSJPU4": {
+   "file": "ROBOT SOLDERING/png/RSJPU4 - JAPAN UNIX No.4.png",
+   "sig": "ff0f39659733f515"
+  },
+  "RSJPU5": {
+   "file": "ROBOT SOLDERING/png/RSJPU5 - JAPAN UNIX No.5.png",
+   "sig": "378d5299159ed455"
+  },
+  "RSJPU6": {
+   "file": "ROBOT SOLDERING/png/RSJPU6 - JAPAN UNIX No.6.png",
+   "sig": "784c6bbae2e3dc9d"
+  },
+  "ROBO9SRW": {
+   "file": "ROBOT SOLDERING/png/ROBO9SRW - Laser Robot Soldering.png",
+   "sig": "035b046c9c7a0894"
+  }
+ }
+}

@@ -1,0 +1,14 @@
+# ทุกไฟล์โค้ดขึ้นบรรทัดใหม่แบบ LF (30 ก.ย. 2026 — เดิมปน CRLF/LF 15 ไฟล์ เครื่องมือแก้ไฟล์พลาดเพราะเทียบข้อความไม่ตรง)
+# .bat ต้อง CRLF (cmd อ่าน label ผิดถ้าเป็น LF) · .ps1 ปล่อยตามเดิม (PowerShell 5.1)
+root = true
+
+[*]
+end_of_line = lf
+charset = utf-8
+insert_final_newline = true
+
+[*.{bat,cmd}]
+end_of_line = crlf
+
+[*.ps1]
+end_of_line = unset

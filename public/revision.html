@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>ระบบ Revision Log — บันทึกการแก้ไขโปรแกรม</title>
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="revision.css" />
+<link rel="stylesheet" href="sx-kit.css" />
+<link rel="stylesheet" href="/i18n.css" />
+<script src="/nosave.js"></script>
+<!-- คำแปลอังกฤษ 300 KB โหลดเฉพาะตอนใช้ภาษาอังกฤษ (30 ก.ย. 2026) — เดิมโหลดทุกหน้าแม้ใช้ภาษาไทย
+     ⚠ ต้องเป็น document.write (ไม่ใช่ async) — i18n.js/I18N.auto() ข้างล่างต้องได้ I18N_DICT ก่อนเริ่มแปล
+     กติกาเลือกภาษาต้องตรงกับ pickLang() ใน i18n.js: ?lang= มาก่อน แล้วค่อย localStorage.dcm_lang -->
+<script>try{var _l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("dcm_lang");if(_l==="en")document.write("<script src=\"/i18n-dict.js\"><\/script>");}catch(e){}</script>
+<script src="/i18n.js"></script>
+<script>I18N.auto();</script>
+</head>
+<body>
+<!-- 18 ก.ย. 2026 ทำหน้าตาใหม่พร้อมหน้า Shift (หน้างาน: "…SHIFT CHANGING … + REVISION แต่ห้ามข้อมูลหาย")
+     ⚠ API /api/rev/* กับรูปแบบข้อมูลเดิมไม่ได้เปลี่ยน · ใบเก่าเปิด/แก้ได้ครบทุกช่อง · ดู docs/shift-revision.md -->
+
+<!-- ====== Login ====== -->
+<div id="loginScreen" class="login-screen rv-login">
+<div data-lang-switch class="login-lang"></div>
+  <div class="lg-decor rv-decor">
+    <span class="rvd-line rvd-l1"></span><span class="rvd-line rvd-l2"></span>
+    <span class="rvd-line rvd-l3"></span><span class="rvd-line rvd-l4"></span>
+    <span class="rvd-line rvd-l5"></span>
+    <span class="rvd-tag">&lt;/&gt;</span>
+  </div>
+  <div class="login-card">
+    <div class="login-logo">📝</div>
+    <h1>Revision Log</h1>
+    <div id="loginBox">
+      <p class="login-sub">เข้าสู่ระบบเพื่อใช้งาน</p>
+      <label>ชื่อผู้ใช้งาน</label>
+      <input id="loginName" type="text" placeholder="ชื่อผู้ใช้" />
+      <label>รหัสผ่าน</label>
+      <input id="loginPass" type="password" placeholder="ใส่รหัสผ่าน" />
+      <button id="loginBtn">เข้าสู่ระบบ</button>
+      <div id="loginErr" class="login-err"></div>
+      <div class="login-links">
+        <button type="button" id="guestBtn" class="link-btn">👁️ เข้าดูแบบผู้เยี่ยมชม</button>
+        <button type="button" id="showRegister" class="link-btn">สมัครสมาชิกใหม่</button>
+      </div>
+    </div>
+    <div id="regBox" style="display:none">
+      <p class="login-sub">สมัครสมาชิกใหม่ (เริ่มเป็นผู้เยี่ยมชม รอผู้ดูแลอนุมัติ)</p>
+      <label>ตั้งชื่อผู้ใช้</label>
+      <input id="regName" type="text" placeholder="ชื่อผู้ใช้" />
+      <!-- ชื่อจริง — /api/auth/register บังคับตั้งแต่ 11 ก.ย. 2026 (ดู public/CLAUDE.md) -->
+      <label>ชื่อจริง</label>
+      <input id="regReal" type="text" placeholder="ชื่อต้น ไม่ต้องใส่นามสกุล" maxlength="30" />
+      <label>ตั้งรหัสผ่าน</label>
+      <input id="regPass" type="password" placeholder="รหัสผ่าน" />
+      <button id="registerBtn">สมัครสมาชิก</button>
+      <div id="regErr" class="login-err"></div>
+      <div class="login-links">
+        <button type="button" id="showLogin" class="link-btn">← กลับไปเข้าสู่ระบบ</button>
+      </div>
+    </div>
+    <a href="/" class="back-home">← กลับหน้าหลัก</a>
+  </div>
+</div>
+
+<!-- ====== App ====== -->
+<div id="app" class="app hidden">
+  <aside class="sidebar rev-side">
+    <div class="brand">
+      <span class="brand-icon">📝</span>
+      <span class="brand-text">Revision Log</span>
+      <button class="menu-toggle" id="menuToggle">☰</button>
+    </div>
+    <nav class="nav">
+      <button class="nav-close" id="navClose" type="button">✕</button>
+      <button class="nav-item active" data-view="logs"><span class="nav-ic">📝</span> บันทึก Revision</button>
+      <button class="nav-item" data-view="calendar"><span class="nav-ic">📅</span> ปฏิทิน</button>
+      <button class="nav-item" data-view="dash"><span class="nav-ic">📊</span> ภาพรวม</button>
+      <a class="nav-item" href="/"><span class="nav-ic">🏠</span> กลับหน้าหลัก</a>
+    </nav>
+    <div class="sidebar-foot">
+      <div data-lang-switch></div>
+      <div class="user-chip"><span class="user-dot"></span>
+        <div><div id="sideName" class="user-name">—</div><div id="sideIP" class="user-ip">—</div></div>
+        <button id="themeToggle" class="theme-toggle" title="สลับธีมสว่าง/มืด">🌙</button>
+      </div>
+      <button id="logoutBtn" class="logout-btn">ออกจากระบบ</button>
+    </div>
+  </aside>
+  <div id="navOverlay" class="nav-overlay"></div>
+
+  <main class="content">
+    <!-- ===== บันทึก Revision (หน้าแรก) ===== -->
+    <section id="view-logs" class="view">
+      <div class="page-head">
+        <h2>📝 บันทึก Revision</h2>
+        <div class="filters">
+          <input type="date" id="fFrom" title="ตั้งแต่วันที่" />
+          <span class="f-sep">ถึง</span>
+          <input type="date" id="fTo" title="ถึงวันที่" />
+          <button id="exportBtn" class="mini-btn">⬇ Export Excel</button>
+        </div>
+      </div>
+      <button id="addBtn" class="sx-big rx-big edit-only"><span>🛠️</span><b>บันทึกการแก้โปรแกรม</b><i>แก้โปรแกรม / ค่า / พารามิเตอร์ของเครื่อง</i></button>
+      <div class="sx-sec">
+        <div class="sx-sec-h"><h3>🏭 เลือกดูทีละเครื่อง</h3><span class="sx-sec-sub">ตัวเลข = รอ Verified</span></div>
+        <div id="mcStrip" class="sx-pick rx-strip"></div>
+      </div>
+      <div class="sx-seg sx-seg-filter" id="fStatusSeg"></div>
+      <input type="search" id="fSearch" class="sx-search" placeholder="🔍 ค้นเลข Rev. / โปรแกรม / สิ่งที่แก้ / ผู้แก้" />
+      <div id="logList"></div>
+    </section>
+
+    <!-- ===== ปฏิทิน ===== -->
+    <section id="view-calendar" class="view hidden">
+      <div class="page-head">
+        <div class="cal-nav">
+          <button id="calPrev" class="cal-btn">‹</button>
+          <button id="calNext" class="cal-btn">›</button>
+          <button id="calToday" class="cal-btn cal-today">วันนี้</button>
+          <h2 id="calTitle">—</h2>
+        </div>
+        <div class="filters">
+          <select id="calMachine"><option value="ALL">ทุกเครื่อง</option></select>
+          <button id="calAdd" class="btn-primary edit-only">+ บันทึก Revision</button>
+        </div>
+      </div>
+      <div class="rv-legend">
+        <span class="lg"><i class="dot rs-wait"></i>รอตรวจสอบ</span>
+        <span class="lg"><i class="dot rs-fixed"></i>แก้ไขแล้ว</span>
+        <span class="lg"><i class="dot rs-ok"></i>Verified ผ่านแล้ว</span>
+        <span class="lg-sep">|</span>
+        <span class="lg rv-hint">คลิกที่วันเพื่อดูรายการทั้งหมด</span>
+      </div>
+      <div class="calendar">
+        <div class="cal-weekdays">
+          <div class="wd sun">อาทิตย์</div><div class="wd">จันทร์</div><div class="wd">อังคาร</div>
+          <div class="wd">พุธ</div><div class="wd">พฤหัส</div><div class="wd">ศุกร์</div><div class="wd sat">เสาร์</div>
+        </div>
+        <div id="calGrid" class="cal-grid"></div>
+      </div>
+    </section>
+
+    <!-- ===== ภาพรวม ===== -->
+    <section id="view-dash" class="view hidden">
+      <div class="page-head">
+        <h2>📊 ภาพรวมการแก้ไข</h2>
+        <div class="filters">
+          <input type="date" id="dashFrom" />
+          <span class="f-sep">ถึง</span>
+          <input type="date" id="dashTo" />
+        </div>
+      </div>
+      <div id="dashStats" class="rv-stats"></div>
+      <div class="panel">
+        <div class="panel-head"><h3>เครื่องที่แก้ไขบ่อย</h3></div>
+        <div id="dashTop" class="rv-top"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ====== ใบบันทึก Revision ====== -->
+<div id="revModal" class="modal hidden">
+  <div class="modal-card modal-wide sx-form rx-form">
+    <div class="modal-head">
+      <h3 id="rmTitle">บันทึก Revision</h3>
+      <button class="modal-x" data-close="revModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="sx-step">
+        <div class="sx-step-h"><span class="sx-num">1</span> แก้เครื่องไหน? <b class="sx-req">*</b></div>
+        <input type="search" id="rmMcQ" class="sx-search" placeholder="🔍 พิมพ์หาเครื่อง" />
+        <div id="rmMcGrid" class="sx-pick"></div>
+      </div>
+
+      <div id="rmHist" class="sx-hist hidden"></div>
+
+      <div class="sx-step">
+        <div class="sx-step-h"><span class="sx-num">2</span> เลข Rev. · วันที่ · สถานะ</div>
+        <div class="sx-row">
+          <label class="sx-f"><span>เลขที่ Rev. <i class="rx-auto" id="rmRevAuto">ระบบตั้งให้</i></span><input type="text" id="rmRevNo" placeholder="REV-001" /></label>
+          <label class="sx-f"><span>วันที่ <b class="sx-req">*</b></span><input type="date" id="rmDate" /></label>
+        </div>
+        <div id="rmStatusSeg" class="sx-seg sx-seg-big"></div>
+      </div>
+
+      <div class="sx-step">
+        <div class="sx-step-h"><span class="sx-num">3</span> แก้อะไร เพราะอะไร</div>
+        <div class="sx-row">
+          <label class="sx-f"><span>โปรแกรม / ระบบ</span><input type="text" id="rmProgram" placeholder="เช่น Separate Robot" list="progList" /></label>
+          <label class="sx-f"><span>ผู้แก้ไข</span><input type="text" id="rmFixedBy" placeholder="ชื่อผู้แก้ไข" list="fixerList" /></label>
+        </div>
+        <label class="sx-lbl">ไฟล์ / Module ที่แก้ไข (แก้อะไรไป)</label>
+        <textarea id="rmModule" rows="2" placeholder="เช่น Action 1 ลบคำสั่ง ZMC_SingleAxisStop(1) บรรทัดที่ 38 · เปลี่ยนค่า limit 1500000 → 1250000"></textarea>
+        <label class="sx-lbl">สาเหตุ / ปัญหาที่พบ</label>
+        <textarea id="rmIssue" rows="2" placeholder="ปัญหาที่ทำให้ต้องแก้..."></textarea>
+      </div>
+
+      <div class="sx-step">
+        <div class="sx-step-h"><span class="sx-num">4</span> ก่อน / หลังแก้</div>
+        <div class="rx-ba">
+          <div class="rx-ba-col rx-before">
+            <div class="rx-ba-t">🔴 ก่อนแก้ไข</div>
+            <textarea id="rmBefore" rows="3" placeholder="พฤติกรรมเดิม..."></textarea>
+            <div class="sx-photo-btns">
+              <button type="button" class="sx-photo" data-set="before" data-cam="1">📷 ถ่าย</button>
+              <button type="button" class="sx-photo" data-set="before">🖼️ เลือกรูป</button>
+            </div>
+            <div id="rmBeforePreview" class="img-preview"></div>
+          </div>
+          <div class="rx-ba-col rx-after">
+            <div class="rx-ba-t">🟢 หลังแก้ไข</div>
+            <textarea id="rmAfter" rows="3" placeholder="พฤติกรรมหลังแก้..."></textarea>
+            <div class="sx-photo-btns">
+              <button type="button" class="sx-photo" data-set="after" data-cam="1">📷 ถ่าย</button>
+              <button type="button" class="sx-photo" data-set="after">🖼️ เลือกรูป</button>
+            </div>
+            <div id="rmAfterPreview" class="img-preview"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sx-step">
+        <details class="sx-more" id="rmFilesBox"><summary>💾 ไฟล์ Backup / ไฟล์ใหม่ (ถ้ามี)</summary>
+          <div class="sx-row">
+            <label class="sx-f"><span>Backup ไฟล์เดิม — ชื่อไฟล์</span><input type="text" id="rmOldFile" placeholder="เช่น Action1" /></label>
+            <label class="sx-f"><span>เก็บไว้ที่</span><input type="text" id="rmOldLoc" placeholder="\\server\...\Backup" list="locList" /></label>
+          </div>
+          <div class="sx-row">
+            <label class="sx-f"><span>ไฟล์ใหม่ — ชื่อไฟล์</span><input type="text" id="rmNewFile" placeholder="เช่น Action1_FIX" /></label>
+            <label class="sx-f"><span>เก็บไว้ที่</span><input type="text" id="rmNewLoc" placeholder="\\server\...\Fix" list="locList" /></label>
+          </div>
+        </details>
+      </div>
+
+      <div class="sx-step">
+        <div class="sx-step-h"><span class="sx-num">5</span> ผลทดสอบ · หมายเหตุ</div>
+        <textarea id="rmTestResult" rows="2" placeholder="ผลทดสอบ เช่น ได้ตามที่ต้องการ / รอผล"></textarea>
+        <textarea id="rmRemark" rows="2" placeholder="หมายเหตุ (ถ้ามี)"></textarea>
+        <div class="sx-sub-h">รูปอื่น ๆ (ถ้ามี · สูงสุด 6 รูป)</div>
+        <div class="sx-photo-btns">
+          <button type="button" class="sx-photo" data-set="main" data-cam="1">📷 ถ่ายรูป</button>
+          <button type="button" class="sx-photo" data-set="main">🖼️ เลือกรูป</button>
+        </div>
+        <div id="rmImgPreview" class="img-preview"></div>
+      </div>
+      <input type="file" id="rmFile" accept="image/*" multiple hidden />
+      <input type="file" id="rmCam" accept="image/*" capture="environment" hidden />
+      <div id="rmErr" class="guide-err"></div>
+    </div>
+    <div class="modal-foot sx-foot">
+      <button id="rmDel" class="btn-ghost btn-del hidden">ลบ</button>
+      <div class="spacer"></div>
+      <button class="btn-ghost" data-close="revModal">ยกเลิก</button>
+      <button id="rmSave" class="btn-primary">💾 บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== รายการของวัน (จากปฏิทิน) ====== -->
+<div id="dayModal" class="modal hidden">
+  <div class="modal-card modal-wide">
+    <div class="modal-head">
+      <h3 id="dmTitle">รายการ</h3>
+      <button class="modal-x" data-close="dayModal">✕</button>
+    </div>
+    <div class="modal-body"><div id="dmList" class="dm-list"></div></div>
+    <div class="modal-foot">
+      <div class="spacer"></div>
+      <button class="btn-ghost" data-close="dayModal">ปิด</button>
+      <button id="dmAdd" class="btn-primary edit-only">+ บันทึกวันนี้</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== ดูรายละเอียด ====== -->
+<div id="viewModal" class="modal hidden">
+  <div class="modal-card modal-wide sx-form">
+    <div class="modal-head">
+      <h3 id="vmTitle">รายละเอียด Revision</h3>
+      <button class="modal-x" data-close="viewModal">✕</button>
+    </div>
+    <div class="modal-body"><div id="vmBody" class="vm-body"></div></div>
+    <div class="modal-foot sx-foot">
+      <button class="btn-ghost" data-close="viewModal">ปิด</button>
+      <div class="spacer"></div>
+      <button id="vmVerify" class="btn-verify hidden">✓ Verified ผ่านแล้ว</button>
+      <button id="vmEdit" class="btn-primary edit-only">✏️ แก้ไข</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Lightbox ===== -->
+<!-- <img> สร้างตอนเปิดดูรูปครั้งแรก (openLightbox) — ไม่วาง <img src=""> เปล่าไว้ในหน้า -->
+<div id="lightbox" class="lightbox hidden" onclick="this.classList.add('hidden')"></div>
+
+<datalist id="fixerList"></datalist>
+<datalist id="locList"></datalist>
+<datalist id="progList"></datalist>
+
+<script src="/appver.js"></script>
+<script src="/livesync.js"></script>
+<script src="revision.js"></script>
+<!-- ถามข้อมูล V7 — วงกลมมุมขวาล่าง (askbot.js · ask_v7.js · docs/ask-v7.md) -->
+<script src="/askbot.js" defer></script>
+<!-- ปุ่มเข้า/ออกจากระบบมุมขวาบน ทุกหน้า (16 พ.ย. 2026) -->
+<script src="/userbar.js" defer></script>
+</body>
+</html>

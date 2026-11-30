@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>OEE Monitor — ประสิทธิภาพเครื่องจักร</title>
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="oee.css" />
+<link rel="stylesheet" href="/i18n.css" />
+<script src="/nosave.js"></script>
+<!-- คำแปลอังกฤษ 300 KB โหลดเฉพาะตอนใช้ภาษาอังกฤษ (30 ก.ย. 2026) — เดิมโหลดทุกหน้าแม้ใช้ภาษาไทย
+     ⚠ ต้องเป็น document.write (ไม่ใช่ async) — i18n.js/I18N.auto() ข้างล่างต้องได้ I18N_DICT ก่อนเริ่มแปล
+     กติกาเลือกภาษาต้องตรงกับ pickLang() ใน i18n.js: ?lang= มาก่อน แล้วค่อย localStorage.dcm_lang -->
+<script>try{var _l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("dcm_lang");if(_l==="en")document.write("<script src=\"/i18n-dict.js\"><\/script>");}catch(e){}</script>
+<script src="/i18n.js"></script>
+<script>I18N.auto();</script>
+</head>
+<body class="dark">
+
+<!-- ====== Login ====== -->
+<div id="loginScreen" class="login-screen oee-login">
+<div data-lang-switch class="login-lang"></div>
+  <div class="oee-login-bg">
+    <span class="olb-ring olb-r1"></span>
+    <span class="olb-ring olb-r2"></span>
+    <span class="olb-ring olb-r3"></span>
+  </div>
+  <div class="login-card oee-card">
+    <div class="oee-login-badge">FACTORY MONITORING</div>
+    <div class="login-logo">📊</div>
+    <h1>OEE<span class="ol-accent">MONITOR</span></h1>
+    <div class="oee-login-tag">วัดประสิทธิภาพเครื่องจักรแบบเรียลไทม์</div>
+    <div id="loginBox">
+      <p class="login-sub">เข้าสู่ระบบเพื่อใช้งาน</p>
+      <label>ชื่อผู้ใช้งาน</label>
+      <input id="loginName" type="text" placeholder="ชื่อผู้ใช้" />
+      <label>รหัสผ่าน</label>
+      <input id="loginPass" type="password" placeholder="ใส่รหัสผ่าน" />
+      <button id="loginBtn">เข้าสู่ระบบ</button>
+      <div id="loginErr" class="login-err"></div>
+      <div class="login-links">
+        <button type="button" id="guestBtn" class="link-btn">👁️ เข้าดูแบบผู้เยี่ยมชม</button>
+        <button type="button" id="showRegister" class="link-btn">สมัครสมาชิกใหม่</button>
+      </div>
+    </div>
+    <div id="regBox" style="display:none">
+      <p class="login-sub">สมัครสมาชิกใหม่ (เริ่มเป็นผู้เยี่ยมชม รอผู้ดูแลอนุมัติ)</p>
+      <label>ตั้งชื่อผู้ใช้</label>
+      <input id="regName" type="text" placeholder="ชื่อผู้ใช้" />
+      <label>ตั้งรหัสผ่าน</label>
+      <input id="regPass" type="password" placeholder="รหัสผ่าน" />
+      <button id="registerBtn">สมัครสมาชิก</button>
+      <div id="regErr" class="login-err"></div>
+      <div class="login-links">
+        <button type="button" id="showLogin" class="link-btn">← กลับไปเข้าสู่ระบบ</button>
+      </div>
+    </div>
+    <a href="/" class="back-home">← กลับหน้าหลัก</a>
+  </div>
+</div>
+
+<!-- ====== App ====== -->
+<div id="app" class="app hidden">
+  <aside class="sidebar oee-side">
+    <div class="brand">
+      <span class="brand-icon">📊</span>
+      <span class="brand-text">OEE Monitor</span>
+      <button class="menu-toggle" id="menuToggle">☰</button>
+    </div>
+    <nav class="nav">
+      <button class="nav-close" id="navClose" type="button">✕</button>
+      <button class="nav-item active" data-view="dash"><span class="nav-ic">📊</span> Dashboard</button>
+      <button class="nav-item" data-view="sessions"><span class="nav-ic">📝</span> บันทึกรอบผลิต</button>
+      <button class="nav-item" data-view="reasons"><span class="nav-ic">⚙️</span> ตั้งค่าเหตุผลหยุด</button>
+      <a class="nav-item" href="/"><span class="nav-ic">🏠</span> กลับหน้าหลัก</a>
+    </nav>
+    <div class="sidebar-foot">
+      <div data-lang-switch></div>
+      <div class="user-chip"><span class="user-dot"></span>
+        <div><div id="sideName" class="user-name">—</div><div id="sideIP" class="user-ip">—</div></div>
+        <button id="themeToggle" class="theme-toggle" title="สลับธีมสว่าง/มืด">🌙</button>
+      </div>
+      <button id="logoutBtn" class="logout-btn">ออกจากระบบ</button>
+    </div>
+  </aside>
+  <div id="navOverlay" class="nav-overlay"></div>
+
+  <main class="content">
+    <!-- ============ Dashboard ============ -->
+    <section id="view-dash" class="view">
+      <div class="oee-topbar">
+        <div class="oee-title">OEE<span>MONITOR</span> <em id="dashMcName">— เลือกเครื่องจักร —</em></div>
+        <div class="oee-filters">
+          <select id="dashMc"></select>
+          <input type="date" id="dashFrom" />
+          <span class="dash-dash">—</span>
+          <input type="date" id="dashTo" />
+        </div>
+      </div>
+
+      <div id="dashEmpty" class="oee-empty hidden">
+        <div class="oee-empty-ic">📊</div>
+        ยังไม่มีข้อมูลรอบผลิตสำหรับเครื่องนี้<br>
+        <span>ไปที่ "บันทึกรอบผลิต" เพื่อกรอกข้อมูลเครื่องหยุด แล้วระบบจะคำนวณ OEE ให้อัตโนมัติ</span>
+      </div>
+
+      <div id="dashBody">
+        <!-- 5 วงกลม -->
+        <div class="gauge-row">
+          <div class="gauge-card"><div class="gauge-label">OEE</div><div class="gauge" id="gOee"></div></div>
+          <div class="gauge-card"><div class="gauge-label">Availability</div><div class="gauge" id="gAvail"></div></div>
+          <div class="gauge-card"><div class="gauge-label">Performance</div><div class="gauge" id="gPerf"></div></div>
+          <div class="gauge-card"><div class="gauge-label">Quality</div><div class="gauge" id="gQual"></div></div>
+          <div class="gauge-card"><div class="gauge-label">TEEP</div><div class="gauge" id="gTeep"></div></div>
+        </div>
+
+        <!-- ตัวเลขสรุป -->
+        <div class="kpi-row">
+          <div class="kpi-box"><span class="kpi-cap">TARGET / HR</span><b id="kTarget">—</b><small>pcs/hr</small></div>
+          <div class="kpi-box"><span class="kpi-cap">ผลิตทั้งหมด</span><b id="kTotal">—</b><small>pcs</small></div>
+          <div class="kpi-box"><span class="kpi-cap">ของดี</span><b id="kGood">—</b><small>pcs</small></div>
+          <div class="kpi-box"><span class="kpi-cap">ของเสีย</span><b id="kDefect" class="k-red">—</b><small>pcs</small></div>
+          <div class="kpi-box"><span class="kpi-cap">เวลาหยุดรวม</span><b id="kDown" class="k-amber">—</b><small>นาที</small></div>
+        </div>
+
+        <!-- Downtime แยกเหตุผล -->
+        <div class="panel">
+          <div class="panel-head"><h3>⏱ เวลาเครื่องหยุด แยกตามสาเหตุ</h3></div>
+          <div id="downBars" class="down-bars"></div>
+        </div>
+
+        <!-- กราฟผลผลิตรายชั่วโมง -->
+        <div class="panel">
+          <div class="panel-head"><h3>📈 ผลผลิตรายชั่วโมง (OEE% / Output)</h3>
+            <span class="panel-sub" id="hourlySub"></span></div>
+          <div id="hourlyChart" class="hourly-chart"></div>
+        </div>
+
+        <!-- ปุ่มควบคุมเครื่อง + สถานะ (เฉพาะเมื่อเลือกเครื่องเดียว) -->
+        <div id="controlPanel" class="panel hidden">
+          <div class="panel-head"><h3>🎛 ควบคุมเครื่อง</h3>
+            <span id="mcStatusBadge" class="mc-status">—</span></div>
+          <div class="ctrl-grid">
+            <button class="ctrl-btn c-run" data-st="RUNNING" title="กดเมื่อเริ่มการผลิตงาน หลังจาก Change model, Break down ฯลฯ">▶ START</button>
+            <button class="ctrl-btn c-stop" data-st="STOP" title="กดเมื่อหยุด Line ผลิต">■ STOP</button>
+            <button class="ctrl-btn c-down" data-st="DOWN" title="กดเมื่ออุปกรณ์/เครื่องมือ (เครื่องกล ไฟฟ้า ซอฟต์แวร์) เสีย">⚠ DOWN</button>
+            <button class="ctrl-btn c-wait" data-st="WAITMAT" title="กดเมื่อส่วนประกอบขาดแคลน/รอวัตถุดิบ/ขาดบรรจุภัณฑ์ หรือใบสั่งผลิต">WAIT MAT</button>
+            <button class="ctrl-btn c-qual" data-st="QUALITY" title="กดเมื่อมีปัญหาด้านคุณภาพ เช่น ใส่ Part ไม่ตรง ต้องปรับเซ็ตค่าเครื่องใหม่">QUALITY</button>
+            <button class="ctrl-btn c-maint" data-st="MAINT" title="กดเมื่อเครื่องจักรถึงรอบการ Maintenance">MAINT</button>
+            <button class="ctrl-btn c-model" data-st="NEWMODEL" title="กดเมื่อมีการปรับเปลี่ยนสายการผลิต หรือ Product">NEW MODEL</button>
+            <button class="ctrl-btn c-noload" data-st="NOLOAD" title="กดเมื่อไม่มีการผลิตงานเป็นเวลานาน">NO LOAD</button>
+          </div>
+          <details class="ctrl-help">
+            <summary>ℹ️ ปุ่มไหนกดเมื่อไหร่?</summary>
+            <ul class="ctrl-legend">
+              <li><b style="color:#22c55e">START</b> เริ่มผลิต (หลัง change model / breakdown)</li>
+              <li><b style="color:#ef4444">STOP</b> หยุด Line ผลิต</li>
+              <li><b style="color:#eab308">DOWN</b> อุปกรณ์/เครื่องมือเสีย (กล/ไฟฟ้า/ซอฟต์แวร์)</li>
+              <li><b style="color:#3b82f6">WAIT MAT</b> ขาดวัตถุดิบ/บรรจุภัณฑ์/ใบสั่งผลิต</li>
+              <li><b style="color:#a855f7">QUALITY</b> ปัญหาคุณภาพ ต้องปรับเซ็ตเครื่องใหม่</li>
+              <li><b style="color:#06b6d4">MAINT</b> เครื่องถึงรอบ Maintenance</li>
+              <li><b style="color:#ec4899">NEW MODEL</b> เปลี่ยนสายผลิต/Product</li>
+              <li><b style="color:#94a3b8">NO LOAD</b> ไม่มีการผลิตงานนาน</li>
+            </ul>
+          </details>
+        </div>
+
+        <!-- แถวล่าง: ตารางผลผลิต + การ์ดขวา -->
+        <div class="dash-bottom">
+          <div class="panel db-left">
+            <div class="panel-head"><h3>📊 ผลผลิตแยกรุ่น รายชั่วโมง</h3></div>
+            <div id="prodTable" class="prod-table-wrap"></div>
+          </div>
+          <div class="db-right">
+            <div class="panel side-card">
+              <div class="sc-head">🔩 SOLDER <span id="solderState" class="sc-tag">—</span></div>
+              <div id="solderBody" class="sc-body"></div>
+            </div>
+            <div class="panel side-card">
+              <div class="sc-head">🎯 QUALITY AUDIT</div>
+              <div id="qualityBody" class="sc-body"></div>
+            </div>
+            <div class="panel side-card">
+              <div class="sc-head">🏆 TOP DEFECTS</div>
+              <div id="defectBody" class="sc-body"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ประวัติรอบผลิตล่าสุด -->
+        <div class="panel">
+          <div class="panel-head"><h3>📋 รอบผลิตล่าสุด</h3></div>
+          <div id="dashList" class="oee-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ บันทึกรอบผลิต ============ -->
+    <section id="view-sessions" class="view hidden">
+      <div class="page-head">
+        <h2>📝 บันทึกรอบผลิต</h2>
+        <div class="filters">
+          <select id="sesMc"></select>
+          <button id="sesAdd" class="btn-primary">+ เพิ่มรอบผลิต</button>
+        </div>
+      </div>
+      <div id="sesList" class="oee-list"></div>
+    </section>
+
+    <!-- ============ ตั้งค่าเหตุผล ============ -->
+    <section id="view-reasons" class="view hidden">
+      <div class="page-head"><h2>⚙️ ตั้งค่าเหตุผลเครื่องหยุด</h2></div>
+      <div class="panel">
+        <p class="reason-hint">เหตุผลเหล่านี้จะใช้ตอนกรอกเวลาเครื่องหยุด และแสดงในกราฟ downtime · <b>Planned</b> = หยุดตามแผน (ไม่หักคะแนนแรง)</p>
+        <div id="reasonRows"></div>
+        <div class="reason-foot">
+          <button id="reasonAdd" class="mini-btn">+ เพิ่มเหตุผล</button>
+          <button id="reasonSave" class="btn-primary" style="display:none">บันทึกทั้งหมด</button>
+          <span id="reasonMsg" class="sg-msg"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ====== Modal: เพิ่ม/แก้รอบผลิต ====== -->
+<div id="sesModal" class="modal hidden">
+  <div class="modal-card modal-wide">
+    <div class="modal-head"><h3 id="smTitle">เพิ่มรอบผลิต</h3>
+      <button class="modal-x" onclick="document.getElementById('sesModal').classList.add('hidden')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid2">
+        <div><label>วันที่</label><input type="date" id="smDate" /></div>
+        <div><label>เครื่องจักร</label><select id="smMachine"></select></div>
+        <div><label>กะ</label><input type="text" id="smShift" placeholder="เช่น Shift A" /></div>
+        <div><label>Work Order (TK/DJ)</label><input type="text" id="smWO" placeholder="-" /></div>
+        <div><label>ลูกค้า (Customer)</label><input type="text" id="smCustomer" placeholder="-" /></div>
+        <div><label>รุ่น (Model)</label><input type="text" id="smModel" placeholder="-" /></div>
+        <div><label>Material CD</label><input type="text" id="smMaterial" placeholder="-" /></div>
+      </div>
+
+      <div class="form-sec">📐 ข้อมูลการผลิต (ระบบเอาไปคำนวณ OEE)
+        <button type="button" id="smFetchTrace" class="mini-btn mini-trace" title="ดึงจำนวนผลิต/ของเสีย/รายชั่วโมง จากระบบ Traceability อัตโนมัติ">📥 ดึงจาก Traceability</button>
+      </div>
+      <div id="smTraceMsg" class="trace-msg"></div>
+      <div class="form-grid2">
+        <div><label>เวลาที่วางแผนเดินเครื่อง (นาที) <i class="hint" title="เวลาที่ตั้งใจให้เครื่องเดินในกะนี้ เช่น 8 ชม. = 480">?</i></label><input type="number" id="smPlanned" min="0" placeholder="เช่น 480" /></div>
+        <div><label>เวลาปฏิทินทั้งหมด (นาที) <i class="hint" title="สำหรับ TEEP · ปกติ 1 วัน = 1440">?</i></label><input type="number" id="smCalendar" min="0" placeholder="1440" /></div>
+        <div><label>Cycle Time (วินาที/รอบ) <i class="hint" title="เวลาที่เครื่องใช้ผลิต 1 รอบ">?</i></label><input type="number" id="smCycle" min="0" step="0.1" placeholder="เช่น 29.3" /></div>
+        <div><label>ชิ้นต่อรอบ (PCS/Cycle)</label><input type="number" id="smPcsCycle" min="1" placeholder="เช่น 2" /></div>
+        <div><label>ผลิตจริงทั้งหมด (ชิ้น)</label><input type="number" id="smTotal" min="0" placeholder="เช่น 556" /></div>
+        <div><label>ของเสีย (ชิ้น)</label><input type="number" id="smDefect" min="0" placeholder="เช่น 0" /></div>
+      </div>
+
+      <div class="form-sec">⏱ เวลาเครื่องหยุด (ระบุสาเหตุ)</div>
+      <div id="smDowntimes" class="dt-rows"></div>
+      <button type="button" id="smAddDt" class="mini-btn">+ เพิ่มช่วงหยุด</button>
+
+      <div class="form-sec">📈 ผลผลิตรายชั่วโมง (ถ้าไม่กรอก ระบบกระจายให้อัตโนมัติ)</div>
+      <div id="smHourly" class="hr-rows"></div>
+      <button type="button" id="smAddHr" class="mini-btn">+ เพิ่มชั่วโมง</button>
+
+      <div class="form-sec">🔩 ข้อมูล Solder / Alert (ไม่บังคับ)</div>
+      <div class="form-grid2">
+        <div><label>สถานะเครื่อง</label><select id="smStatus">
+          <option value="RUNNING">RUNNING (เดินอยู่)</option>
+          <option value="STOP">STOP (หยุด)</option>
+          <option value="DOWN">DOWN (เสีย)</option>
+          <option value="WAITMAT">WAIT MATERIAL</option>
+          <option value="QUALITY">QUALITY</option>
+          <option value="MAINT">MAINTENANCE</option>
+          <option value="NEWMODEL">NEW MODEL</option>
+          <option value="NOLOAD">NO LOAD</option>
+        </select></div>
+        <div><label>NG Count</label><input type="number" id="smNg" min="0" placeholder="0" /></div>
+        <div><label>Solder ID</label><input type="text" id="smSolderId" placeholder="เช่น 8001-01206" /></div>
+        <div><label>Solder คงเหลือ (g)</label><input type="number" id="smSolderRemain" min="0" placeholder="500" /></div>
+        <div><label>Solder อายุใช้งาน (ชม.)</label><input type="number" id="smSolderLife" min="0" placeholder="24" /></div>
+        <div><label>Solder เริ่มใช้ (วันเวลา)</label><input type="text" id="smSolderStart" placeholder="22/07 12:32" /></div>
+      </div>
+
+      <label style="margin-top:12px">หมายเหตุ</label>
+      <textarea id="smRemark" rows="2" placeholder="-"></textarea>
+
+      <!-- แสดงผลคำนวณสด -->
+      <div id="smPreview" class="calc-preview"></div>
+      <div id="smErr" class="guide-err"></div>
+    </div>
+    <div class="modal-foot">
+      <button id="smDel" class="btn-ghost btn-del hidden">ลบ</button>
+      <div class="spacer"></div>
+      <button class="btn-ghost" onclick="document.getElementById('sesModal').classList.add('hidden')">ยกเลิก</button>
+      <button id="smSave" class="btn-primary">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<script src="/appver.js"></script>
+<script src="/livesync.js"></script>
+<script src="oee.js"></script>
+<!-- ปุ่มเข้า/ออกจากระบบมุมขวาบน ทุกหน้า (16 พ.ย. 2026) -->
+<script src="/userbar.js" defer></script>
+</body>
+</html>

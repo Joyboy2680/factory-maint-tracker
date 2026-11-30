@@ -1,0 +1,858 @@
+{
+ "source": "Check sheet/ROBOT_SOLDERING",
+ "brands": [
+  {
+   "code": "APOLLO",
+   "label": "APOLLO",
+   "color": "#f43f5e"
+  },
+  {
+   "code": "JAPANUNIX",
+   "label": "JAPAN UNIX",
+   "color": "#8b5cf6"
+  }
+ ],
+ "machines": [
+  {
+   "code": "RSAPL2",
+   "name": "APOLLO No.2",
+   "brand": "APOLLO",
+   "no": 2,
+   "tpl": "am_robot_apollo",
+   "sheets": [
+    "Apollo-2,3,7,8,9,10"
+   ],
+   "cl": "am_robot_apollo",
+   "color": "#f43f5e",
+   "srcFile": "25. Check sheet clean auto soldering robot machine.xlsx",
+   "srcSheet": "Apollo-2,3,7,8,9,10",
+   "headText": "Machine name : APOLLO  no. : 2",
+   "itemRowsExcel": {
+    "1": 7,
+    "2": 8,
+    "3": 9,
+    "4": 10,
+    "5": 12,
+    "6": 13,
+    "7": 14,
+    "8": 17,
+    "9": 18,
+    "10": 19,
+    "4.1": 10,
+    "4.2": 11,
+    "7.1": 14,
+    "7.2": 15,
+    "7.3": 16
+   },
+   "headSheet": "Apollo-2,3,7,8,9,10"
+  },
+  {
+   "code": "RSAPL3",
+   "name": "APOLLO No.3",
+   "brand": "APOLLO",
+   "no": 3,
+   "tpl": "am_robot_apollo",
+   "sheets": [
+    "Apollo-2,3,7,8,9,10"
+   ],
+   "cl": "am_robot_apollo",
+   "color": "#f43f5e",
+   "srcFile": "25. Check sheet clean auto soldering robot machine.xlsx",
+   "srcSheet": "Apollo-2,3,7,8,9,10",
+   "headText": "Machine name : APOLLO  no. : 3",
+   "itemRowsExcel": {
+    "1": 7,
+    "2": 8,
+    "3": 9,
+    "4": 10,
+    "5": 12,
+    "6": 13,
+    "7": 14,
+    "8": 17,
+    "9": 18,
+    "10": 19,
+    "4.1": 10,
+    "4.2": 11,
+    "7.1": 14,
+    "7.2": 15,
+    "7.3": 16
+   },
+   "headSheet": "Apollo-2,3,7,8,9,10"
+  },
+  {
+   "code": "RSAPL7",
+   "name": "APOLLO No.7",
+   "brand": "APOLLO",
+   "no": 7,
+   "tpl": "am_robot_apollo",
+   "sheets": [
+    "Apollo-2,3,7,8,9,10"
+   ],
+   "cl": "am_robot_apollo",
+   "color": "#f43f5e",
+   "srcFile": "25. Check sheet clean auto soldering robot machine.xlsx",
+   "srcSheet": "Apollo-2,3,7,8,9,10",
+   "headText": "Machine name : APOLLO  no. : 7",
+   "itemRowsExcel": {
+    "1": 7,
+    "2": 8,
+    "3": 9,
+    "4": 10,
+    "5": 12,
+    "6": 13,
+    "7": 14,
+    "8": 17,
+    "9": 18,
+    "10": 19,
+    "4.1": 10,
+    "4.2": 11,
+    "7.1": 14,
+    "7.2": 15,
+    "7.3": 16
+   },
+   "headSheet": "Apollo-2,3,7,8,9,10"
+  },
+  {
+   "code": "RSAPL8",
+   "name": "APOLLO No.8",
+   "brand": "APOLLO",
+   "no": 8,
+   "tpl": "am_robot_apollo",
+   "sheets": [
+    "Apollo-2,3,7,8,9,10"
+   ],
+   "cl": "am_robot_apollo",
+   "color": "#f43f5e",
+   "srcFile": "25. Check sheet clean auto soldering robot machine.xlsx",
+   "srcSheet": "Apollo-2,3,7,8,9,10",
+   "headText": "Machine name : APOLLO  no. : 8",
+   "itemRowsExcel": {
+    "1": 7,
+    "2": 8,
+    "3": 9,
+    "4": 10,
+    "5": 12,
+    "6": 13,
+    "7": 14,
+    "8": 17,
+    "9": 18,
+    "10": 19,
+    "4.1": 10,
+    "4.2": 11,
+    "7.1": 14,
+    "7.2": 15,
+    "7.3": 16
+   },
+   "headSheet": "Apollo-2,3,7,8,9,10"
+  },
+  {
+   "code": "RSAPL9",
+   "name": "APOLLO No.9",
+   "brand": "APOLLO",
+   "no": 9,
+   "tpl": "am_robot_apollo",
+   "sheets": [
+    "Apollo-2,3,7,8,9,10"
+   ],
+   "cl": "am_robot_apollo",
+   "color": "#f43f5e",
+   "srcFile": "25. Check sheet clean auto soldering robot machine.xlsx",
+   "srcSheet": "Apollo-2,3,7,8,9,10",
+   "headText": "Machine name : APOLLO  no. : 9",
+   "itemRowsExcel": {
+    "1": 7,
+    "2": 8,
+    "3": 9,
+    "4": 10,
+    "5": 12,
+    "6": 13,
+    "7": 14,
+    "8": 17,
+    "9": 18,
+    "10": 19,
+    "4.1": 10,
+    "4.2": 11,
+    "7.1": 14,
+    "7.2": 15,
+    "7.3": 16
+   },
+   "headSheet": "Apollo-2,3,7,8,9,10"
+  },
+  {
+   "code": "RSAPL10",
+   "name": "APOLLO No.10",
+   "brand": "APOLLO",
+   "no": 10,
+   "tpl": "am_robot_apollo",
+   "sheets": [
+    "Apollo-2,3,7,8,9,10"
+   ],
+   "cl": "am_robot_apollo",
+   "color": "#f43f5e",
+   "srcFile": "25. Check sheet clean auto soldering robot machine.xlsx",
+   "srcSheet": "Apollo-2,3,7,8,9,10",
+   "headText": "Machine name : APOLLO  no. : 10",
+   "itemRowsExcel": {
+    "1": 7,
+    "2": 8,
+    "3": 9,
+    "4": 10,
+    "5": 12,
+    "6": 13,
+    "7": 14,
+    "8": 17,
+    "9": 18,
+    "10": 19,
+    "4.1": 10,
+    "4.2": 11,
+    "7.1": 14,
+    "7.2": 15,
+    "7.3": 16
+   },
+   "headSheet": "Apollo-2,3,7,8,9,10"
+  },
+  {
+   "code": "RSAPL11",
+   "name": "APOLLO No.11",
+   "brand": "APOLLO",
+   "no": 11,
+   "tpl": "am_robot_apollo",
+   "sheets": [
+    "Apollo-2,3,7,8,9,10"
+   ],
+   "cl": "am_robot_apollo",
+   "color": "#f43f5e",
+   "srcFile": "25. Check sheet clean auto soldering robot machine.xlsx",
+   "srcSheet": "Apollo-2,3,7,8,9,10",
+   "headText": "Machine name : APOLLO  no. : 11",
+   "itemRowsExcel": {
+    "1": 7,
+    "2": 8,
+    "3": 9,
+    "4": 10,
+    "5": 12,
+    "6": 13,
+    "7": 14,
+    "8": 17,
+    "9": 18,
+    "10": 19,
+    "4.1": 10,
+    "4.2": 11,
+    "7.1": 14,
+    "7.2": 15,
+    "7.3": 16
+   },
+   "headSheet": "Apollo-2,3,7,8,9,10"
+  },
+  {
+   "code": "RSJPU1",
+   "name": "JAPAN UNIX No.1",
+   "brand": "JAPANUNIX",
+   "no": 1,
+   "tpl": "am_robot_japan_14",
+   "sheets": [
+    "Japan unit-1,4 (2)"
+   ],
+   "cl": "am_robot_japan_14",
+   "color": "#8b5cf6",
+   "srcFile": "25. Check sheet clean auto soldering robot machine.xlsx",
+   "srcSheet": "Japan unit-1,4 (2)",
+   "headText": "Machine name : JAPAN UNIX  no. : 1",
+   "itemRowsExcel": {
+    "1": 7,
+    "2": 8,
+    "3": 9,
+    "4": 10,
+    "5": 12,
+    "6": 13,
+    "7": 14,
+    "8": 17,
+    "9": 18,
+    "4.1": 10,
+    "4.2": 11,
+    "7.1": 14,
+    "7.2": 15,
+    "7.3": 16
+   },
+   "headSheet": "Japan unit-1,4 (2)"
+  },
+  {
+   "code": "RSJPU4",
+   "name": "JAPAN UNIX No.4",
+   "brand": "JAPANUNIX",
+   "no": 4,
+   "tpl": "am_robot_japan_14",
+   "sheets": [
+    "Japan unit-1,4 (2)"
+   ],
+   "cl": "am_robot_japan_14",
+   "color": "#8b5cf6",
+   "srcFile": "25. Check sheet clean auto soldering robot machine.xlsx",
+   "srcSheet": "Japan unit-1,4 (2)",
+   "headText": "Machine name : JAPAN UNIX  no. : 4",
+   "itemRowsExcel": {
+    "1": 7,
+    "2": 8,
+    "3": 9,
+    "4": 10,
+    "5": 12,
+    "6": 13,
+    "7": 14,
+    "8": 17,
+    "9": 18,
+    "4.1": 10,
+    "4.2": 11,
+    "7.1": 14,
+    "7.2": 15,
+    "7.3": 16
+   },
+   "headSheet": "Japan unit-1,4 (2)"
+  },
+  {
+   "code": "RSJPU5",
+   "name": "JAPAN UNIX No.5",
+   "brand": "JAPANUNIX",
+   "no": 5,
+   "tpl": "am_robot_japan_56",
+   "sheets": [
+    "Japan unit-5,6 (3)"
+   ],
+   "cl": "am_robot_japan_56",
+   "color": "#8b5cf6",
+   "srcFile": "25. Check sheet clean auto soldering robot machine.xlsx",
+   "srcSheet": "Japan unit-5,6 (3)",
+   "headText": "Machine name : JAPAN UNIX  no. : 5",
+   "itemRowsExcel": {
+    "1": 7,
+    "2": 8,
+    "3": 9,
+    "4": 10,
+    "5": 12,
+    "6": 13,
+    "7": 14,
+    "8": 17,
+    "9": 18,
+    "10": 19,
+    "4.1": 10,
+    "4.2": 11,
+    "7.1": 14,
+    "7.2": 15,
+    "7.3": 16
+   },
+   "headSheet": "Japan unit-5,6 (3)"
+  },
+  {
+   "code": "RSJPU6",
+   "name": "JAPAN UNIX No.6",
+   "brand": "JAPANUNIX",
+   "no": 6,
+   "tpl": "am_robot_japan_56",
+   "sheets": [
+    "Japan unit-5,6 (3)"
+   ],
+   "cl": "am_robot_japan_56",
+   "color": "#8b5cf6",
+   "srcFile": "25. Check sheet clean auto soldering robot machine.xlsx",
+   "srcSheet": "Japan unit-5,6 (3)",
+   "headText": "Machine name : JAPAN UNIX  no. : 6",
+   "itemRowsExcel": {
+    "1": 7,
+    "2": 8,
+    "3": 9,
+    "4": 10,
+    "5": 12,
+    "6": 13,
+    "7": 14,
+    "8": 17,
+    "9": 18,
+    "10": 19,
+    "4.1": 10,
+    "4.2": 11,
+    "7.1": 14,
+    "7.2": 15,
+    "7.3": 16
+   },
+   "headSheet": "Japan unit-5,6 (3)"
+  }
+ ],
+ "checklists": {
+  "am_robot_apollo": [
+   {
+    "no": 1,
+    "item": "ตรวจสอบและทำความสะอาดสายยางและหัวเข็มส่งเส้นตะกั่ว",
+    "spec": "สะอาด ไม่มีฝุ่น อยู่ในสภาพสมบูรณ์พร้อมใช้งาน",
+    "method": ""
+   },
+   {
+    "no": 2,
+    "item": "ตรวจสอบและทำความสะอาดตัวเครื่องและอุปกรณ์ต่างๆ",
+    "spec": "สะอาด ไม่มีฝุ่นและสิ่งแปลกปลอม อยู่ในสภาพสมบูรณ์พร้อมใช้งาน",
+    "method": ""
+   },
+   {
+    "no": 3,
+    "item": "ตรวจสอบและทำความสะอาดบริเวณรอบๆ เครื่อง",
+    "spec": "สะอาด ไม่มีฝุ่นและสิ่งแปลกปลอม",
+    "method": ""
+   },
+   {
+    "no": 4,
+    "item": "ตรวจสอบ Temperature",
+    "spec": "Check อุณหภูมิด้วยเครื่องมือวัด อุณหภูมิที่ Setting ต้องใกล้เคียงกับเครื่องมือวัด ±10 °C",
+    "method": "",
+    "subs": [
+     {
+      "no": "4.1",
+      "label": "อุณหภูมิที่ Setting"
+     },
+     {
+      "no": "4.2",
+      "label": "อุณหภูมิที่วัดได้"
+     }
+    ]
+   },
+   {
+    "no": 5,
+    "item": "ตรวจสอบ Switch emergency",
+    "spec": "กดปุ่มเครื่องต้องหยุดทำงาน",
+    "method": ""
+   },
+   {
+    "no": 6,
+    "item": "ตรวจสอบและทำความสะอาดท่อดูดตะกั่ว",
+    "spec": "พัดลมต้องทำงาน",
+    "method": ""
+   },
+   {
+    "no": 7,
+    "item": "ตรวจสอบและทำความสะอาดกล่องแปรงปัดปลายหัวแร้ง และกล่องเก็บตะกั่ว",
+    "spec": "ขนของแปรงปัดต้องไม่สึกหรอ ไม่หลุดเวลาใช้งานแปลงตัองปัดโดนหัวแร้ง / ทำความสะอาดฝุ่นที่แปรงปัดและกล่องเก็บฝุ่น",
+    "method": "",
+    "subs": [
+     {
+      "no": "7.1",
+      "label": "ขนของแปรงปัดต้องไม่สึกหรอ ไม่หลุดเวลาใช้งานแปลงตัองปัดโดนหัวแร้ง"
+     },
+     {
+      "no": "7.2",
+      "label": "ทำความสะอาดฝุ่นที่แปรงปัดและกล่องเก็บฝุ่น (Shift : A)"
+     },
+     {
+      "no": "7.3",
+      "label": "ทำความสะอาดฝุ่นที่แปรงปัดและกล่องเก็บฝุ่น (Shift : C)"
+     }
+    ]
+   },
+   {
+    "no": 8,
+    "item": "ตรวจสอบสายมอเตอร์ที่แปรงปัด",
+    "spec": "สายต้องไม่หลุด ขนแปรงต้องหมุนขณะที่ปลายหัวแร้งวิ่งมาปัดทุกครั้ง",
+    "method": ""
+   },
+   {
+    "no": 9,
+    "item": "ตรวจสอบ Air pressure",
+    "spec": "0.4-0.6 Mpa.",
+    "method": ""
+   },
+   {
+    "no": 10,
+    "item": "Check สถานะ box brush cleaning",
+    "spec": "ไฟสีแดง ต้องติดสว่าง",
+    "method": ""
+   }
+  ],
+  "am_robot_japan_14": [
+   {
+    "no": 1,
+    "item": "ตรวจสอบและทำความสะอาดสายยางและหัวเข็มส่งเส้นตะกั่ว",
+    "spec": "สะอาด ไม่มีฝุ่น อยู่ในสภาพสมบูรณ์พร้อมใช้งาน",
+    "method": ""
+   },
+   {
+    "no": 2,
+    "item": "ตรวจสอบและทำความสะอาดตัวเครื่องและอุปกรณ์ต่างๆ",
+    "spec": "สะอาด ไม่มีฝุ่นและสิ่งแปลกปลอม อยู่ในสภาพสมบูรณ์พร้อมใช้งาน",
+    "method": ""
+   },
+   {
+    "no": 3,
+    "item": "ตรวจสอบและทำความสะอาดบริเวณรอบๆ เครื่อง",
+    "spec": "สะอาด ไม่มีฝุ่นและสิ่งแปลกปลอม",
+    "method": ""
+   },
+   {
+    "no": 4,
+    "item": "ตรวจสอบ Temperature",
+    "spec": "Check อุณหภูมิด้วยเครื่องมือวัด อุณหภูมิที่ Setting ต้องใกล้เคียงกับเครื่องมือวัด ±10 °C",
+    "method": "",
+    "subs": [
+     {
+      "no": "4.1",
+      "label": "อุณหภูมิที่ Setting"
+     },
+     {
+      "no": "4.2",
+      "label": "อุณหภูมิที่วัดได้"
+     }
+    ]
+   },
+   {
+    "no": 5,
+    "item": "ตรวจสอบ Switch emergency",
+    "spec": "กดปุ่มเครื่องต้องหยุดทำงาน",
+    "method": ""
+   },
+   {
+    "no": 6,
+    "item": "ตรวจสอบและทำความสะอาดท่อดูดตะกั่ว",
+    "spec": "พัดลมต้องทำงาน",
+    "method": ""
+   },
+   {
+    "no": 7,
+    "item": "ตรวจสอบและทำความสะอาดกล่องแปรงปัดปลายหัวแร้ง และกล่องเก็บตะกั่ว",
+    "spec": "ขนของแปรงปัดต้องไม่สึกหรอ ไม่หลุดเวลาใช้งานแปลงตัองปัดโดนหัวแร้ง / ทำความสะอาดฝุ่นที่แปรงปัดและกล่องเก็บฝุ่น",
+    "method": "",
+    "subs": [
+     {
+      "no": "7.1",
+      "label": "ขนของแปรงปัดต้องไม่สึกหรอ ไม่หลุดเวลาใช้งานแปลงตัองปัดโดนหัวแร้ง"
+     },
+     {
+      "no": "7.2",
+      "label": "ทำความสะอาดฝุ่นที่แปรงปัดและกล่องเก็บฝุ่น (Shift : A)"
+     },
+     {
+      "no": "7.3",
+      "label": "ทำความสะอาดฝุ่นที่แปรงปัดและกล่องเก็บฝุ่น (Shift : C)"
+     }
+    ]
+   },
+   {
+    "no": 8,
+    "item": "ตรวจสอบสายมอเตอร์ที่แปรงปัด",
+    "spec": "สายต้องไม่หลุด ขนแปรงต้องหมุนขณะที่ปลายหัวแร้งวิ่งมาปัดทุกครั้ง",
+    "method": ""
+   },
+   {
+    "no": 9,
+    "item": "ตรวจสอบ Air pressure",
+    "spec": "0.4-0.6 Mpa.",
+    "method": ""
+   }
+  ],
+  "am_robot_japan_56": [
+   {
+    "no": 1,
+    "item": "ตรวจสอบและทำความสะอาดสายยางและหัวเข็มส่งเส้นตะกั่ว",
+    "spec": "สะอาด ไม่มีฝุ่น อยู่ในสภาพสมบูรณ์พร้อมใช้งาน",
+    "method": ""
+   },
+   {
+    "no": 2,
+    "item": "ตรวจสอบและทำความสะอาดตัวเครื่องและอุปกรณ์ต่างๆ",
+    "spec": "สะอาด ไม่มีฝุ่นและสิ่งแปลกปลอม อยู่ในสภาพสมบูรณ์พร้อมใช้งาน",
+    "method": ""
+   },
+   {
+    "no": 3,
+    "item": "ตรวจสอบและทำความสะอาดบริเวณรอบๆ เครื่อง",
+    "spec": "สะอาด ไม่มีฝุ่นและสิ่งแปลกปลอม",
+    "method": ""
+   },
+   {
+    "no": 4,
+    "item": "ตรวจสอบ Temperature",
+    "spec": "Check อุณหภูมิด้วยเครื่องมือวัด อุณหภูมิที่ Setting ต้องใกล้เคียงกับเครื่องมือวัด ±10 °C",
+    "method": "",
+    "subs": [
+     {
+      "no": "4.1",
+      "label": "อุณหภูมิที่ Setting"
+     },
+     {
+      "no": "4.2",
+      "label": "อุณหภูมิที่วัดได้"
+     }
+    ]
+   },
+   {
+    "no": 5,
+    "item": "ตรวจสอบ Switch emergency",
+    "spec": "กดปุ่มเครื่องต้องหยุดทำงาน",
+    "method": ""
+   },
+   {
+    "no": 6,
+    "item": "ตรวจสอบและทำความสะอาดท่อดูดตะกั่ว",
+    "spec": "พัดลมต้องทำงาน",
+    "method": ""
+   },
+   {
+    "no": 7,
+    "item": "ตรวจสอบและทำความสะอาดกล่องแปรงปัดปลายหัวแร้ง และกล่องเก็บตะกั่ว",
+    "spec": "ขนของแปรงปัดต้องไม่สึกหรอ ไม่หลุดเวลาใช้งานแปลงตัองปัดโดนหัวแร้ง / ทำความสะอาดฝุ่นที่แปรงปัดและกล่องเก็บฝุ่น",
+    "method": "",
+    "subs": [
+     {
+      "no": "7.1",
+      "label": "ขนของแปรงปัดต้องไม่สึกหรอ ไม่หลุดเวลาใช้งานแปลงตัองปัดโดนหัวแร้ง"
+     },
+     {
+      "no": "7.2",
+      "label": "ทำความสะอาดฝุ่นที่แปรงปัดและกล่องเก็บฝุ่น (Shift : A)"
+     },
+     {
+      "no": "7.3",
+      "label": "ทำความสะอาดฝุ่นที่แปรงปัดและกล่องเก็บฝุ่น (Shift : C)"
+     }
+    ]
+   },
+   {
+    "no": 8,
+    "item": "ตรวจสอบสายมอเตอร์ที่แปรงปัด",
+    "spec": "สายต้องไม่หลุด ขนแปรงต้องหมุนขณะที่ปลายหัวแร้งวิ่งมาปัดทุกครั้ง",
+    "method": ""
+   },
+   {
+    "no": 9,
+    "item": "ตรวจสอบ Air pressure",
+    "spec": "0.4-0.6 Mpa.",
+    "method": ""
+   },
+   {
+    "no": 10,
+    "item": "ตรวจสอบ Sub heater",
+    "spec": "90 ± 10°C",
+    "method": ""
+   }
+  ]
+ },
+ "tpls": {
+  "am_robot_apollo": {
+   "file": "am_robot/apollo.xlsx",
+   "src": "25. Check sheet clean auto soldering robot machine.xlsx · ชีต \"Apollo-2,3,7,8,9,10\"",
+   "sheets": [
+    {
+     "name": "Apollo-2,3,7,8,9,10",
+     "hr": 5,
+     "day1col": 5,
+     "dayStart": 1,
+     "dayEnd": 31,
+     "itemRow": {
+      "1": 6,
+      "2": 7,
+      "3": 8,
+      "4": 9,
+      "5": 11,
+      "6": 12,
+      "7": 13,
+      "8": 16,
+      "9": 17,
+      "10": 18
+     },
+     "subRows": {
+      "4.1": 9,
+      "4.2": 10,
+      "7.1": 13,
+      "7.2": 14,
+      "7.3": 15
+     },
+     "cbRow": 19,
+     "leaderRow": 22,
+     "supRow": 23,
+     "leaderCols": [
+      5,
+      29
+     ],
+     "yearCell": null,
+     "sheetIndex": 0,
+     "headCell": {
+      "row": 3,
+      "col": 1
+     }
+    }
+   ]
+  },
+  "am_robot_japan_14": {
+   "file": "am_robot/japan_14.xlsx",
+   "src": "25. Check sheet clean auto soldering robot machine.xlsx · ชีต \"Japan unit-1,4 (2)\"",
+   "sheets": [
+    {
+     "name": "Japan unit-1,4 (2)",
+     "hr": 5,
+     "day1col": 5,
+     "dayStart": 1,
+     "dayEnd": 31,
+     "itemRow": {
+      "1": 6,
+      "2": 7,
+      "3": 8,
+      "4": 9,
+      "5": 11,
+      "6": 12,
+      "7": 13,
+      "8": 16,
+      "9": 17
+     },
+     "subRows": {
+      "4.1": 9,
+      "4.2": 10,
+      "7.1": 13,
+      "7.2": 14,
+      "7.3": 15
+     },
+     "cbRow": 18,
+     "leaderRow": 21,
+     "supRow": 22,
+     "leaderCols": [
+      5,
+      29
+     ],
+     "yearCell": null,
+     "sheetIndex": 0,
+     "headCell": {
+      "row": 3,
+      "col": 1
+     }
+    }
+   ]
+  },
+  "am_robot_japan_56": {
+   "file": "am_robot/japan_56.xlsx",
+   "src": "25. Check sheet clean auto soldering robot machine.xlsx · ชีต \"Japan unit-5,6 (3)\"",
+   "sheets": [
+    {
+     "name": "Japan unit-5,6 (3)",
+     "hr": 5,
+     "day1col": 5,
+     "dayStart": 1,
+     "dayEnd": 31,
+     "itemRow": {
+      "1": 6,
+      "2": 7,
+      "3": 8,
+      "4": 9,
+      "5": 11,
+      "6": 12,
+      "7": 13,
+      "8": 16,
+      "9": 17,
+      "10": 18
+     },
+     "subRows": {
+      "4.1": 9,
+      "4.2": 10,
+      "7.1": 13,
+      "7.2": 14,
+      "7.3": 15
+     },
+     "cbRow": 19,
+     "leaderRow": 22,
+     "supRow": 23,
+     "leaderCols": [
+      5,
+      29
+     ],
+     "yearCell": null,
+     "sheetIndex": 0,
+     "headCell": {
+      "row": 3,
+      "col": 1
+     }
+    }
+   ]
+  }
+ },
+ "guides": {
+  "RSAPL2": {
+   "10": [
+    "guide_am_fct70_1.jpg"
+   ],
+   "7.2": [
+    "guide_am_fct70_2.jpg",
+    "guide_am_fct70_3.jpg"
+   ]
+  },
+  "RSAPL3": {
+   "10": [
+    "guide_am_fct70_1.jpg"
+   ],
+   "7.2": [
+    "guide_am_fct70_2.jpg",
+    "guide_am_fct70_3.jpg"
+   ]
+  },
+  "RSAPL7": {
+   "10": [
+    "guide_am_fct70_1.jpg"
+   ],
+   "7.2": [
+    "guide_am_fct70_2.jpg",
+    "guide_am_fct70_3.jpg"
+   ]
+  },
+  "RSAPL8": {
+   "10": [
+    "guide_am_fct70_1.jpg"
+   ],
+   "7.2": [
+    "guide_am_fct70_2.jpg",
+    "guide_am_fct70_3.jpg"
+   ]
+  },
+  "RSAPL9": {
+   "10": [
+    "guide_am_fct70_1.jpg"
+   ],
+   "7.2": [
+    "guide_am_fct70_2.jpg",
+    "guide_am_fct70_3.jpg"
+   ]
+  },
+  "RSAPL10": {
+   "10": [
+    "guide_am_fct70_1.jpg"
+   ],
+   "7.2": [
+    "guide_am_fct70_2.jpg",
+    "guide_am_fct70_3.jpg"
+   ]
+  },
+  "RSAPL11": {
+   "10": [
+    "guide_am_fct70_1.jpg"
+   ],
+   "7.2": [
+    "guide_am_fct70_2.jpg",
+    "guide_am_fct70_3.jpg"
+   ]
+  },
+  "RSJPU1": {
+   "7.2": [
+    "guide_am_fct70_2.jpg",
+    "guide_am_fct71_1.jpg"
+   ]
+  },
+  "RSJPU4": {
+   "7.2": [
+    "guide_am_fct70_2.jpg",
+    "guide_am_fct71_1.jpg"
+   ]
+  },
+  "RSJPU5": {
+   "7.2": [
+    "guide_am_fct70_2.jpg",
+    "guide_am_fct71_1.jpg"
+   ]
+  },
+  "RSJPU6": {
+   "7.2": [
+    "guide_am_fct70_2.jpg",
+    "guide_am_fct71_1.jpg"
+   ]
+  }
+ },
+ "skipped": []
+}

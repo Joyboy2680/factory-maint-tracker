@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ระบบ Spare Part — เบิก/สั่งซื้ออะไหล่</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="spare.css" />
+<link rel="stylesheet" href="/i18n.css" />
+<script src="/nosave.js"></script>
+<!-- คำแปลอังกฤษ 300 KB โหลดเฉพาะตอนใช้ภาษาอังกฤษ (30 ก.ย. 2026) — เดิมโหลดทุกหน้าแม้ใช้ภาษาไทย
+     ⚠ ต้องเป็น document.write (ไม่ใช่ async) — i18n.js/I18N.auto() ข้างล่างต้องได้ I18N_DICT ก่อนเริ่มแปล
+     กติกาเลือกภาษาต้องตรงกับ pickLang() ใน i18n.js: ?lang= มาก่อน แล้วค่อย localStorage.dcm_lang -->
+<script>try{var _l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("dcm_lang");if(_l==="en")document.write("<script src=\"/i18n-dict.js\"><\/script>");}catch(e){}</script>
+<script src="/i18n.js"></script>
+<script>I18N.auto();</script>
+</head>
+<body>
+
+<!-- ====== Login ====== -->
+<div id="loginScreen" class="login-screen sp-login">
+<div data-lang-switch class="login-lang"></div>
+  <div class="lg-decor sp-decor">
+    <span class="spd-box spd-b1"></span><span class="spd-box spd-b2"></span>
+    <span class="spd-box spd-b3"></span><span class="spd-box spd-b4"></span>
+    <span class="spd-gear">⚙</span><span class="spd-gear spd-g2">⚙</span>
+  </div>
+  <div class="login-card">
+    <div class="login-logo">📦</div>
+    <h1>ระบบ Spare Part</h1>
+    <div id="loginBox">
+      <p class="login-sub">เข้าสู่ระบบเพื่อใช้งาน</p>
+      <label>ชื่อผู้ใช้งาน</label>
+      <input id="loginName" type="text" placeholder="ชื่อผู้ใช้" />
+      <label>รหัสผ่าน</label>
+      <input id="loginPass" type="password" placeholder="ใส่รหัสผ่าน" />
+      <button id="loginBtn">เข้าสู่ระบบ</button>
+      <div id="loginErr" class="login-err"></div>
+      <div class="login-links">
+        <button type="button" id="guestBtn" class="link-btn">👁️ เข้าดูแบบผู้เยี่ยมชม</button>
+        <button type="button" id="showRegister" class="link-btn">สมัครสมาชิกใหม่</button>
+      </div>
+    </div>
+    <div id="regBox" style="display:none">
+      <p class="login-sub">สมัครสมาชิกใหม่ (เริ่มเป็นผู้เยี่ยมชม รอผู้ดูแลอนุมัติ)</p>
+      <label>ตั้งชื่อผู้ใช้</label>
+      <input id="regName" type="text" placeholder="ชื่อผู้ใช้" />
+      <label>ตั้งรหัสผ่าน</label>
+      <input id="regPass" type="password" placeholder="รหัสผ่าน" />
+      <button id="registerBtn">สมัครสมาชิก</button>
+      <div id="regErr" class="login-err"></div>
+      <div class="login-links">
+        <button type="button" id="showLogin" class="link-btn">← กลับไปเข้าสู่ระบบ</button>
+      </div>
+    </div>
+    <a href="/" class="back-home">← กลับหน้าหลัก</a>
+  </div>
+</div>
+
+<!-- ====== App ====== -->
+<div id="app" class="app hidden">
+  <aside class="sidebar spare-side">
+    <div class="brand">
+      <span class="brand-icon">📦</span>
+      <span class="brand-text">Spare Part</span>
+      <button class="menu-toggle" id="menuToggle">☰</button>
+    </div>
+    <!-- โซนที่กำลังดูอยู่ — อะไหล่ของแต่ละโซนแยกกัน (ข้อความเติมให้จาก public/spare.js) -->
+    <div class="spare-zone" id="zoneBadge" hidden></div>
+    <nav class="nav">
+      <button class="nav-close" id="navClose" type="button">✕</button>
+      <button class="nav-item active" data-view="stock"><span class="nav-ic">📦</span> คลังสินค้า</button>
+      <button class="nav-item" data-view="issue"><span class="nav-ic">📉</span> เบิกอะไหล่</button>
+      <button class="nav-item" data-view="order"><span class="nav-ic">🛒</span> สั่งซื้อเข้าคลัง</button>
+      <button class="nav-item" data-view="status"><span class="nav-ic">📊</span> สถานะการสั่งซื้อ</button>
+      <button class="nav-item" data-view="history"><span class="nav-ic">📝</span> ประวัติการเบิก</button>
+      <button class="nav-item" data-view="repair"><span class="nav-ic">🔧</span> ส่งซ่อม / Calibration</button>
+      <!-- ตู้ล็อกไฟฟ้า (29 ต.ค. 2026) — โผล่เมื่อเปิดระบบ · ผู้ดูแลเห็นเสมอ (ไว้เปิดระบบ) · applyLockUI() -->
+      <button class="nav-item" data-view="locker" id="navLocker" hidden><span class="nav-ic">🗄️</span> ตู้อะไหล่</button>
+      <button class="nav-item admin-only" data-view="minlead"><span class="nav-ic">📐</span> ตั้งขั้นต่ำ/Lead time</button>
+      <button class="nav-item admin-only" data-view="mailcfg"><span class="nav-ic">📧</span> ตั้งค่าเมลสั่งซื้อ</button>
+      <a class="nav-item" href="/"><span class="nav-ic">🏠</span> กลับหน้าหลัก</a>
+    </nav>
+    <div class="sidebar-foot">
+      <div data-lang-switch></div>
+      <div class="user-chip"><span class="user-dot"></span>
+        <div><div id="sideName" class="user-name">—</div><div id="sideIP" class="user-ip">—</div></div>
+        <button id="themeToggle" class="theme-toggle" title="สลับธีมสว่าง/มืด">🌙</button>
+      </div>
+      <button id="logoutBtn" class="logout-btn">ออกจากระบบ</button>
+    </div>
+  </aside>
+  <div id="navOverlay" class="nav-overlay"></div>
+
+  <main class="content">
+    <!-- ===== คลังสินค้า ===== -->
+    <section id="view-stock" class="view">
+      <div class="page-head"><h2>คลังสินค้า Spare Part</h2></div>
+      <div class="stock-toolbar">
+        <input id="stockSearch" type="text" placeholder="🔍 ค้นหา รหัส / ชื่อ / ที่เก็บ..." />
+        <span id="stockCount" class="stock-count">—</span>
+        <button id="moveModeBtn" class="mini-btn">↔ ย้ายไลน์</button>
+        <button id="lineMgrBtn" class="mini-btn" hidden>⚙ จัดการไลน์</button>
+        <button id="qrBtn" class="mini-btn">🔳 สร้าง QR</button>
+        <button id="addPartBtn" class="mini-btn mini-ok">＋ เพิ่มอะไหล่ใหม่</button>
+        <button id="spExportBtn" class="mini-btn">⬇ Export Excel</button>
+      </div>
+      <!-- แท็บกลุ่ม/ไลน์ตรงกลางถูกเติมด้วย JS ตามพื้นที่ (ดู applySpareConfig ใน spare.js)
+           เพราะ AUTOMATION 1/2, EOL, COMMU เป็นไลน์ของ AUTOMATION เท่านั้น -->
+      <div class="stock-tabs" id="stockTabs">
+        <button class="stab active" data-g="ALL">ทั้งหมด</button>
+        <span id="stockTabsGroups"></span>
+        <button class="stab stab-retired" data-g="RETIRED">🚫 เลิกใช้แล้ว</button>
+      </div>
+      <div id="moveBar" class="move-bar hidden">
+        <span id="moveCount">เลือกแล้ว 0 รายการ</span>
+        <div class="move-acts">
+          <span>ย้ายไป:</span>
+          <span id="moveTargets"></span>
+          <button id="moveCancel" class="mini-btn">ยกเลิก</button>
+        </div>
+      </div>
+      <div id="stockGrid" class="stock-grid"></div>
+    </section>
+
+    <!-- ===== เบิกอะไหล่ (5 ต.ค. 2026 ทำใหม่) =====
+         หน้างาน: "ปรับหน้าการเบิกและอื่นๆให้ดูน่าใช้" — เดิมการ์ดรูปใหญ่ + ฟอร์มอยู่อีกคอลัมน์
+         บนมือถือฟอร์มไปอยู่ท้ายรายการ (เลือกแล้วต้องเลื่อนลงไปหาช่องจำนวน) → รายการแถว + กดแล้วเด้งใบเบิก (#wdModal)
+         ช่องค้นหารับเครื่องสแกนได้: สแกนรหัสแล้ว Enter = เจอตัวเดียวเปิดใบเบิกเลย -->
+    <section id="view-issue" class="view hidden">
+      <div class="page-head"><h2>เบิกอะไหล่ออกจากคลัง</h2></div>
+      <div class="sp-bar">
+        <input id="issueSearch" class="sp-search" type="search" enterkeyhint="search" autocomplete="off"
+          placeholder="🔍 สแกน / พิมพ์ รหัส หรือ ชื่ออะไหล่ แล้ว Enter" />
+        <select id="issueSort" class="sp-sel" title="เรียงลำดับ">
+          <option value="">เรียง: ตามไลน์</option><option value="used">เบิกบ่อยก่อน</option>
+          <option value="asc">คงเหลือ น้อย → มาก</option><option value="desc">คงเหลือ มาก → น้อย</option>
+        </select>
+      </div>
+      <div class="sp-chips" id="issueChips"></div>
+      <div id="issueMine" class="sp-mine"></div>
+      <div id="issueList" class="sp-list"></div>
+    </section>
+
+    <!-- ===== สั่งซื้อเข้าคลัง (5 ต.ค. 2026 ทำใหม่ — รายการแถวชุดเดียวกับหน้าเบิก กดแล้วเด้งใบใส่จำนวน) ===== -->
+    <section id="view-order" class="view hidden">
+      <div class="page-head"><h2>สั่งซื้ออะไหล่เข้าคลัง</h2></div>
+      <div class="order-wrap sp-order-wrap">
+        <div class="order-pick">
+          <div class="sp-bar">
+            <input id="orderSearch" class="sp-search" type="search" enterkeyhint="search" autocomplete="off"
+              placeholder="🔍 สแกน / พิมพ์ รหัส หรือ ชื่ออะไหล่" />
+            <select id="orderSort" class="sp-sel" title="เรียงลำดับ">
+              <option value="need">ต้องสั่งก่อน (หมด / ใกล้หมด)</option><option value="">เรียง: ตามไลน์</option>
+              <option value="asc">คงเหลือ น้อย → มาก</option><option value="desc">คงเหลือ มาก → น้อย</option>
+            </select>
+          </div>
+          <div class="sp-chips" id="orderChips"></div>
+          <div id="orderList" class="sp-list"></div>
+        </div>
+        <div class="order-cart">
+          <div class="sp-cart-h">🛒 รายการสั่งซื้อรอบนี้ <b id="cartN" class="sp-cart-n">0</b></div>
+          <div id="cartList" class="cart-list"><div class="cart-empty">ยังไม่มีรายการ — แตะอะไหล่ทางซ้ายเพื่อใส่ตะกร้า</div></div>
+          <!-- ส่งเข้าไลน์: วาดจากแท็บไลน์ของพื้นที่ (applySpareConfig) — เพิ่มไลน์ใหม่แล้วขึ้นที่นี่เอง · พื้นที่ไม่แบ่งไลน์ = ซ่อน -->
+          <div class="order-line-row" id="orderLineRow" hidden>
+            <span>ส่งเข้าไลน์:</span>
+            <span id="orderLineOpts" class="order-line-opts"></span>
+          </div>
+          <button id="orderSubmit" class="btn-primary" disabled>ยืนยันสั่งซื้อ</button>
+          <div id="orderMsg" class="form-msg"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== สถานะการสั่งซื้อ ===== -->
+    <section id="view-status" class="view hidden">
+      <div class="page-head"><h2>สถานะการสั่งซื้อ</h2></div>
+      <div class="status-filter">
+        <select id="statusLine" hidden><option value="">ทุกไลน์</option></select>
+        <select id="statusFilter"><option value="">ทุกสถานะ</option><option>กำลังรอ</option><option>ได้รับแล้ว</option><option>ยกเลิก</option></select>
+      </div>
+      <div id="statusList" class="status-list"></div>
+    </section>
+
+    <!-- ===== ส่งซ่อม / Calibration (28 พ.ย. 2026 หน้างาน: "Spare Part เพิ่มหน้าส่งไป ซ่อมหรือ Calibration ปรับให้ง่ายและดูเหมาะสม")
+         spare_repair.js · server = spare.js /api/spare/repairs · ดู docs/spare.md หัวข้อ "ส่งซ่อม / Calibration" ===== -->
+    <section id="view-repair" class="view hidden">
+      <div class="page-head rp-head"><h2>ส่งซ่อม / Calibration</h2>
+        <div class="rp-new">
+          <button type="button" class="btn-primary rp-add" data-kind="repair">🔧 ส่งซ่อม</button>
+          <button type="button" class="btn-primary rp-add rp-cal" data-kind="cal">📏 ส่ง Calibration</button>
+          <button type="button" class="mini-btn rp-xl" id="rpExport" title="ไฟล์ Excel รายการส่งซ่อม / Calibration ของพื้นที่นี้">⬇ Export Excel</button>
+        </div>
+      </div>
+      <div id="rpSum" class="sp-sum"></div>
+      <div id="rpCalDue" class="rp-due" hidden></div>
+      <div class="sp-bar">
+        <input id="rpSearch" class="sp-search" type="search" autocomplete="off" placeholder="🔍 ค้นหา รหัส / ชื่อ / ที่ส่ง / ผู้ส่ง" />
+      </div>
+      <div class="sp-chips" id="rpChips"></div>
+      <div id="rpList" class="rp-list"><div class="empty-msg">กำลังโหลด…</div></div>
+    </section>
+
+    <!-- ===== ประวัติการเบิก (5 ต.ค. 2026: ค้นหา / ช่วงวัน / ของฉัน · จัดกลุ่มตามวัน · ใช้กับเครื่องไหน) ===== -->
+    <section id="view-history" class="view hidden">
+      <div class="page-head"><h2>ประวัติการเบิก</h2></div>
+      <div class="sp-bar">
+        <input id="hiSearch" class="sp-search" type="search" autocomplete="off" placeholder="🔍 ค้นหา รหัส / ชื่ออะไหล่ / ผู้เบิก / ใช้กับ" />
+        <select id="hiRange" class="sp-sel" title="ช่วงเวลา">
+          <option value="7">7 วันล่าสุด</option><option value="30" selected>30 วันล่าสุด</option>
+          <option value="90">90 วันล่าสุด</option><option value="0">ทั้งหมด</option>
+        </select>
+        <label class="sp-only"><input type="checkbox" id="hiMine" /> เฉพาะของฉัน</label>
+      </div>
+      <div id="hiSum" class="sp-sum"></div>
+      <div id="historyList" class="history-list"></div>
+    </section>
+
+    <!-- ===== ตั้งขั้นต่ำ / Lead time (admin เท่านั้น) ===== -->
+    <section id="view-minlead" class="view hidden">
+      <div class="page-head"><h2>📐 ตั้งขั้นต่ำ / Lead time</h2></div>
+      <div class="ml-bar">
+        <input id="mlSearch" type="text" placeholder="🔍 ค้นหา รหัส / ชื่ออะไหล่..." />
+        <select id="mlFilter">
+          <option value="ALL">ทั้งหมด</option>
+          <option value="NOTSET">ยังไม่ได้ตั้งขั้นต่ำ</option>
+          <option value="LOW">ถึงจุดสั่งซื้อแล้ว</option>
+          <option value="LEAD">Lead time ≥ 14 วัน</option>
+        </select>
+        <span id="mlCount" class="stock-count">—</span>
+        <button id="mlSave" class="mini-btn mini-ok">💾 บันทึกทั้งหมด</button>
+        <span id="mlMsg" class="mail-msg"></span>
+      </div>
+      <p class="ml-hint">ใส่ <b>ขั้นต่ำ</b> = เหลือเท่านี้หรือน้อยกว่าจะแจ้งเตือนว่าใกล้หมด (ของที่นานๆ เปลี่ยนทีใส่ 1 ก็พอ) · ใส่ <b>Lead time</b> = สั่งแล้วรอของกี่วัน ระบบจะเอาไปเรียงลำดับความเร่งด่วนในเมลให้<br>เว้นขั้นต่ำเป็น 0 = ใช้ค่ากลาง 3 ชิ้น</p>
+      <div id="mlTable" class="ml-table-wrap"></div>
+    </section>
+
+    <!-- ===== ตั้งค่าเมลสั่งซื้อ (admin เท่านั้น) ===== -->
+    <section id="view-mailcfg" class="view hidden">
+      <div class="page-head"><h2>📧 ตั้งค่าเมลสั่งซื้ออะไหล่</h2></div>
+      <div class="mailcfg-wrap">
+        <div class="mailcfg-note">
+          เมื่อกดสั่งซื้อในหน้า "สั่งซื้อเข้าคลัง" ระบบจะส่งเมลนี้อัตโนมัติ
+          (ใช้ SMTP เดียวกับที่ตั้งไว้ในหน้า Daily Check → ตั้งค่าเมล)
+        </div>
+        <div class="mailcfg-grid">
+          <div class="mc-f"><label>อีเมลผู้รับ (To) *</label>
+            <input id="mcTo" type="text" placeholder="[email protected]" /></div>
+          <div class="mc-f"><label>สำเนาถึง (CC)</label>
+            <input id="mcCc" type="text" placeholder="เว้นว่างได้ / คั่นหลายอีเมลด้วย ," /></div>
+        </div>
+        <label>หัวข้อเมล (Subject)</label>
+        <input id="mcSubject" type="text" class="mc-full" />
+        <label>คำขึ้นต้น (เช่น สวัสดีครับพี่คิว)</label>
+        <input id="mcGreeting" type="text" class="mc-full" />
+        <label>ข้อความเกริ่นนำ</label>
+        <textarea id="mcIntro" rows="2"></textarea>
+        <label>ข้อความปิดท้าย</label>
+        <input id="mcFooter" type="text" class="mc-full" />
+        <label class="mc-check"><input type="checkbox" id="mcAttachImages" /> แนบรูปอะไหล่ไปในเมลด้วย</label>
+
+        <div class="mailcfg-preview">
+          <div class="mp-title">ตัวอย่างเมลที่จะส่ง:</div>
+          <div id="mailPreview" class="mp-box"></div>
+        </div>
+
+        <div class="mailcfg-actions">
+          <button id="mcTest" class="mini-btn">📨 ส่งเมลทดสอบ</button>
+          <button id="mcSave" class="btn-primary">บันทึกการตั้งค่า</button>
+        </div>
+        <div id="mcMsg" class="form-msg"></div>
+      </div>
+    </section>
+
+    <!-- ===== ตู้อะไหล่ล็อกไฟฟ้า (29 ต.ค. 2026 · locker.js · docs/spare-locker.md) =====
+         หน้างาน: "เลือกว่าจะเอา Spare Part อันไหนแล้ว ... ตู้นั้นก็เปิดออก แล้วก็ลด เพิ่ม Spare part ตามจำนวนที่เลือก มีตู้อยู่ 33 ตู้"
+         ประตูทุกตู้ + บอร์ดออนไลน์ไหม + ปุ่มเปิดตู้ (หัวหน้า) + คำสั่งล่าสุด · ผู้ดูแล: เปิด/ปิดระบบ + จำนวนตู้ -->
+    <section id="view-locker" class="view hidden">
+      <div class="page-head"><h2>🗄️ ตู้อะไหล่ล็อกไฟฟ้า</h2></div>
+      <div id="lkBoard" class="lk-board"></div>
+      <div id="lkAdmin" class="lk-admin" hidden>
+        <label class="lk-sw"><input type="checkbox" id="lkEnabled" /> <span>เปิดใช้ระบบตู้ล็อก</span></label>
+        <label class="lk-cnt">จำนวนตู้ <input type="number" id="lkCount" min="1" max="64" inputmode="numeric" /></label>
+        <button type="button" id="lkSave" class="mini-btn mini-ok">บันทึก</button>
+        <span id="lkMsg" class="mail-msg"></span>
+        <p class="lk-note">ปิดอยู่ = หน้าเบิก / คลังทำงานแบบเดิม ไม่มีอะไรเรื่องตู้ (เมนูนี้เห็นเฉพาะผู้ดูแล) ·
+          แท็บเล็ตหน้าตู้เปิด <code>/spare?zone=AUTOMATION&amp;kiosk=1</code> = ติ๊กเปิดตู้ให้เอง และออกจากระบบเองหลังเบิก / ไม่มีคนแตะ 2 นาที</p>
+      </div>
+      <div id="lkGrid" class="lk-grid"></div>
+      <div class="lk-log-h">คำสั่งเปิดตู้ล่าสุด</div>
+      <div id="lkLog" class="lk-log"></div>
+    </section>
+  </main>
+</div>
+
+<!-- ===== Modal: เพิ่ม/แก้ไขอะไหล่ ===== -->
+<div id="partModal" class="modal hidden">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="partModalTitle">เพิ่มอะไหล่</h3>
+      <button class="modal-x" onclick="document.getElementById('partModal').classList.add('hidden')">✕</button>
+    </div>
+    <div class="modal-body">
+      <label>รหัสอะไหล่ (Item) *</label>
+      <input type="text" id="pItem" placeholder="เช่น VE1008" />
+      <label>ชื่ออะไหล่ (Name) *</label>
+      <input type="text" id="pName" placeholder="เช่น Terminal (White)" />
+      <label>ที่เก็บ <small>อยู่ตู้ไหน ชั้นไหน — ให้คนเบิกหาเจอ</small></label>
+      <input type="text" id="pLoc" maxlength="40" list="pLocList" autocomplete="off" placeholder="เช่น ตู้ 5 ชั้น 2" />
+      <datalist id="pLocList"></datalist>
+      <label>จำนวนคงเหลือ <small id="pQtyNote" class="sp-note"></small></label>
+      <input type="number" id="pQty" min="0" value="0" />
+      <div class="sp-two">
+        <div>
+          <label>ขั้นต่ำที่ควรมี <small>แจ้งเตือนเมื่อเหลือเท่านี้</small></label>
+          <input type="number" id="pMin" min="0" value="0" placeholder="0 = ใช้ค่ากลาง 3" />
+        </div>
+        <div>
+          <label>Lead time <small>วันที่รอของหลังสั่ง</small></label>
+          <input type="number" id="pLead" min="0" value="0" placeholder="เช่น 30" />
+        </div>
+      </div>
+      <label class="sp-retire"><input type="checkbox" id="pRetired" /> <span>เลิกใช้แล้ว (ไม่ต้องเตือน ไม่ต้องสั่งเพิ่ม)</span></label>
+      <label id="pGroupLabel">ใช้กับไลน์ไหน</label>
+      <select id="pGroup"></select>
+      <div id="pCabBox" hidden>
+        <label>อยู่ตู้ล็อกที่ <small>เบิก / เติมแล้วตู้นี้เปิด · 0 = ไม่ได้อยู่ในตู้ล็อก</small></label>
+        <input type="number" id="pCab" min="0" max="64" value="0" inputmode="numeric" />
+      </div>
+      <label>รูปภาพ</label>
+      <div id="pDrop" class="guide-drop">
+        <div id="pDropText">🖼️ แตะเพื่อเลือกรูป</div>
+        <div id="pPreview" class="guide-preview-wrap"></div>
+      </div>
+      <!-- 17 พ.ย. 2026 หน้างาน: "ทำให้มีถ่ายรูปได้ใน add new part" — ปุ่มเปิดแอปกล้องของมือถือ/แท็บเล็ต (<input capture>)
+           โผล่เฉพาะเครื่องจอสัมผัส (บนคอม capture เป็นแค่กล่องเลือกไฟล์ — กติกาเดียวกับ shots.js camIsPhone) -->
+      <div class="sp-pic-btns" id="pPicBtns" hidden>
+        <button type="button" class="btn-primary" id="pCamBtn">📷 ถ่ายรูป</button>
+        <button type="button" class="btn-ghost" id="pPickBtn">🖼️ เลือกรูปในเครื่อง</button>
+      </div>
+      <div id="pWho" class="sp-note"></div>
+      <div id="pErr" class="guide-err"></div>
+    </div>
+    <div class="modal-foot">
+      <div class="spacer"></div>
+      <button class="btn-ghost" onclick="document.getElementById('partModal').classList.add('hidden')">ยกเลิก</button>
+      <button id="pSave" class="btn-primary">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== จัดการแท็บไลน์ (30 ต.ค. 2026) — หัวหน้า/ผู้ดูแล เพิ่ม/เปลี่ยนชื่อ/ลบ ไลน์ของคลังพื้นที่นี้ · initLineMgr() ===== -->
+<div id="lineModal" class="modal hidden">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>จัดการแท็บไลน์</h3>
+      <button class="modal-x" data-line-x>✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="lineList" class="ln-list"></div>
+      <label>เพิ่มไลน์ใหม่</label>
+      <div class="ln-add">
+        <input type="text" id="lineNew" maxlength="30" autocomplete="off" placeholder="เช่น AUTO 3" />
+        <button type="button" id="lineAdd" class="btn-primary">＋ เพิ่ม</button>
+      </div>
+      <div class="sp-note">ลบได้เฉพาะไลน์ที่เพิ่มเองและไม่มีอะไหล่อยู่ · ไลน์หลักแก้ไม่ได้</div>
+      <div id="lineErr" class="guide-err"></div>
+    </div>
+    <div class="modal-foot">
+      <div class="spacer"></div>
+      <button class="btn-ghost" data-line-x>ปิด</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ใบเบิก / ใส่ตะกร้าสั่งซื้อ (5 ต.ค. 2026) — ตัวเดียวใช้สองหน้า: openQtySheet(part, "issue"|"order") ===== -->
+<div id="wdModal" class="modal hidden">
+  <div class="modal-card sp-wd">
+    <div class="modal-head">
+      <h3 id="wdTitle">เบิกอะไหล่</h3>
+      <button class="modal-x" type="button" data-close="wdModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="wdPart" class="sp-wd-part"></div>
+      <!-- เบิกออก / เติมเข้า — โผล่เฉพาะตอนเปิดระบบตู้ล็อก (29 ต.ค. 2026) -->
+      <div class="sp-wd-sec" id="wdDirBox" hidden>
+        <div class="sp-seg" id="wdDir">
+          <button type="button" data-d="out" class="on">📉 เบิกออก</button>
+          <button type="button" data-d="in">📥 เติมเข้า</button>
+        </div>
+      </div>
+      <div class="sp-wd-sec">
+        <div class="sp-wd-h" id="wdQtyH">จำนวนที่เบิก</div>
+        <div class="sp-stepper">
+          <button type="button" id="wdMinus" aria-label="ลด">−</button>
+          <input id="wdQty" type="number" inputmode="numeric" min="1" value="1" aria-label="จำนวน" />
+          <button type="button" id="wdPlus" aria-label="เพิ่ม">+</button>
+        </div>
+        <div class="sp-quick" id="wdQuick"></div>
+        <div id="wdAfter" class="sp-after"></div>
+      </div>
+      <div class="sp-wd-sec" id="wdPriBox">
+        <div class="sp-wd-h">ความเร่งด่วน</div>
+        <div class="sp-seg" id="wdPri">
+          <button type="button" data-p="ปกติ" class="on">ปกติ</button>
+          <button type="button" data-p="ด่วน" class="sp-p1">ด่วน</button>
+          <button type="button" data-p="ด่วนมาก" class="sp-p2">ด่วนมาก</button>
+        </div>
+      </div>
+      <div class="sp-wd-sec" id="wdNoteBox">
+        <div class="sp-wd-h" id="wdNoteH">ใช้กับเครื่อง / งาน <small>(ไม่บังคับ)</small></div>
+        <input id="wdNote" class="sp-in" list="wdNoteList" maxlength="120" autocomplete="off" placeholder="เช่น Press-fit · เปลี่ยน Pin" />
+        <datalist id="wdNoteList"></datalist>
+      </div>
+      <label class="sp-open-chk" id="wdOpenBox" hidden><input type="checkbox" id="wdOpen" /> <span id="wdOpenTxt">🔓 เปิดตู้ให้ด้วย</span></label>
+      <div class="sp-wd-by" id="wdBy"></div>
+      <div id="wdErr" class="guide-err"></div>
+    </div>
+    <div class="modal-foot">
+      <div class="spacer"></div>
+      <button class="btn-ghost" type="button" data-close="wdModal">ยกเลิก</button>
+      <button class="btn-primary" type="button" id="wdGo">ยืนยันเบิก</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Lightbox ===== -->
+<div id="lightbox" class="lightbox hidden" onclick="this.classList.add('hidden')">
+  <img id="lightboxImg" src="" alt="" />
+</div>
+
+<div id="qrModal" class="modal hidden">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>🔳 สร้าง QR Code อะไหล่</h3>
+      <button class="modal-x" onclick="document.getElementById('qrModal').classList.add('hidden')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="qr-hint">สแกน QR ด้วยมือถือที่ต่อ Wi-Fi โรงงาน → เปิดหน้าแสดง <b>รูป ชื่อ และจำนวนคงเหลือล่าสุด</b> (ดึงข้อมูลสดทุกครั้งที่สแกน ไม่ต้อง login)</p>
+      <label>ที่อยู่เซิร์ฟเวอร์ (ที่ QR จะชี้ไป)</label>
+      <select id="qrBaseUrl"></select>
+      <label>โฟลเดอร์ที่จะเก็บรูป QR</label>
+      <input type="text" id="qrPath" placeholder="\\server\folder\..." />
+      <label>สร้าง QR ให้</label>
+      <select id="qrWhich">
+        <option value="all">ทุกตัวในคลัง</option>
+        <option value="new">เฉพาะตัวที่ยังไม่มี QR</option>
+        <option value="tab">เฉพาะที่แสดงอยู่ตอนนี้ (ตามแท็บ/ค้นหา)</option>
+      </select>
+      <div id="qrProgress" class="qr-progress hidden">
+        <div class="qr-bar"><div id="qrBarFill" class="qr-bar-fill"></div></div>
+        <div id="qrProgTxt" class="qr-prog-txt">—</div>
+      </div>
+      <div id="qrPreview" class="qr-preview hidden"></div>
+      <div id="qrErr" class="guide-err"></div>
+      <div style="display:none" id="qrWork"></div>
+    </div>
+    <div class="modal-foot">
+      <div class="spacer"></div>
+      <button class="btn-ghost" onclick="document.getElementById('qrModal').classList.add('hidden')">ปิด</button>
+      <button id="qrGen" class="btn-primary">สร้าง + บันทึกลงโฟลเดอร์</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ใบส่งซ่อม / Calibration (28 พ.ย. 2026 · spare_repair.js) ===== -->
+<div id="rpModal" class="modal hidden">
+  <div class="modal-card sp-wd">
+    <div class="modal-head">
+      <h3 id="rpTitle">ส่งซ่อม</h3>
+      <button class="modal-x" type="button" data-close="rpModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="sp-wd-sec">
+        <div class="sp-seg" id="rpKind">
+          <button type="button" data-k="repair" class="on">🔧 ส่งซ่อม</button>
+          <button type="button" data-k="cal">📏 Calibration</button>
+        </div>
+      </div>
+      <div class="sp-wd-sec">
+        <div class="sp-wd-h">ของที่ส่ง</div>
+        <div id="rpPicked"></div>
+        <div id="rpPickBox">
+          <input id="rpQ" class="sp-in" type="search" autocomplete="off" placeholder="🔍 ค้นจากคลัง — รหัส / ชื่ออะไหล่" />
+          <div id="rpHits" class="rp-hits"></div>
+          <button type="button" class="sp-link rp-free-tg" id="rpFreeTg">ไม่มีในคลัง — พิมพ์ชื่อเอง</button>
+          <div id="rpFree" class="rp-free" hidden>
+            <input id="rpItem" class="sp-in" maxlength="60" autocomplete="off" placeholder="รหัส / เลขเครื่องมือ (ไม่บังคับ)" />
+            <input id="rpName" class="sp-in" maxlength="120" autocomplete="off" placeholder="ชื่อของที่ส่ง เช่น Torque gauge, Motor แกน X" />
+          </div>
+        </div>
+      </div>
+      <div class="sp-wd-sec">
+        <div class="sp-wd-h">จำนวน</div>
+        <div class="sp-stepper">
+          <button type="button" id="rpMinus" aria-label="ลด">−</button>
+          <input id="rpQty" type="number" inputmode="numeric" min="1" value="1" aria-label="จำนวน" />
+          <button type="button" id="rpPlus" aria-label="เพิ่ม">+</button>
+        </div>
+        <label class="rp-chk" id="rpTakeBox" hidden><input type="checkbox" id="rpTake" /> <span id="rpTakeTxt">หักออกจากคลัง</span></label>
+      </div>
+      <div class="sp-wd-sec">
+        <div class="sp-wd-h" id="rpVendorH">ส่งไปที่</div>
+        <input id="rpVendor" class="sp-in" list="rpVendorList" maxlength="80" autocomplete="off" placeholder="บริษัท / ร้าน / แผนก" />
+        <datalist id="rpVendorList"></datalist>
+      </div>
+      <div class="sp-wd-sec">
+        <div class="sp-wd-h" id="rpReasonH">อาการเสีย <small>(ไม่บังคับ)</small></div>
+        <input id="rpReason" class="sp-in" maxlength="200" autocomplete="off" placeholder="เช่น มอเตอร์ไม่หมุน · เสียงดัง" />
+      </div>
+      <div class="sp-wd-sec">
+        <div class="sp-wd-h">นัดรับคืน <small>(ไม่บังคับ)</small></div>
+        <input id="rpDue" class="sp-in" type="date" />
+        <div class="sp-quick" id="rpDueQuick">
+          <button type="button" data-d="7">+7 วัน</button><button type="button" data-d="14">+14 วัน</button><button type="button" data-d="30">+30 วัน</button>
+        </div>
+      </div>
+      <div class="sp-wd-by" id="rpBy"></div>
+      <div id="rpErr" class="guide-err"></div>
+    </div>
+    <div class="modal-foot">
+      <div class="spacer"></div>
+      <button class="btn-ghost" type="button" data-close="rpModal">ยกเลิก</button>
+      <button class="btn-primary" type="button" id="rpGo">ยืนยันส่ง</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== รับคืนจากซ่อม / Calibration ===== -->
+<div id="rbModal" class="modal hidden">
+  <div class="modal-card sp-wd">
+    <div class="modal-head">
+      <h3 id="rbTitle">รับคืน</h3>
+      <button class="modal-x" type="button" data-close="rbModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="rbPart" class="rp-picked"></div>
+      <div class="sp-wd-sec">
+        <div class="sp-wd-h">ผลที่ได้คืน</div>
+        <div class="sp-seg rp-res" id="rbRes">
+          <button type="button" data-r="ok" class="on">✅ ใช้ได้</button>
+          <button type="button" data-r="ng">❌ ไม่ผ่าน</button>
+          <button type="button" data-r="scrap">🗑 ตัดจำหน่าย</button>
+        </div>
+      </div>
+      <div class="sp-wd-sec" id="rbStockBox" hidden>
+        <label class="rp-chk"><input type="checkbox" id="rbStock" checked /> <span>เข้าคลัง</span>
+          <input id="rbStockQty" class="rp-n" type="number" inputmode="numeric" min="1" value="1" aria-label="จำนวนที่เข้าคลัง" /> <span>ชิ้น</span></label>
+      </div>
+      <div class="sp-wd-sec" id="rbCalBox" hidden>
+        <div class="sp-wd-h">รอบ Calibration ถัดไป</div>
+        <input id="rbCalNext" class="sp-in" type="date" />
+        <div class="sp-quick" id="rbCalQuick">
+          <button type="button" data-m="3">+3 เดือน</button><button type="button" data-m="6">+6 เดือน</button><button type="button" data-m="12">+1 ปี</button>
+        </div>
+      </div>
+      <div class="sp-wd-sec">
+        <div class="sp-wd-h">หมายเหตุ <small>(ไม่บังคับ)</small></div>
+        <input id="rbNote" class="sp-in" maxlength="200" autocomplete="off" placeholder="เช่น เปลี่ยนแบริ่ง · ค่าซ่อม · เลขใบ Cert." />
+      </div>
+      <div id="rbErr" class="guide-err"></div>
+    </div>
+    <div class="modal-foot">
+      <div class="spacer"></div>
+      <button class="btn-ghost" type="button" data-close="rbModal">ยกเลิก</button>
+      <button class="btn-primary" type="button" id="rbGo">ยืนยันรับคืน</button>
+    </div>
+  </div>
+</div>
+
+<script src="qrcode.min.js"></script>
+<script src="/appver.js"></script>
+<script src="/livesync.js"></script>
+<script src="spare.js"></script>
+<script src="spare_repair.js"></script>
+<script>
+/* ---------- Theme (สว่าง/มืด) — ใช้ค่าร่วมกับหน้าอื่น ---------- */
+(function(){
+  function applyTheme(dark){
+    document.body.classList.toggle("dark",!!dark);
+    const b=document.getElementById("themeToggle");
+    if(b){ b.textContent=dark?"☀️":"🌙"; b.title=dark?"สลับเป็นธีมสว่าง":"สลับเป็นธีมมืด"; }
+    try{ localStorage.setItem("dcm_theme",dark?"dark":"light"); }catch{}
+  }
+  let dark=false;
+  try{
+    const saved=localStorage.getItem("dcm_theme");
+    if(saved)dark=(saved==="dark");
+    else dark=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;
+  }catch{}
+  applyTheme(dark);
+  const b=document.getElementById("themeToggle");
+  if(b)b.onclick=()=>applyTheme(!document.body.classList.contains("dark"));
+})();
+</script>
+<!-- ถามข้อมูล V7 — วงกลมมุมขวาล่าง (askbot.js · ask_v7.js · docs/ask-v7.md) -->
+<script src="/askbot.js" defer></script>
+<!-- ปุ่มเข้า/ออกจากระบบมุมขวาบน ทุกหน้า (16 พ.ย. 2026) -->
+<script src="/userbar.js" defer></script>
+</body>
+</html>

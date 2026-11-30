@@ -1,0 +1,83 @@
+/* ===== Fixture ที่กำลังใช้ (17 พ.ย. 2026) — โครง/สี/ธีมมาจาก oeeboard.css (โหลดก่อนไฟล์นี้) ของหน้านี้ขึ้นต้น fu- =====
+   สีสถานะ: กำลังใช้ = เขียว · รอเช็คหลังใช้ = ส้ม · กำลังเปลี่ยน = ฟ้า · ว่าง/ไม่มีใบ = เทา
+   ภาพ fixture = SVG ในการ์ด (fxinuse.js → art()) ขยับเฉพาะตอน "กำลังใช้" · ลดการเคลื่อนไหว = นิ่ง
+   ธีมมืดใช้สีทึบ (กฎของ public/CLAUDE.md) · แถบซ้ายการ์ดคืนสีทีละสถานะในธีมมืดด้วย */
+body{ --u-use:#16a34a; --u-after:#d97706; --u-change:#2563eb; --u-idle:#94a3b8;
+  --u-metal:#cbd5e1; --u-metal2:#94a3b8; --u-pcb:#15803d; --u-pin:#b45309; --u-bg:#f1f5f9; }
+body.dark,html.ob-dark-pre body{ --u-use:#22c55e; --u-after:#f59e0b; --u-change:#60a5fa; --u-idle:#64748b;
+  --u-metal:#475569; --u-metal2:#334155; --u-pcb:#16a34a; --u-pin:#f59e0b; --u-bg:#101823; }
+
+/* 28 พ.ย. 2026 หน้างาน: "ปรับตำแหน่งให้ดีด้วย ในคอมมีหลายที่ตำแหน่งเกินหรือล้น" — ปุ่มแถบบนชิดขวา · คำอธิบายใต้ชื่อกลับมา ·
+   การ์ดกว้างขั้นต่ำ 400 (เดิม 380 + ภาพ 150 = ข้อความเหลือ ~200px ตัดคำ "ชม." ลงบรรทัดใหม่) · ข้อความย่อยเป็นท่อน ไม่ตัดกลางท่อน */
+.ob-head .ob-links{margin-left:auto;flex-wrap:wrap;justify-content:flex-end;}
+.ob-brand small{display:block;}
+.fu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:14px;align-items:stretch;}
+.fu-card{--st:var(--u-idle);background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--st);border-radius:14px;
+  box-shadow:var(--shadow);padding:14px 16px;display:grid;grid-template-columns:128px minmax(0,1fr);gap:14px;align-items:center;
+  text-align:left;color:var(--ink);font:inherit;width:100%;min-width:0;}
+button.fu-card{cursor:pointer;}
+button.fu-card:hover{border-color:var(--st);border-left-color:var(--st);}
+button.fu-card:focus-visible{outline:3px solid var(--brand);outline-offset:2px;}
+.fu-card.st-use{--st:var(--u-use);} .fu-card.st-after{--st:var(--u-after);} .fu-card.st-change{--st:var(--u-change);}
+body.dark .fu-card{border-left-color:var(--st);}
+body.dark button.fu-card:hover{border-color:var(--st);}
+
+.fu-art{width:128px;height:82px;border-radius:10px;background:var(--u-bg);display:block;}
+.fu-art .metal{fill:var(--u-metal);} .fu-art .metal2{fill:var(--u-metal2);}
+.fu-art .pcb{fill:var(--u-pcb);} .fu-art .pin{stroke:var(--u-pin);stroke-width:2.2;stroke-linecap:round;}
+.fu-art .led{fill:var(--st);}
+.fu-art .bit{fill:var(--u-pin);}
+.fu-art .ghost{fill:none;stroke:var(--u-idle);stroke-width:2;stroke-dasharray:5 4;}
+.fu-card:not(.st-use):not(.st-after) .fu-art .pcb{opacity:.35;}
+/* กำลังใช้ = กดลงแล้วยกขึ้น (ICT/UNLOAD) · หัว Router วิ่งไปมา (Jig) · ไฟกะพริบ */
+.st-use .fu-art .press{animation:fu-press 2.6s ease-in-out infinite;}
+.st-use .fu-art .spindle{animation:fu-travel 3.2s ease-in-out infinite alternate;}
+.st-use .fu-art .led{animation:fu-blink 1.3s ease-in-out infinite;}
+.st-change .fu-art .swap{animation:fu-swap 1.8s ease-in-out infinite;}
+@keyframes fu-press{0%,18%{transform:translateY(0);}42%,70%{transform:translateY(15px);}92%,100%{transform:translateY(0);}}
+@keyframes fu-travel{from{transform:translateX(-38px);}to{transform:translateX(38px);}}
+@keyframes fu-blink{50%{opacity:.25;}}
+@keyframes fu-swap{50%{transform:translateY(-6px);opacity:.45;}}
+@media (prefers-reduced-motion:reduce){
+  .st-use .fu-art .press,.st-use .fu-art .spindle,.st-use .fu-art .led,.st-change .fu-art .swap{animation:none;}
+}
+
+.fu-info{min-width:0;display:flex;flex-direction:column;gap:5px;}
+.fu-mc{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px;color:var(--muted);font-weight:700;min-width:0;}
+.fu-mc b{color:var(--ink);font-size:14px;overflow-wrap:anywhere;}
+.fu-zone{padding:1px 8px;border-radius:99px;background:var(--panel3);font-size:11.5px;white-space:nowrap;}
+.fu-lbl{font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.02em;margin-top:2px;}
+.fu-name{font-size:22px;font-weight:800;line-height:1.15;overflow-wrap:anywhere;}
+.fu-name.none{font-size:16px;color:var(--muted);}
+.fu-state{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:800;color:var(--st);}
+.fu-state i{width:10px;height:10px;border-radius:99px;background:var(--st);display:inline-block;}
+.fu-sub{display:flex;flex-wrap:wrap;gap:0 12px;font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.5;}
+.fu-sub>span{white-space:nowrap;}
+.fu-sub>span.w{white-space:normal;}
+.fu-sub b{color:var(--ink);}
+
+.fu-foot{margin:2px 0 0;font-size:12px;color:var(--muted);}
+
+/* หน้าต่างรายละเอียด */
+.fu-mcard{width:min(560px,100%);}
+.fu-dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:0;font-size:13.5px;}
+.fu-dl dt{color:var(--muted);font-weight:700;}
+.fu-dl dd{margin:0;font-weight:700;overflow-wrap:anywhere;}
+.fu-h4{margin:14px 0 6px;font-size:14px;}
+.fu-sum{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);font-weight:700;margin-bottom:8px;}
+.fu-sum b{color:var(--ink);}
+.fu-tbl{width:100%;border-collapse:collapse;font-size:12.5px;}
+.fu-tw{overflow-x:auto;}
+.fu-tbl th,.fu-tbl td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;}
+.fu-tbl th{color:var(--muted);font-weight:700;font-size:11.5px;}
+.fu-tbl td.num{white-space:nowrap;}
+.fu-tbl tr.now td{background:var(--panel2);font-weight:700;}
+
+@media (max-width:760px){
+  .fu-grid{grid-template-columns:minmax(0,1fr);gap:10px;}
+  .ob-brand small{display:none;}
+  .fu-card{grid-template-columns:104px minmax(0,1fr);padding:12px;gap:10px;}
+  .fu-art{width:104px;height:67px;}
+  .fu-name{font-size:19px;}
+  .ob-link:not(#obLs){display:inline-flex;}
+}
