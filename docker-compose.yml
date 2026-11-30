@@ -1,0 +1,17 @@
+services:
+  maint:
+    build: .
+    image: factory-maint-tracker:latest
+    container_name: factory-maint-tracker
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      PORT: 8000
+      DATABASE_URL: sqlite:////data/maint.db
+      TZ: Asia/Bangkok
+    volumes:
+      - maint_data:/data
+
+volumes:
+  maint_data:

@@ -1,13 +1,13 @@
 {
-  "name": "Factory Maint Tracker",
-  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
-  "forwardPorts": [3000],
+  "name": "Smart Factory Maintenance Tracker",
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
+  "forwardPorts": [8000],
   "portsAttributes": {
-    "3000": {
-      "label": "Maint Web App",
+    "8000": {
+      "label": "Maint Web App (FastAPI + React)",
       "onAutoForward": "openBrowser"
     }
   },
-  "postCreateCommand": "npm install --omit=dev",
-  "postStartCommand": "./start.sh"
+  "postCreateCommand": "pip install -r backend/requirements.txt && cd frontend && npm install && npm run build",
+  "postStartCommand": "uvicorn backend.main:app --host 0.0.0.0 --port 8000"
 }
