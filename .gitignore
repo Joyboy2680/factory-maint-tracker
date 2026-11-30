@@ -3,6 +3,8 @@ node_modules/
 *.log
 *.wal
 *.shm
+*.db-wal
+*.db-shm
 *.bak_*
 *.migrated
 _bak/
