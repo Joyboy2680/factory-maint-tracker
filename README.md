@@ -1,7 +1,10 @@
 # ⚙️ Smart Factory Maintenance Tracker (v2.0 Standalone Cloud Edition)
 
+[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Live%20Demo-22c55e?style=for-the-badge&logo=github)](https://joyboy2680.github.io/factory-maint-tracker/)
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Joyboy2680/factory-maint-tracker?quickstart=1)
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Joyboy2680/factory-maint-tracker)
+
+🌐 **เข้าใช้งานผ่านเว็บ GitHub Pages ได้ทันทีที่:** [**https://joyboy2680.github.io/factory-maint-tracker/**](https://joyboy2680.github.io/factory-maint-tracker/)
 
 ระบบบริหารจัดการและติดตามการซ่อมบำรุงเครื่องจักรในโรงงานอุตสาหกรรมยุคใหม่ (Smart Factory Maintenance & Spare Inventory Tracker)
 พัฒนาด้วยสถาปัตยกรรมที่ทันสมัย (**FastAPI Python 3.12 + SQLite WAL + React 18 Vite + Tailwind CSS v4**) สไตล์เดียวกับโปรเจกต์ `ai-ad-studio-th` ทำงานได้อย่างอิสระ 100% แบบ Standalone ไม่ต้องพึ่งพาเครือข่ายภายในโรงงานหรือ Windows Excel COM เดิม แต่รวบรวมและบรรจุข้อมูลจริงของโรงงานทั้งหมดอย่างสมบูรณ์

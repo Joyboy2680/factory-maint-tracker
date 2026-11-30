@@ -46,14 +46,25 @@ export function Navbar({ activeTab, onTabChange, onRefresh, loading, health }) {
 
           {/* Right Status & Refresh */}
           <div className="flex items-center space-x-3">
-            <div className="hidden md:flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700/60 text-xs text-slate-300">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              <Database className="w-3.5 h-3.5 text-slate-400 ml-1" />
-              <span>SQLite WAL</span>
-              <span className="text-slate-600">|</span>
-              <Cloud className="w-3.5 h-3.5 text-cyan-400" />
-              <span className="text-cyan-300">Cloud Ready</span>
-            </div>
+            {health?.mode === "github_pages" ? (
+              <div className="hidden md:flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-800/80 border border-cyan-500/30 text-xs text-slate-300">
+                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <Cloud className="w-3.5 h-3.5 text-cyan-400" />
+                <span className="text-cyan-200 font-medium">GitHub Pages</span>
+                <span className="text-slate-600">|</span>
+                <Database className="w-3.5 h-3.5 text-emerald-400" />
+                <span className="text-emerald-300 font-mono">Browser DB</span>
+              </div>
+            ) : (
+              <div className="hidden md:flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700/60 text-xs text-slate-300">
+                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <Database className="w-3.5 h-3.5 text-slate-400 ml-1" />
+                <span>SQLite WAL</span>
+                <span className="text-slate-600">|</span>
+                <Cloud className="w-3.5 h-3.5 text-cyan-400" />
+                <span className="text-cyan-300">Cloud Ready</span>
+              </div>
+            )}
 
             <button
               onClick={onRefresh}
