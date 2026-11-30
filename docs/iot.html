@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>สถานะเครื่องจักร IoT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="i18n.css" />
+<link rel="stylesheet" href="/oeeboard.css" />
+<link rel="stylesheet" href="/iot.css" />
+<script src="nosave.js"></script>
+<!-- คำแปลอังกฤษโหลดเฉพาะตอนใช้ EN — ก๊อปจาก oeeboard.html -->
+<script>try{var _l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("dcm_lang");if(_l==="en")document.write("<script src=\"/i18n-dict.js\"><\/script>");}catch(e){}</script>
+<script src="i18n.js"></script>
+<script>I18N.auto();</script>
+<script>try{var _t=localStorage.getItem("dcm_theme");if(_t?_t==="dark":matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.classList.add("ob-dark-pre");}catch(e){}</script>
+</head>
+<body>
+<!-- สถานะเครื่องจากไฟทาวเวอร์ (27 ต.ค. 2026) — บอร์ด ESP32 หน้าเครื่องส่งเข้ามาเอง (esp32/machine_lamp)
+     หน้างาน: "ทำให้หน่อยอยากทำ iot ด้วยถ้าคู่กับเว็ปนนี้พอได้ไหม"
+     โครง/สี/ธีม = oeeboard.css (หน้าแยกแบบ OEE ไม่โหลด style.css) · server = iot.js · ดู docs/iot.md -->
+<div class="ob-app">
+  <header class="ob-head">
+    <div class="ob-brand">
+      <span class="ob-logo" aria-hidden="true">📡</span>
+      <div><h1>สถานะเครื่องจักร <span>IoT</span></h1><small>ไฟทาวเวอร์จากบอร์ดหน้าเครื่อง · เปลี่ยนแล้วขึ้นเองทันที</small></div>
+    </div>
+    <div class="ob-range">
+      <div class="ob-chips" id="ioZones" role="tablist" hidden></div>
+      <div class="ob-chips" id="ioChips" role="tablist"></div>
+      <div class="ob-dates">
+        <button type="button" class="ob-step" id="ioPrev" title="วันก่อนหน้า">◀</button>
+        <input type="date" id="ioDay" aria-label="วันที่" />
+        <button type="button" class="ob-step" id="ioNext" title="วันถัดไป">▶</button>
+      </div>
+    </div>
+    <nav class="ob-links">
+      <a id="obLs" href="oeeboard.html" class="ob-link"><span>⚙️</span> OEE</a>
+      <a id="ioLs" href="/linestop?zone=AUTOMATION" class="ob-link"><span>🛑</span> Line Stop</a>
+      <div data-lang-switch></div>
+      <button type="button" class="ob-icon" id="obTheme" title="สลับธีมสว่าง/มืด">🌙</button>
+      <a id="obHome" href="index.html" class="ob-icon" title="กลับหน้าหลัก">🏠</a>
+    </nav>
+  </header>
+
+  <main class="ob-main" id="ioMain">
+    <div class="ob-status" id="ioStatus"></div>
+    <div class="io-legend" id="ioLegend"></div>
+    <div class="io-grid" id="ioGrid"></div>
+  </main>
+</div>
+
+<script src="appver.js"></script>
+<script src="/iot.js"></script>
+<script src="/askbot.js" defer></script>
+<!-- ปุ่มเข้า/ออกจากระบบมุมขวาบน ทุกหน้า (16 พ.ย. 2026) -->
+<script src="userbar.js" defer></script>
+</body>
+</html>

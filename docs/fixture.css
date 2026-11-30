@@ -1,0 +1,679 @@
+/* หน้า Fixture — หน้าตาหลักใช้คลาส pm-* จาก style.css ชุดเดียวกับหน้า PM ของ AUTOMATION
+ * ไฟล์นี้มีเฉพาะส่วนที่ PM ไม่มี:
+ *   1. ช่องค้นหา + การ์ดรายชื่อ fixture (PM เลือกเครื่องจาก dropdown ได้ เพราะมีสิบกว่าตัว)
+ *   2. ปุ่ม O / X / - (PM ใช้ติ๊ก "ทำแล้ว" + วันที่ ส่วนใบ fixture ใช้สัญลักษณ์ตามใบจริง)
+ *   3. แถวของข้อที่เดือนนั้นฟอร์มถมไว้ (ทำให้จางลง)
+ * ธีมมืดต้องเปลี่ยน "พื้นหลัง" ด้วยเสมอ ไม่ใช่แค่สีตัวอักษร */
+
+.fx-page{max-width:1180px;margin:0 auto;padding:18px 20px 60px;}
+/* แถวหัว (ชื่อพื้นที่ · เดือน/ปี · EXPORT · ออกจากระบบ) เกาะขอบบนจอไว้ (18 ก.ย. 2026)
+ * หน้านี้ไม่มีแถบข้างแบบ index/spare ปุ่มทุกปุ่มอยู่ในแถวนี้แถวเดียว
+ * เลื่อนลงไปดู fixture ตัวที่ 300 แล้วต้องเลื่อนกลับขึ้นสุดทุกครั้งที่จะกด EXPORT หรือเปลี่ยนเดือน
+ * ⚠ ต้องมีพื้นทึบ (var(--bg)) ไม่งั้นการ์ดข้างล่างวิ่งทะลุขึ้นมาซ้อนตอนเลื่อน
+ * ⚠ margin ติดลบ = กินขอบของ .fx-page ให้เต็มความกว้าง ไม่งั้นเห็นแถบพื้นโผล่ข้าง ๆ */
+.fx-page>.page-head{position:sticky;top:0;z-index:20;background:var(--bg,#f1f5f9);
+  margin:-18px -20px 14px;padding:14px 20px 10px;
+  box-shadow:0 8px 10px -9px rgba(15,23,42,.45);}
+body.dark .fx-page>.page-head{box-shadow:0 8px 12px -9px rgba(0,0,0,.75);}
+/* 🔔 ขอ Setup (setupbell.js) — อยู่ในแถวหัวที่เกาะขอบบน เลื่อนไปไหนก็ยังเห็น · ⚠ a ที่มี display ต้องบอก [hidden] เอง */
+.fx-setup-bell{display:inline-flex;align-items:center;gap:6px;background:#fef2f2;color:#b91c1c;border:1px solid #fca5a5;font-weight:700;text-decoration:none;white-space:nowrap;}
+.fx-setup-bell[hidden]{display:none;}
+.fx-setup-bell b{min-width:20px;padding:0 6px;border-radius:999px;background:#dc2626;color:#fff;font-size:12px;line-height:20px;text-align:center;}
+.fx-setup-bell.pulse b{animation:naPulse .9s ease 2;}
+body.dark .fx-setup-bell{background:#3d151a;color:#fecaca;border-color:#991b1b;}
+@media (prefers-reduced-motion:reduce){.fx-setup-bell.pulse b{animation:none;}}
+.fx-back{text-decoration:none;color:var(--muted,#64748b);margin-right:6px;}
+.fx-back:hover{color:var(--ink,#0f172a);}
+
+/* ---- ค้นหา ---- */
+.fx-find{display:flex;gap:8px;align-items:center;margin:0 0 14px;}
+.fx-find input{flex:1;min-width:0;padding:11px 14px;border-radius:10px;font-size:15px;font-family:inherit;
+  border:1px solid var(--line,#e2e8f0);background:var(--panel,#fff);color:var(--ink,#0f172a);}
+.fx-find input:focus{outline:2px solid #c4b5fd;outline-offset:-1px;}
+
+/* ---- การ์ดรายชื่อ fixture ---- */
+.fx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;}
+.fx-card{display:block;text-align:left;cursor:pointer;font-family:inherit;padding:11px 13px;
+  border-radius:10px;border:1px solid #e8edf3;border-left:4px solid #cbd5e1;
+  background:var(--panel,#fff);color:var(--ink,#0f172a);transition:box-shadow .12s;}
+.fx-card:hover{box-shadow:0 6px 16px rgba(15,23,42,.08);}
+/* แถบซ้าย = ความคืบหน้าของ "เดือนที่ดูอยู่" (เช็คครบ/ไม่ครบ) */
+.fx-card.ok{border-left-color:#16a34a;}
+.fx-card.part{border-left-color:#d97706;}
+
+/* ---- พื้นการ์ด = ความเร่งด่วนของกำหนดเช็คครั้งหน้า (หน้างานกำหนดมา 3 ก.ย. 2026) ----
+ *   แดง  = เลยกำหนดแล้ว        · เหลือง = ใกล้ถึง/ถึงกำหนด (เหลือ <= 3 วัน)
+ *   เขียว = หัวหน้าอนุมัติแล้ว   · ขาว   = ยังไม่ถึงคิว หรือยังไม่เคยเช็ค
+ * คนละแกนกับแถบซ้าย: แถบซ้ายบอก "เดือนนี้เช็คไปแค่ไหน" พื้นบอก "ต้องรีบไหม"
+ * server เรียงมาให้แล้ว แดง -> เหลือง -> ขาว -> เขียว (เรียงก่อนตัด limit) */
+.fx-card.due-late{background:#fef2f2;border-color:#fecaca;}
+.fx-card.due-soon{background:#fffbeb;border-color:#fde68a;}
+.fx-card.due-done{background:#f0fdf4;border-color:#bbf7d0;}
+/* ธีมมืดต้องเข้มกว่านี้มาก — ของเดิม (#2a1416) ต่างจากพื้นการ์ดปกติ (#1a2332) นิดเดียว
+ * มองผ่าน ๆ บนจอโรงงานแยกไม่ออกเลยว่าใบไหนแดงใบไหนขาว (หน้างานทักมา 3 ก.ย. 2026)
+ * เพิ่มทั้งความเข้มของพื้นและกรอบ แล้วย้อมแถบซ้ายให้เป็นสีเดียวกันด้วย จะได้เห็นแต่ไกล */
+/* บรรทัด "เช็คครั้งหน้า" เปลี่ยนสีตามความเร่งด่วนด้วย ไม่ใช่พึ่งสีพื้นอย่างเดียว
+ * (ตาบอดสีจะแยกพื้นอ่อน ๆ ไม่ออก แต่คำว่า "เลยกำหนด" อ่านได้เสมอ) */
+.fx-when-next.late{color:#b91c1c;font-weight:800;}
+.fx-when-next.soon{color:#b45309;font-weight:800;}
+body.dark .fx-when-next.late{color:#fca5a5;}
+body.dark .fx-when-next.soon{color:#fcd34d;}
+.fx-card-no{display:block;font-size:17px;font-weight:800;letter-spacing:.3px;}
+.fx-card-name{display:block;font-size:12px;color:var(--muted,#64748b);margin:2px 0 8px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fx-card-foot{display:flex;flex-wrap:wrap;gap:5px;align-items:center;}
+.fx-st{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:6px;
+  background:var(--panel2,#f1f5f9);color:var(--muted,#64748b);}
+.fx-st.ok{background:#dcfce7;color:#15803d;}
+.fx-st.part{background:#fef3c7;color:#b45309;}
+.fx-more{margin-top:12px;text-align:center;font-size:12.5px;color:var(--muted,#64748b);}
+
+/* ---- บรรทัด "เช็คล่าสุด / รอบหน้า" กลางการ์ด (3 ก.ย. 2026) ----
+ * .old = ใบของเดือนก่อน (เดือนที่ดูอยู่ยังไม่ได้เช็ค) จางลงหน่อยให้รู้ว่าเป็นของเก่า
+ * แต่ยังต้องอ่านออกบนจอโรงงาน จึงจางแค่นิดเดียว ไม่ใช่ opacity ต่ำ ๆ */
+.fx-card-when{display:block;margin:0 0 8px;font-size:11px;line-height:1.55;color:var(--muted,#64748b);}
+.fx-when-row{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fx-when-next{color:#2563eb;font-weight:600;}
+.fx-card-when.old .fx-when-row{opacity:.78;font-style:italic;}
+.fx-card-never{color:#94a3b8;font-style:italic;}
+body.dark .fx-when-next{color:#93c5fd;}
+
+/* ---- แถบกรองสถานะเหนือการ์ด ---- */
+/* ปุ่ม "เช็ค FIXTURE" ในหัวตารางทั้งปี — ทางเข้าเดียวที่พาไปกรอกใบ (ตัวตารางดูอย่างเดียว)
+ * ทำให้เด่นกว่าปุ่มอื่นในแถบ เพราะเป็นสิ่งที่ช่างมากดบ่อยสุด */
+.btn-check-fx{margin-left:auto;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;
+  padding:10px 18px;border:none;border-radius:10px;background:#2563eb;color:#fff;white-space:nowrap;}
+.btn-check-fx:hover{background:#1d4ed8;}
+body.role-noedit .btn-check-fx{display:none;}   /* ผู้เยี่ยมชมดูได้อย่างเดียว */
+@media (max-width:640px){
+  .btn-check-fx{margin-left:0;width:100%;order:9;padding:12px;font-size:15px;}
+}
+
+.fx-status{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px;}
+.fx-sbtn{font-family:inherit;font-size:12.5px;font-weight:600;padding:7px 12px;cursor:pointer;
+  border:1px solid var(--line,#e2e8f0);border-radius:20px;background:transparent;color:var(--muted,#64748b);}
+.fx-sbtn b{font-weight:800;margin-left:2px;}
+.fx-sbtn:hover{border-color:#93c5fd;color:#2563eb;}
+.fx-sbtn.on{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8;}
+/* ปุ่มของแต่ละสถานะใช้สีเดียวกับแถบซ้ายของการ์ด จะได้โยงกันได้ด้วยตา */
+.fx-sbtn[data-st="ok"].on{background:#dcfce7;border-color:#86efac;color:#15803d;}
+.fx-sbtn[data-st="part"].on{background:#fef3c7;border-color:#fcd34d;color:#b45309;}
+.fx-sbtn[data-st="none"].on{background:#f1f5f9;border-color:#cbd5e1;color:#475569;}
+body.dark .fx-sbtn{border-color:#233047;}
+body.dark .fx-sbtn.on{background:#1e293b;border-color:#3b5578;color:#93c5fd;}
+body.dark .fx-sbtn[data-st="ok"].on{background:#14532d;border-color:#166534;color:#86efac;}
+body.dark .fx-sbtn[data-st="part"].on{background:#4a2f08;border-color:#78350f;color:#fcd34d;}
+body.dark .fx-sbtn[data-st="none"].on{background:#233047;border-color:#334155;color:#cbd5e1;}
+
+@media (max-width:640px){
+  /* จอ 380: ปุ่มกรองต้องอยู่ครบใน 2 แถว ไม่ใช่ 4 แถว */
+  .fx-sbtn{flex:1 1 calc(50% - 3px);font-size:12px;padding:8px 6px;text-align:center;}
+}
+
+/* ---- ปุ่ม O / X / - ในใบเช็ค ----
+ * ใช้โครง .pm-tg ของ PM ทั้งดุ้น ต่างแค่:
+ *   - ช่องสัญลักษณ์ของ PM ซ่อนเครื่องหมายไว้จนกว่าจะติ๊ก (color:transparent)
+ *     แต่ของเราต้องเห็น O/X/- ตลอด ไม่งั้นไม่รู้ว่าปุ่มไหนคืออะไร
+ *   - สีตอนเลือกต่างกันตามความหมาย (เขียว/แดง/เทา) ไม่ใช่เขียวหมดแบบ PM */
+.fx-ok .pm-tg-box,.fx-ng .pm-tg-box,.fx-na .pm-tg-box{
+  color:#64748b;background:transparent;border-color:#cbd5e1;}
+.pm-tg.fx-ok.on{border-color:#16a34a;background:#16a34a;}
+.pm-tg.fx-ng.on{border-color:#dc2626;background:#dc2626;}
+.pm-tg.fx-na.on{border-color:#64748b;background:#64748b;}
+.pm-tg.fx-ok.on .pm-tg-box,.pm-tg.fx-ng.on .pm-tg-box,.pm-tg.fx-na.on .pm-tg-box{
+  color:#fff;background:transparent;border-color:rgba(255,255,255,.6);}
+.pm-tg.fx-ok.on .pm-tg-lbl,.pm-tg.fx-ng.on .pm-tg-lbl,.pm-tg.fx-na.on .pm-tg-lbl{color:#fff;}
+body.dark .fx-ok .pm-tg-box,body.dark .fx-ng .pm-tg-box,body.dark .fx-na .pm-tg-box{
+  color:#94a3b8;border-color:#3b4a63;}
+
+/* ⚠ ธีมมืด: ต้องเขียนซ้ำทั้งชุด เพราะ `body.dark .pm-tg.on` ใน style.css มี specificity
+ *   (0,3,1) — สูงกว่า `.pm-tg.fx-ng.on` ข้างบนที่เป็น (0,3,0) เพราะมี element `body` อยู่
+ *   ผลคือ **ปุ่ม X ที่เลือกอยู่กลายเป็นเขียวเหมือนปุ่ม O** ในธีมมืด (เจอ 7 ก.ย. 2026)
+ *   ตัวเลือกด้านล่างเป็น (0,4,1) จึงชนะได้ · โหลดไฟล์ทีหลังอย่างเดียวไม่พอ */
+body.dark .pm-tg.fx-ok.on{border-color:#16a34a;background:#15803d;}
+body.dark .pm-tg.fx-ng.on{border-color:#dc2626;background:#b91c1c;}
+body.dark .pm-tg.fx-na.on{border-color:#64748b;background:#475569;}
+body.dark .pm-tg.fx-ok.on .pm-tg-lbl,
+body.dark .pm-tg.fx-ng.on .pm-tg-lbl,
+body.dark .pm-tg.fx-na.on .pm-tg-lbl{color:#fff;}
+body.dark .pm-tg.fx-ok.on .pm-tg-box,
+body.dark .pm-tg.fx-ng.on .pm-tg-box,
+body.dark .pm-tg.fx-na.on .pm-tg-box{color:#fff;background:transparent;border-color:rgba(255,255,255,.6);}
+/* มือถือ: 3 ปุ่มเรียงแถวเดียว กว้างปุ่มละ ~90px — สัญลักษณ์ 22px + ช่องว่าง + "abnormal" (EN) ไม่พอ ตัวหนังสือล้นทับปุ่มข้าง ๆ
+ * (26 ต.ค. 2026 หน้างาน: "ผมให้แก้ใช้กับโทรศัพท์ได้ ... เช็คทุกจุด") → สัญลักษณ์อยู่บน ชื่ออยู่ล่าง ได้ความกว้างเต็มปุ่ม */
+/* ใบเช็ค fixture เต็มจอบนมือถือแบบใบ PM — เดิมโดนกฎ ".modal-wide:not(.show-step2)" ของใบ Daily สเต็ป 1
+ * (การ์ดเล็ก 94vw สูงสุด 420px ลอยกลางจอ) เพราะ #fxModal ใช้ .modal-wide เหมือนกันแต่ไม่มีสเต็ป */
+@media (max-width:860px){
+  #fxModal{padding:0;}
+  #fxModal .modal-wide{width:100vw;max-width:100vw;height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;margin:0;border-radius:0;}
+}
+@media (max-width:560px){
+  .pm-tg-row .pm-tg.fx-ok,.pm-tg-row .pm-tg.fx-ng,.pm-tg-row .pm-tg.fx-na{flex-direction:column;gap:3px;padding:6px 4px;}
+  .pm-tg.fx-ok .pm-tg-lbl,.pm-tg.fx-ng .pm-tg-lbl,.pm-tg.fx-na .pm-tg-lbl{font-size:13px;text-align:center;overflow-wrap:anywhere;}
+}
+
+/* ---- ข้อที่เดือนนั้นฟอร์มถมไว้ / ข้อย่อย ---- */
+.fx-item-off{opacity:.55;}
+.fx-item-sub{margin-left:22px;}
+
+@media (max-width:640px){
+  .fx-page{padding:12px 12px 60px;}
+  .fx-page>.page-head{margin:-12px -12px 10px;padding:10px 12px 8px;}
+  /* แถบหัวที่ค้างอยู่เดิมสูง ~145px บนมือถือ (ชื่อ / เดือน-ปี-EXPORT / ภาษา-ธีม-ออก 3 แถว) — 23 ต.ค. 2026
+   * ย่อปุ่มรองให้เหลือแถวเดียวกับเดือน-ปี ไม่ตัดปุ่มไหนทิ้ง */
+  .fx-page>.page-head{gap:6px;}
+  .fx-page>.page-head h2{font-size:17px;}
+  .fx-page>.page-head .filters{gap:6px;}
+  .fx-page>.page-head .filters select,.fx-page>.page-head .filters .btn-export{min-height:36px;padding-top:6px;padding-bottom:6px;}
+  .fx-page>.page-head .filters .fx-lang,.fx-page>.page-head .filters .theme-toggle,.fx-page>.page-head .filters .fx-logout{flex:0 0 auto;}
+  .fx-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));}
+  .fx-item-sub{margin-left:10px;}
+}
+
+/* ---- ธีมมืด ----
+ * ⚠ ลำดับในบล็อกนี้สำคัญ ทุกกฎ specificity เท่ากัน (body.dark + 2 คลาส) ตัวหลังชนะเสมอ
+ *   ทั่วไป -> แถบซ้าย ok/part -> พื้น due-* ห้ามสลับ ไม่งั้นทับกันเองแล้วสีหาย */
+body.dark .fx-card{background:var(--panel,#1a2332);border-color:#233047;border-left-color:#3a4a63;}
+/* แถบซ้าย = ความคืบหน้า · ค่าเริ่มต้นเป็นเทาอ่อน #cbd5e1 ซึ่งบนพื้นมืดเป็นขีดขาวจ้าผิดที่ */
+body.dark .fx-card.ok{border-left-color:#22c55e;}
+body.dark .fx-card.part{border-left-color:#f59e0b;}
+/* พื้น = ความเร่งด่วน · ของเดิม (#2a1416) ต่างจากพื้นปกติ (#1a2332) นิดเดียว มองผ่าน ๆ
+ * บนจอโรงงานแยกไม่ออกว่าใบไหนแดงใบไหนขาว (หน้างานทักมา 3 ก.ย. 2026 "เหมือนไม่ได้ปรับ") */
+body.dark .fx-card.due-late{background:#3d151a;border-color:#8c2a30;}
+body.dark .fx-card.due-soon{background:#3a2c0b;border-color:#8a6410;}
+body.dark .fx-card.due-done{background:#123322;border-color:#256b3f;}
+body.dark .fx-find input{background:var(--panel,#1a2332);border-color:#2c3849;color:var(--ink,#e5eaf2);}
+body.dark .fx-st{background:#232f42;color:#cbd5e1;}
+body.dark .fx-st.ok{background:#052e16;color:#86efac;}
+body.dark .fx-st.part{background:#3b2a06;color:#fcd34d;}
+
+/* ---- แถวหัวใบ: วันที่ตรวจ + สถานะอนุมัติ (ใบจริงมี 3 แถว: วันที่ / ผู้ปฏิบัติงาน / ผู้อนุมัติ) ---- */
+.fx-head-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+  padding:9px 11px;margin-bottom:10px;border-radius:9px;
+  background:var(--panel2,#f8fafc);border:1px solid var(--line,#e2e8f0);}
+.fx-date-wrap{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--muted,#64748b);}
+.fx-date-wrap input{padding:7px 10px;border-radius:8px;font-family:inherit;font-size:13.5px;
+  border:1px solid var(--line,#e2e8f0);background:var(--panel,#fff);color:var(--ink,#0f172a);}
+.fx-approve{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px;color:var(--muted,#64748b);}
+.fx-approve b{color:var(--ink,#0f172a);}
+.fx-appr-ok{color:#15803d;font-weight:700;}
+.fx-appr-wait{color:#b45309;font-weight:700;}
+.fx-appr-none{font-style:italic;}
+.fx-appr-tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:#dcfce7;color:#15803d;}
+body.dark .fx-head-row{background:#141d2b;border-color:#233047;}
+body.dark .fx-date-wrap input{background:#0f1826;border-color:#2c3a52;color:#e5eaf2;}
+body.dark .fx-appr-ok{color:#86efac;}
+body.dark .fx-appr-wait{color:#fcd34d;}
+body.dark .fx-appr-tag{background:#052e16;color:#86efac;}
+
+/* ---- แท็บ เช็คงาน / รายการทั้งหมด ---- */
+.fx-tabs{display:flex;gap:6px;margin:0 0 12px;}
+.fx-tab{padding:8px 16px;border-radius:9px;cursor:pointer;font-family:inherit;font-size:13.5px;font-weight:700;
+  border:1px solid var(--line,#e2e8f0);background:var(--panel,#fff);color:var(--muted,#64748b);}
+.fx-tab.on{background:#f3e8ff;border-color:#d8b4fe;color:#7c3aed;}
+body.dark .fx-tab{background:#1a2332;border-color:#2c3849;color:#cbd5e1;}
+body.dark .fx-tab.on{background:#3b0764;border-color:#7c3aed;color:#e9d5ff;}
+
+/* ---- ตารางรายการทั้งหมด ---- */
+.fx-rec-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;}
+.fx-rec-bar select{padding:7px 10px;border-radius:8px;font-family:inherit;font-size:13px;
+  border:1px solid var(--line,#e2e8f0);background:var(--panel,#fff);color:var(--ink,#0f172a);}
+.fx-rec-bar .spacer{flex:1;}
+.fx-rec-count{font-size:12.5px;color:var(--muted,#64748b);}
+.fx-rec-table td{vertical-align:middle;}
+.fx-rec-name{max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fx-rec-shot{font-size:11px;color:var(--muted,#64748b);margin-left:4px;}
+.fx-rec-act{white-space:nowrap;}
+.fx-rec-act .mini-btn{margin-left:4px;}
+body.dark .fx-rec-bar select{background:#1a2332;border-color:#2c3849;color:#e5eaf2;}
+
+/* ---- ข้อที่บังคับแนบรูป (Probe Pin) ----
+ * ป้ายสีส้มที่หัวข้อ + บรรทัดเตือนใต้ปุ่ม ให้เห็นก่อนกรอก ไม่ใช่ตอนกดบันทึกแล้วโดนตีกลับ
+ * ตัวที่ตัดสินจริงคือ needsShot() ฝั่ง server (fixture.js) — ตรงนี้แค่บอกล่วงหน้า */
+.pm-freq.fx-freq-shot{background:#fef3c7;color:#b45309;border-color:#fcd34d;}
+.fx-shot-must{color:#b45309;font-weight:700;}
+body.dark .pm-freq.fx-freq-shot{background:#3b2a06;color:#fcd34d;border-color:#78350f;}
+body.dark .fx-shot-must{color:#fcd34d;}
+
+/* ---- ตารางผลตรวจทั้งปี ----
+ * โครงหลักคือคลาส mx-* จาก style.css ชุดเดียวกับตาราง PM ของ AUTOMATION
+ * ที่นี่มีแค่ 2 อย่างที่ PM ไม่มี:
+ *   1. ช่องที่ฟอร์ม "ถม" ไว้ (เดือนนั้นไม่ต้องเช็ค) — ต้องดูออกทันทีว่าไม่ใช่ "ยังไม่ทำ"
+ *   2. ชื่อข้อย่อยเยื้องเข้าไป (ใบ fixture มีข้อย่อยเยอะกว่า PM มาก) */
+.mx-off{color:#cbd5e1;font-size:13px;letter-spacing:-1px;}
+td.mx-cell:has(.mx-off){background:#f8fafc;}
+.fx-mx-cell{cursor:pointer;}
+.fx-mx-cell:hover{background:#eff6ff;}
+.mx-shot{font-size:9px;margin-left:2px;opacity:.75;}
+.fx-mx-sub{padding-left:12px;}
+.fx-rec-result{cursor:pointer;}
+.fx-rec-result:hover{background:#eff6ff;}
+/* ปุ่ม REJECT — .mx-appr-btn ของ style.css เป็นสีเขียวเพราะทำมาให้ปุ่ม Approve
+ * ปุ่มถอนอนุมัติจึงพลอยเขียวไปด้วย ทั้งที่เป็นคนละเรื่องกันคนละทาง (หน้างานทักมา 10 ก.ย. 2026)
+ * แดง #dc2626 ชุดเดียวกับ .btn-danger / ปุ่ม X / ข้อที่ผิดปกติ — ใช้ได้ทั้งธีมสว่างและมืด
+ * ⚠ เจาะจง .fx-mx-undo เท่านั้น ห้ามไปแก้ .mx-appr-btn ใน style.css
+ *   เพราะตาราง PM ของ AUTOMATION ใช้คลาสนั้นเป็นปุ่ม Approve อยู่ */
+.fx-mx-undo{background:#dc2626;}
+.fx-mx-undo:hover{background:#b91c1c;}
+body.dark .mx-off{color:#3b4a63;}
+body.dark td.mx-cell:has(.mx-off){background:#141d2b;}
+body.dark .fx-mx-cell:hover,body.dark .fx-rec-result:hover{background:#1e293b;}
+
+/* ---- แผงรหัสเข้าใช้ + QR (ผู้ดูแลระบบ) — openPassPanel() ใน fixture.js ---- */
+.fx-pass-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 6px;}
+.fx-pass-btns .mini-btn{width:100%;padding:11px 8px;font-size:13px;}
+@media (max-width:420px){ .fx-pass-btns{grid-template-columns:1fr;} }
+
+/* ---- ช่องกรอก "ค่าที่วัดได้" ของข้อวัดขนาด ----
+ * .pm-val ของ PM เป็น grid "auto 1fr" = ป้ายอยู่ซ้าย ช่องกรอกอยู่ขวา ซึ่งพอดีกับ PM
+ * ที่ป้ายสั้น ๆ ว่า "ค่า" — แต่ของ fixture ป้ายยาวเพราะมีพิกัดต่อท้าย
+ * ("ค่าที่วัดได้ (มาตรฐาน 2.70 - 3.00 mm.)") พอจอกว้าง 380 คอลัมน์ auto กินที่เกือบหมด
+ * ช่องกรอกเหลือนิดเดียว พิมพ์ไม่ถนัด — หน้างานใช้จอ 380 ทักมาเอง
+ *
+ * จึงบังคับให้ fixture วางเป็น 2 บรรทัดเสมอ: ข้อความบรรทัดบน ช่องกรอกเต็มความกว้างบรรทัดล่าง
+ * (ไม่แตะ .pm-val ของ PM — ป้ายมันสั้น วางข้างกันสวยกว่าและแถวเตี้ยกว่า) */
+.pm-val.fx-val-wide{grid-template-columns:1fr;gap:6px;}
+.pm-val.fx-val-wide input{height:40px;font-size:15px;}
+.fx-spec{font-weight:700;opacity:.85;white-space:nowrap;}
+
+@media (max-width:640px){
+  .pm-val.fx-val-wide input{height:44px;font-size:16px;}   /* 16px กัน iOS ซูมหน้าจอตอนกดช่อง */
+  /* พิกัดยาว ๆ ให้ตกบรรทัดได้ ไม่ดันความกว้างจนล้น */
+  .fx-spec{white-space:normal;}
+}
+
+/* ---- แผง "อื่นๆ" — เฉพาะหัวหน้าขึ้นไป (3 แท็บ: รายตัว / เปลี่ยนฟอร์ม / Export-เมล) ----
+ * ปุ่ม/ช่องกรอกยืมของกลางหมด (.mini-btn .nice-input .nice-scan .btn-approve-all ใน admin.css)
+ * ที่นี่มีแค่โครงแท็บกับผังภายในแต่ละแท็บ */
+.fx-other-card{max-width:560px;}
+.fx-tabs2{display:flex;gap:6px;margin:2px 0 10px;}
+.fx-tab2{flex:1;font-family:inherit;font-size:13px;font-weight:700;padding:9px 4px;cursor:pointer;
+  border:1px solid var(--line,#e2e8f0);border-radius:9px;background:transparent;color:var(--muted,#64748b);}
+.fx-tab2:hover{border-color:#93c5fd;color:#2563eb;}
+.fx-tab2.on{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8;}
+.fx-obody{min-height:180px;}
+body.dark .fx-tab2{border-color:#233047;}
+body.dark .fx-tab2.on{background:#1e293b;border-color:#3b5578;color:#93c5fd;}
+
+/* หัวแถบตอนเปิด fixture ตัวหนึ่งอยู่ — ปุ่มย้อนกลับ ชื่อรุ่น ปุ่มเพิ่มข้อ อยู่บรรทัดเดียวกัน */
+.fx-ghead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:9px 11px;
+  border-bottom:1px solid var(--line,#eef2f7);background:var(--soft,#f8fafc);
+  position:sticky;top:0;z-index:2;font-size:13px;}
+.fx-ghead .fx-gcount{margin-left:0;}
+.fx-ghead .mini-btn:last-child{margin-left:auto;}
+body.dark .fx-ghead{background:#16202f;border-color:#233047;}
+
+/* ป้ายสถานะท้ายชื่อข้อ — "ปิดไว้" / "เดือนนี้ไม่ถึงรอบ" / "เพิ่มเอง" */
+.fx-gtag{font-size:10px;font-weight:700;padding:1px 6px;border-radius:20px;
+  background:#e2e8f0;color:#475569;white-space:nowrap;}
+.fx-gtag-extra{background:#dcfce7;color:#15803d;}
+/* "ไม่มีข้อนี้ในใบ" = ในใบจริงถมไว้ทั้ง 12 เดือน -> fixture ตัวนี้ไม่มีชิ้นส่วนนี้
+ * แยกสีจาก "เดือนนี้ไม่ถึงรอบ" (เทา) เพราะสองอย่างนี้คนละเรื่องกัน แต่เดิมใช้ป้ายเดียวกัน
+ * แล้วหน้างานอ่านแล้วนึกว่าเดือนหน้าจะกลับมา (ทัก 11 ก.ย. 2026 เรื่อง 1113 กับ 0945) */
+.fx-gtag-none{background:#fef3c7;color:#92400e;}
+body.dark .fx-gtag-none{background:#3f2d0c;color:#fcd34d;}
+body.dark .fx-gtag{background:#233047;color:#94a3b8;}
+body.dark .fx-gtag-extra{background:#14532d;color:#86efac;}
+.fx-gpick{cursor:pointer;}
+.fx-gpick:hover{background:var(--soft,#f8fafc);}
+body.dark .fx-gpick:hover{background:#16202f;}
+
+/* กล่องผลของแท็บ "เปลี่ยนฟอร์ม" กับ "Export/เมล" — ใช้ร่วมกันทั้งสองแท็บ */
+.fx-fout{margin-top:10px;font-size:13px;line-height:1.7;}
+.fx-fdiff{border:1px solid var(--line,#e2e8f0);border-radius:10px;padding:11px 13px;}
+.fx-fdiff .btn-approve-all{margin-top:9px;width:100%;}
+.fx-flist{max-height:30vh;max-height:30dvh;overflow:auto;}
+.fx-frow{display:flex;gap:8px;align-items:baseline;padding:3px 0;border-top:1px solid var(--line,#eef2f7);}
+.fx-frow:first-of-type{border-top:none;}
+.fx-frow code{font-size:12px;word-break:break-all;}
+.fx-ferr{color:#b91c1c;font-weight:600;}
+.fx-fok{color:#15803d;font-weight:600;}
+body.dark .fx-fdiff,body.dark .fx-frow{border-color:#233047;}
+body.dark .fx-ferr{color:#fca5a5;}
+body.dark .fx-fok{color:#86efac;}
+
+/* แท็บ Export/เมล */
+.fx-set{display:flex;flex-direction:column;gap:12px;}
+.fx-setrow{border:1px solid var(--line,#e2e8f0);border-radius:10px;padding:11px 13px;}
+.fx-setlab{font-size:13px;font-weight:800;color:var(--ink,#0f172a);margin-bottom:7px;}
+.fx-setlab2{display:block;font-size:11px;font-weight:700;color:var(--muted,#64748b);margin-top:6px;}
+.fx-setin{margin:2px 0 0;padding:9px 11px;font-size:14px;text-align:left;letter-spacing:0;}
+.fx-sethint{font-size:11px;color:var(--muted,#64748b);margin-top:7px;line-height:1.6;word-break:break-all;}
+.fx-setbtns{display:flex;gap:8px;align-items:center;}
+.fx-setbtns .btn-approve-all{flex:1;}
+.fx-sw{display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer;}
+.fx-sw input{width:18px;height:18px;accent-color:#16a34a;cursor:pointer;}
+body.dark .fx-setrow{border-color:#233047;}
+.fx-gq{text-align:left;letter-spacing:0;margin-bottom:8px;}
+.fx-glist{max-height:52vh;max-height:52dvh;overflow:auto;border:1px solid var(--line,#e2e8f0);border-radius:10px;}
+.fx-grow{padding:9px 11px;border-bottom:1px solid var(--line,#eef2f7);}
+.fx-grow:last-child{border-bottom:none;}
+.fx-gname{font-size:13px;font-weight:700;color:var(--ink,#0f172a);display:flex;gap:8px;align-items:baseline;}
+.fx-gcount{margin-left:auto;font-size:11px;font-weight:400;color:var(--muted,#64748b);white-space:nowrap;}
+.fx-gimgs{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px;}
+.fx-gimg{position:relative;display:inline-block;}
+.fx-gimg img{width:46px;height:46px;object-fit:cover;border-radius:7px;border:1px solid #cbd5e1;display:block;}
+.fx-gdel{position:absolute;top:-6px;right:-6px;width:18px;height:18px;line-height:1;padding:0;border:none;
+  border-radius:50%;background:#dc2626;color:#fff;font-size:11px;cursor:pointer;}
+.fx-gadd{font-family:inherit;font-size:12px;padding:6px 10px;border:1px dashed #94a3b8;border-radius:8px;
+  background:transparent;color:var(--muted,#64748b);cursor:pointer;}
+.fx-gadd:hover{border-color:#2563eb;color:#2563eb;}
+.fx-gempty{padding:16px;text-align:center;font-size:13px;color:var(--muted,#64748b);}
+
+/* รูปคู่มือในใบเช็ค — วางใต้หัวข้อ คนละอย่างกับรูปที่ช่างถ่าย (กรอบส้ม .shot-bar) */
+.fx-guide-imgs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px;cursor:pointer;}
+.fx-guide-imgs img{width:52px;height:52px;object-fit:cover;border-radius:7px;border:1px solid #bfdbfe;display:block;}
+
+body.dark .fx-glist,body.dark .fx-grow{border-color:#233047;}
+body.dark .fx-gimg img{border-color:#2c3849;}
+body.dark .fx-guide-imgs img{border-color:#1e3a5f;}
+/* ข้อที่เดือนนี้ไม่ต้องเช็ค (หรือสั่งปิดไว้) — จางลงพอให้รู้ แต่ยังใส่รูปคู่มือได้
+ * เพราะรูปคู่มือเป็นของข้อนั้นตลอดไป ไม่ได้ผูกกับว่าเดือนนี้ถึงรอบหรือยัง */
+.fx-grow-off{opacity:.62;}
+.fx-grow-off .fx-gname{font-weight:600;}
+
+/* ===== 📝 ป้ายบอกว่าเดือนนั้น/ใบนั้นมีหมายเหตุ (4 ก.ย. 2026) =====
+ * หน้างานเขียนหมายเหตุไว้แล้วไม่มีใครรู้ว่ามี ต้องไล่เปิดใบทีละเดือนถึงจะเจอ
+ * ทำเป็นปุ่มไม่ใช่ span เพราะกดอ่านได้เลยโดยไม่ต้องผ่านด่านรหัสของใบ */
+.fx-mx-note,.fx-rec-note{
+  border:0;background:transparent;cursor:pointer;padding:0 2px;
+  font-size:12px;line-height:1;vertical-align:middle;
+  filter:saturate(.9);transition:transform .12s ease;
+}
+.fx-mx-note:hover,.fx-rec-note:hover{transform:scale(1.25);filter:none;}
+.fx-mx-note:focus-visible,.fx-rec-note:focus-visible{outline:2px solid #2563eb;border-radius:4px;}
+.fx-rec-note{margin-left:4px;}
+
+/* ===== กล้องของ "บันทึกเพิ่มเติม" (4 ก.ย. 2026) =====
+ * โผล่เมื่อมีข้อความในหมายเหตุเท่านั้น — ดู syncNoteShot() ใน fixture.js
+ * ใช้ .chk-shot-hint/.fx-shot-must ชุดเดียวกับบรรทัดเตือนของข้อที่ต้องแนบรูป */
+.fx-note-shot{margin-top:6px;}
+.fx-note-shot .chk-shot-hint{margin-bottom:4px;}
+
+/* ไฮไลต์ตอนกระโดดไปข้อที่ยังไม่ได้กรอก — ใช้ @keyframes chkFocus ตัวเดียวกับใบ Daily
+ * (style.css ประกาศไว้เฉพาะ .chk-row.chk-focus ส่วนใบ fixture แถวเป็น .pm-item2) */
+.pm-item2.chk-focus{animation:chkFocus .9s ease-out;}
+/* ช่องบันทึกที่ "ต้องกรอก" เพราะมีข้อติ๊ก X — ขอบแดงบอกตั้งแต่ยังไม่กดบันทึก */
+.fx-note-need{border-color:#dc2626 !important;box-shadow:0 0 0 3px rgba(220,38,38,.12);}
+body.dark .fx-note-need{border-color:#f87171 !important;}
+
+/* ===== เกณฑ์ค่าที่วัดได้: เขียว/เหลือง/แดง (4 ก.ย. 2026) =====
+ * เขียว = อยู่ในเกณฑ์ · เหลือง = ถึงคิวเปลี่ยน (Probe Pin ในช่วง) · แดง = หลุดเกณฑ์
+ * ⚠ ธีมมืดใช้สีทึบเท่านั้น (สีโปร่งใสจะผสมกับพื้นข้อที่เปลี่ยนตามสถานะ) */
+.fx-band-ok   .fx-in-val{border-color:#16a34a;background:#f0fdf4;}
+.fx-band-warn .fx-in-val{border-color:#d97706;background:#fffbeb;}
+.fx-band-ng   .fx-in-val{border-color:#dc2626;background:#fef2f2;}
+.fx-band-msg{font-size:12px;font-weight:700;margin-top:4px;}
+.fx-band-msg-ok{color:#15803d;}
+.fx-band-msg-warn{color:#b45309;}
+.fx-band-msg-ng{color:#b91c1c;}
+body.dark .fx-band-ok   .fx-in-val{border-color:#22c55e;background:#0f2318;}
+body.dark .fx-band-warn .fx-in-val{border-color:#f59e0b;background:#2b2210;}
+body.dark .fx-band-ng   .fx-in-val{border-color:#f87171;background:#2b1114;}
+body.dark .fx-band-msg-ok{color:#4ade80;}
+body.dark .fx-band-msg-warn{color:#fcd34d;}
+body.dark .fx-band-msg-ng{color:#fca5a5;}
+
+/* ปุ่มติ๊ก "เปลี่ยน PROBE/GUIDE PIN แล้ว" */
+.fx-repl{display:inline-flex;align-items:center;gap:7px;margin-top:8px;padding:7px 12px;
+  border:1px solid var(--line,#e2e8f0);border-radius:9px;font-size:13px;font-weight:700;
+  cursor:pointer;background:#fff;}
+.fx-repl input{width:17px;height:17px;accent-color:#2563eb;cursor:pointer;}
+.fx-repl:hover{background:#f1f5f9;}
+.pm-item2.fx-replaced .fx-repl{border-color:#2563eb;background:#eff6ff;color:#1d4ed8;}
+body.dark .fx-repl{background:#141d2b;border-color:#2b3a52;}
+body.dark .fx-repl:hover{background:#1b2636;}
+body.dark .pm-item2.fx-replaced .fx-repl{background:#12233d;border-color:#3b6bb5;color:#93c5fd;}
+
+/* ---- กล้องของบันทึกเพิ่มเติม แยกรายข้อ (4 ก.ย. 2026) ----
+ * หน้างานถามว่า "แนบ 5 รูปแล้วรู้ได้ไงว่ารูปไหนของข้อไหน" — เดิมเป็นกล้องเดียว กองรวมกัน
+ * ตอนนี้กางกล้องทีละข้อตามเหตุที่บังคับให้เขียนหมายเหตุ + กองท้ายไว้ใส่รูปที่ไม่เจาะจงข้อ
+ * ⚠ ข้อที่ไม่มีเหตุอะไรเลย = ไม่กาง (กล้องเดียวแบบเดิม) ไม่งั้นใบรกจนหาที่พิมพ์ไม่เจอ */
+.fx-note-grp{margin-top:8px;padding:6px 8px;border-radius:8px;
+  border:1px solid var(--line,#e5e7eb);background:rgba(180,83,9,.05);}
+.fx-note-grp-h{font-size:12px;font-weight:700;color:#92400e;margin-bottom:4px;line-height:1.35;}
+.fx-note-why{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:99px;
+  font-size:11px;font-weight:600;background:#fde68a;color:#78350f;}
+/* กองท้าย = ของทั่วไป ไม่ใช่ข้อที่ผิดปกติ จึงไม่ต้องย้อมสีเตือน */
+.fx-note-grp-any{background:transparent;border-style:dashed;}
+.fx-note-grp-any .fx-note-grp-h{color:var(--muted,#6b7280);font-weight:600;}
+body.dark .fx-note-grp{border-color:#3f3f46;background:rgba(252,211,77,.07);}
+body.dark .fx-note-grp-h{color:#fcd34d;}
+body.dark .fx-note-why{background:#78350f;color:#fde68a;}
+body.dark .fx-note-grp-any{background:transparent;border-color:#52525b;}
+body.dark .fx-note-grp-any .fx-note-grp-h{color:#a1a1aa;}
+/* ข้อที่ "เหตุหายไปแล้ว" แต่ยังมีรูปค้าง — สีเทา ไม่ใช่สีเตือน แค่บอกให้มาจัดการ */
+.fx-note-grp-gone{background:rgba(107,114,128,.07);border-style:dashed;}
+.fx-note-grp-gone .fx-note-grp-h{color:var(--muted,#6b7280);}
+.fx-note-grp-gone .fx-note-why{background:#e5e7eb;color:#4b5563;}
+body.dark .fx-note-grp-gone{background:rgba(161,161,170,.08);}
+body.dark .fx-note-grp-gone .fx-note-grp-h{color:#a1a1aa;}
+body.dark .fx-note-grp-gone .fx-note-why{background:#3f3f46;color:#d4d4d8;}
+
+/* ===== ดูได้อย่างเดียว: บัญชีไม่ได้อยู่พื้นที่นี้ / เป็นผู้เยี่ยมชม (4 ก.ย. 2026) =====
+ * แถบเตือนใช้ .zone-warn ชุดเดียวกับหน้า Daily (admin.css) — ไม่ประดิษฐ์ของใหม่
+ * ตรงนี้แค่ซ่อนปุ่มที่กดไปก็ไม่ผ่าน เพื่อไม่ให้คนเสียแรงกรอกทั้งใบแล้วโดนตีกลับ
+ * ⚠ ไม่ซ่อนปุ่ม "เช็ค FIXTURE" ในตารางทั้งปี เพราะเปิดใบมาดูยังทำได้ (และควรทำได้) */
+body.fx-readonly #fxSave,
+body.fx-readonly #fxDelete,
+body.fx-readonly #fxAllOk,
+body.fx-readonly #fxAllClear,
+body.fx-readonly .shot-add,
+body.fx-readonly .shot-del{display:none !important;}
+body.fx-readonly .fx-note-shot{display:none;}
+body.fx-readonly .pm-item2 input,
+body.fx-readonly .pm-item2 .pm-tg{opacity:.7;cursor:not-allowed;}
+
+/* ===== ปุ่มที่หน้างานสั่งให้ซ่อน (10 ก.ย. 2026) =====
+ * หน้านี้มีแค่ 2 พื้นที่ที่ใช้ (BOSCH + FIXTURE — พื้นที่ที่ systems มี "fixture")
+ * การซ่อนตรงนี้จึงมีผลกับสองพื้นที่นั้นพอดี ไม่ต้องเช็ค ZONE ในโค้ด
+ *
+ * ⚠ ซ่อนอย่างเดียว ไม่ได้ลบปุ่มหรือตัวจัดการทิ้ง — เอากลับมาโดยลบบล็อกนี้บล็อกเดียว
+ *   (แบบเดียวกับ SHOW_ZONE_LAYER ของหน้า Daily ที่เก็บโค้ดไว้แต่ปิดการแสดงผล)
+ *
+ * #fxAllOk / #fxAllClear = "✓ ปกติทั้งหมด" / "ล้างทั้งหมด" ในใบเช็ค
+ *   ติ๊กปกติรวดเดียวทั้งใบโดยไม่ได้เดินดูของจริง = ใบที่เซ็นแล้วแต่ไม่ได้ตรวจ
+ * #fxApproveAll / #fxUnapproveAll = "✓ อนุมัติทั้งหมด" / "ถอนทั้งหมด" ในแท็บรายการทั้งหมด
+ *   กดทีเดียวโดนทุกใบที่กรองอยู่ ซึ่งกู้คืนทีละใบไม่ได้
+ * อนุมัติ/ยกเลิกทีละใบยังทำได้ตามปกติทั้งในตารางทั้งปีและในรายการทั้งหมด */
+#fxAllOk,
+#fxAllClear,
+#fxApproveAll,
+#fxUnapproveAll{display:none !important;}
+
+/* ===== ปุ่มโหลดรายการเพิ่ม (4 ก.ย. 2026) =====
+ * ของเดิมบอกให้ "พิมพ์ค้นให้แคบลง" ซึ่งใช้ไม่ได้กับคนเดินเช็คไล่ทีละตัวตามชั้นวาง */
+.fx-more{display:flex;flex-direction:column;align-items:center;gap:6px;margin:14px 0 4px;}
+.fx-more-btn{padding:9px 20px;border-radius:9px;border:1px solid var(--line,#d1d5db);
+  background:var(--card,#fff);color:inherit;font:inherit;font-weight:600;cursor:pointer;}
+.fx-more-btn:hover:not(:disabled){border-color:#0ea5e9;color:#0284c7;}
+.fx-more-btn:disabled{opacity:.6;cursor:default;}
+.fx-more-txt{font-size:12.5px;color:var(--muted,#6b7280);}
+body.dark .fx-more-btn{background:#1f2937;border-color:#3f3f46;}
+body.dark .fx-more-btn:hover:not(:disabled){border-color:#38bdf8;color:#7dd3fc;}
+
+/* ===== ช่อง "ปัญหาที่พบ / การแก้ใข" รายข้อ (4 ก.ย. 2026) =====
+ * ตรงกับ 2 คอลัมน์ในตารางท้ายใบจริง — กรอกที่ข้อเลย ค่าที่ได้จึงตรงข้อ
+ * เดิมบังคับให้ไปพิมพ์รวมกันใน "บันทึกเพิ่มเติม" ซึ่งเป็นก้อนเดียวทั้งใบ ไม่ผูกกับข้อ
+ * กางเฉพาะข้อที่ผิดจริง (ติ๊ก X / ค่าหลุดเกณฑ์ / ติ๊กเปลี่ยน Pin แล้ว) — ดู syncItemProblem() */
+.fx-prob{margin-top:8px;padding:9px 11px;border-radius:8px;
+  border:1px solid #f59e0b;background:rgba(245,158,11,.07);
+  display:flex;flex-direction:column;gap:7px;}
+/* ⚠ ต้องเขียนเป็น .fx-prob .fx-prob-f (specificity 0,2,0) — ใบนี้มีกฎ label เดิมอยู่แล้ว
+ * ที่ตั้ง display:block + margin-top ให้ label ตัวที่สอง ถ้าเขียนคลาสเดียวจะแพ้
+ * แล้วช่อง "การแก้ใข" จะถูกดันต่ำกว่า "ปัญหาที่พบ" 12px (เจอตอนดูจอจริง 4 ก.ย. 2026) */
+.fx-prob .fx-prob-f{display:flex;flex-direction:column;gap:3px;margin:0;}
+.fx-prob .fx-prob-f > span{font-size:11.5px;font-weight:700;color:#92400e;letter-spacing:.01em;}
+.fx-prob .fx-prob-f input{width:100%;padding:7px 9px;border-radius:7px;font:inherit;font-size:13.5px;
+  border:1px solid var(--line,#d1d5db);background:var(--card,#fff);color:inherit;}
+.fx-prob .fx-prob-f input:focus{outline:none;border-color:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.15);}
+.fx-prob .fx-prob-f input::placeholder{color:var(--muted,#9ca3af);font-size:13px;}
+body.dark .fx-prob{border-color:#a16207;background:rgba(252,211,77,.08);}
+body.dark .fx-prob .fx-prob-f > span{color:#fcd34d;}
+body.dark .fx-prob .fx-prob-f input{background:#111827;border-color:#3f3f46;}
+body.dark .fx-prob .fx-prob-f input:focus{border-color:#fbbf24;box-shadow:0 0 0 3px rgba(251,191,36,.18);}
+/* ⚠ ตั้งแต่ 7 ก.ย. 2026 กล่องนี้มีหลายชั้น (สองช่อง + ติ๊กแก้เสร็จ + กล้องหลังแก้)
+ * ตัว .fx-prob จึงต้องเป็น column เสมอ ที่กลายเป็น row ตอนจอกว้างคือ .fx-prob-row ข้างใน
+ * ถ้าเผลอใส่ row ที่ .fx-prob เหมือนเดิม กล้องหลังแก้จะไปต่อท้ายช่องข้อความแทนที่จะอยู่บรรทัดใหม่ */
+.fx-prob-row{display:flex;flex-direction:column;gap:7px;}
+@media (min-width:560px){
+  .fx-prob-row{flex-direction:row;gap:10px;align-items:flex-start;}
+  .fx-prob .fx-prob-f{flex:1 1 0;min-width:0;}
+}
+
+/* ===== ติ๊ก "แก้เสร็จแล้ว" + กล้องรูปหลังแก้ไข (7 ก.ย. 2026) =====
+ * ติ๊กแล้วทำ 2 อย่าง: บังคับรูปหลังแก้ + ลงวันที่ในช่อง "วันที่แก้ใขเสร็จ" ของใบจริง */
+.fx-prob .fx-done-tg{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0;cursor:pointer;}
+.fx-done-tg input{width:17px;height:17px;accent-color:#16a34a;cursor:pointer;flex:none;}
+.fx-done-tg > span{font-size:12.5px;font-weight:800;color:#15803d;}
+.fx-done-hint{font-size:11px;font-style:normal;color:var(--muted,#6b7280);flex:1 1 100%;line-height:1.4;}
+.fx-after{border-top:1px dashed rgba(245,158,11,.5);padding-top:7px;}
+.fx-shot-lbl{font-size:11.5px;font-weight:700;color:#92400e;margin-bottom:2px;}
+.fx-before-lbl{margin-top:6px;}
+.fx-after-need .fx-shot-lbl{color:#b91c1c;}
+body.dark .fx-done-tg > span{color:#4ade80;}
+body.dark .fx-shot-lbl{color:#fcd34d;}
+body.dark .fx-after{border-top-color:#a16207;}
+body.dark .fx-after-need .fx-shot-lbl{color:#fca5a5;}
+
+/* ===== สรุปข้อที่ผิดปกติ เหนือช่อง "บันทึกเพิ่มเติม" (7 ก.ย. 2026) =====
+ * ดึงของที่กรอกไว้ที่แต่ละข้อมาโชว์อย่างเดียว — อ่านได้ แก้ไม่ได้ตรงนี้ (กดแล้วเด้งไปที่ข้อ)
+ * ⚠ รูปในนี้คือ "รูปที่ช่างถ่าย" จึงต้องเป็นกรอบส้มแบบ .shot-thumb
+ *   ห้ามยืม .chk-item-imgs (กรอบเทา) มาใช้ เพราะนั่นคือหน้าตาของ "รูปคู่มือ" คนละเรื่องกัน */
+.fx-note-sum{margin:6px 0 8px;padding:9px 11px;border-radius:9px;
+  border:1px solid #f59e0b;background:rgba(245,158,11,.07);}
+.fx-sum-h{font-size:12px;font-weight:800;color:#92400e;line-height:1.4;margin-bottom:6px;}
+.fx-sum-h span{font-weight:500;}
+.fx-sum-it{padding:7px 9px;border-radius:7px;background:var(--card,#fff);
+  border:1px solid var(--line,#e5e7eb);cursor:pointer;}
+.fx-sum-it + .fx-sum-it{margin-top:6px;}
+.fx-sum-it:hover{border-color:#f59e0b;}
+.fx-sum-k{font-size:12.5px;font-weight:800;margin-bottom:3px;}
+.fx-sum-l{font-size:12px;line-height:1.5;word-break:break-word;}
+.fx-sum-l b{font-weight:700;color:var(--muted,#6b7280);margin-right:5px;}
+.fx-sum-miss{color:#b45309;font-style:normal;font-weight:600;}
+.fx-sum-imgs{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap;}
+.fx-sum-imgs img{width:44px;height:44px;object-fit:cover;border-radius:7px;
+  border:2px solid #f59e0b;display:block;cursor:zoom-in;}
+.fx-sum-imgs img:hover{opacity:.85;}
+body.dark .fx-note-sum{border-color:#a16207;background:#2a2213;}
+body.dark .fx-sum-h{color:#fcd34d;}
+body.dark .fx-sum-it{background:#1a2332;border-color:#3f3f46;}
+body.dark .fx-sum-miss{color:#fbbf24;}
+
+/* คู่ "ก่อนแก้ / หลังแก้" ในสรุป (7 ก.ย. 2026) — จอแคบซ้อนลงมา จอกว้างอยู่ข้างกัน */
+.fx-sum-pair{display:flex;flex-direction:column;gap:7px;margin-top:5px;}
+.fx-sum-side-h{font-size:11px;font-weight:700;color:var(--muted,#6b7280);margin-bottom:3px;}
+@media (min-width:480px){
+  .fx-sum-pair{flex-direction:row;gap:14px;align-items:flex-start;}
+  .fx-sum-side{flex:1 1 0;min-width:0;}
+}
+.fx-sum-done{font-size:11px;font-weight:800;color:#15803d;white-space:nowrap;}
+body.dark .fx-sum-done{color:#4ade80;}
+
+/* ปุ่มสลับภาษา TH|EN ในแถวหัว (7 ก.ย. 2026) — .lang-switch จัดหน้าตาตัวเองมาแล้ว
+ * ที่ต้องเติมคือกันไม่ให้ .filters ยืดมันเต็มความสูงแถว */
+.fx-lang{display:inline-flex;align-items:center;flex:none;}
+
+/* ===== ข้อที่ผิดปกติ ย้อมทั้งข้อ (7 ก.ย. 2026) =====
+ * หน้างานสั่ง: "กดผิดปกติในตอนเช็คให้เป็นสีแดงด้วย เดี๋ยวงง"
+ * เดิมมีแค่ปุ่ม X ที่แดง ตัวข้อยังเขียวเหมือนข้อปกติ เพราะ .pm-item-done ย้อมเขียว
+ * ให้ทุกข้อที่ "กรอกแล้ว" — เลื่อนผ่านเร็ว ๆ แยกไม่ออกเลยว่าข้อไหนผิด
+ *
+ * ⚠ ต้องอยู่ "หลัง" .pm-item2.pm-item-done ของ style.css ซึ่ง specificity เท่ากันเป๊ะ (0,2,0)
+ *   fixture.css ถูกโหลดทีหลังจึงชนะ — ถ้าวันหลังสลับลำดับ <link> สีเขียวจะกลับมาทับทันที
+ * ⚠ ใช้ inset box-shadow ทำแถบซ้าย ไม่ใช่ border-left:4px — ไม่งั้นเนื้อในขยับ 3px
+ *   เฉพาะข้อที่ผิด แล้วทั้งใบดูเหลื่อมกันเป็นฟันปลา */
+.pm-item2.fx-item-ng{background:#fef2f2;border-color:#fca5a5;box-shadow:inset 3px 0 0 #dc2626;}
+.pm-item2.fx-item-ng .pm-item2-name{color:#b91c1c;}
+/* เหลือง = ถึงคิวเปลี่ยน / เปลี่ยน Pin แล้ว — ยังไม่ถึงขั้น "ผิดปกติ" */
+.pm-item2.fx-item-bad:not(.fx-item-ng){background:#fffbeb;border-color:#fcd34d;box-shadow:inset 3px 0 0 #f59e0b;}
+.pm-item2.fx-item-bad:not(.fx-item-ng) .pm-item2-name{color:#92400e;}
+/* ธีมมืด: ใช้สีทึบเสมอ และต้องเข้มพอให้ต่างจากพื้นการ์ดปกติชัด ๆ (ดู public/CLAUDE.md) */
+body.dark .pm-item2.fx-item-ng{background:#3d151a;border-color:#b91c1c;box-shadow:inset 3px 0 0 #f87171;}
+body.dark .pm-item2.fx-item-ng .pm-item2-name{color:#fca5a5;}
+body.dark .pm-item2.fx-item-bad:not(.fx-item-ng){background:#33260d;border-color:#a16207;box-shadow:inset 3px 0 0 #f59e0b;}
+body.dark .pm-item2.fx-item-bad:not(.fx-item-ng) .pm-item2-name{color:#fcd34d;}
+
+/* ---------- เลขที่ค้างมาจากเดือนก่อน (7 ก.ย. 2026) ----------
+ * Probe Pin นับสะสม — โชว์เลขล่าสุดค้างไว้ทุกเดือนจนกว่าจะติ๊กเปลี่ยน Pin
+ * สีตามเกณฑ์ของเลขนั้นเอง (เขียว/เหลือง/แดง) จะได้รู้ตั้งแต่ยังไม่กรอกว่าใกล้ถึงคิวหรือยัง */
+.fx-carry{margin-top:6px;font-size:12px;font-weight:600;color:#475569;display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+.fx-carry b.fx-carry-v{font-size:15px;font-weight:800;color:#0f172a;background:#e2e8f0;border-radius:6px;
+  padding:1px 8px;cursor:pointer;border:1px solid #cbd5e1;}
+.fx-carry b.fx-carry-v:hover{background:#cbd5e1;}
+.fx-carry-when{color:#64748b;font-weight:500;}
+.fx-carry-repl{color:#15803d;font-weight:700;}
+.fx-carry-ok b.fx-carry-v{background:#dcfce7;border-color:#86efac;color:#166534;}
+.fx-carry-warn b.fx-carry-v{background:#fef3c7;border-color:#fcd34d;color:#92400e;}
+.fx-carry-ng b.fx-carry-v{background:#fee2e2;border-color:#fca5a5;color:#991b1b;}
+body.dark .fx-carry{color:#94a3b8;}
+body.dark .fx-carry b.fx-carry-v{background:#334155;border-color:#475569;color:#e2e8f0;}
+body.dark .fx-carry b.fx-carry-v:hover{background:#475569;}
+body.dark .fx-carry-when{color:#94a3b8;}
+body.dark .fx-carry-repl{color:#4ade80;}
+body.dark .fx-carry-ok b.fx-carry-v{background:#14532d;border-color:#166534;color:#bbf7d0;}
+body.dark .fx-carry-warn b.fx-carry-v{background:#422006;border-color:#a16207;color:#fde68a;}
+body.dark .fx-carry-ng b.fx-carry-v{background:#450a0a;border-color:#b91c1c;color:#fecaca;}
+
+/* ---------- PROBE PIN บนการ์ด + ป้าย FIXTURE No. (7 ก.ย. 2026) ----------
+ * หน้างานสั่ง: เห็นเลข Probe Pin ตั้งแต่หน้ารายการ ไม่ต้องเปิดใบทีละตัว
+ * และให้มีคำว่า FIXTURE No. นำหน้าเลข fixture เหมือนในใบ Excel */
+/* ป้ายอยู่บรรทัดเดียวกับเลข อ่านเป็นประโยคเดียว "FIXTURE No. 1171" เหมือนในใบ Excel
+ * (เดิมขึ้นบรรทัดของตัวเอง กินที่ไปอีกบรรทัดโดยไม่ได้บอกอะไรเพิ่ม เพราะทุกการ์ดเขียนเหมือนกันหมด) */
+.fx-card-nolbl{font-size:10px;font-weight:700;font-style:normal;letter-spacing:.4px;
+  color:var(--muted,#94a3b8);text-transform:uppercase;margin-right:5px;}
+.fx-card-pin{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px;margin:0 0 8px;
+  font-size:10px;font-weight:800;letter-spacing:.4px;color:#64748b;text-transform:uppercase;}
+.fx-card-pin b{font-size:15px;font-weight:800;letter-spacing:0;color:#0f172a;}
+.fx-card-pin i{font-size:10.5px;font-weight:600;font-style:normal;letter-spacing:0;
+  text-transform:none;color:#94a3b8;}
+/* เพดานของเกณฑ์ที่ต่อท้ายเลขนับสะสม "50,000/100,000" (10 ก.ย. 2026)
+ * ต้องเบากว่าตัวเลขจริงชัด ๆ — ตัวที่คนต้องอ่านคือเลขซ้าย เพดานเป็นแค่ที่อ้างอิง
+ * และ **ไม่รับสีสถานะ** (.pin-ok/.pin-warn/.pin-ng ทาสีเฉพาะ b) เพราะเพดานไม่ได้
+ * เปลี่ยนตามสถานะ ถ้าทาสีด้วยจะดูเหมือนทั้งก้อนเป็นค่าที่วัดได้ */
+.fx-card-pin .fx-pin-max{font-size:12px;font-weight:700;}
+.fx-card-pin.pin-ok b{color:#15803d;}
+.fx-card-pin.pin-warn b{color:#b45309;}
+.fx-card-pin.pin-ng b{color:#b91c1c;}
+body.dark .fx-card-nolbl{color:#64748b;}
+body.dark .fx-card-pin{color:#94a3b8;}
+body.dark .fx-card-pin b{color:#e2e8f0;}
+body.dark .fx-card-pin i{color:#64748b;}
+body.dark .fx-card-pin.pin-ok b{color:#4ade80;}
+body.dark .fx-card-pin.pin-warn b{color:#fcd34d;}
+body.dark .fx-card-pin.pin-ng b{color:#fca5a5;}
+
+/* ===== ปุ่มออกจากระบบในหัวหน้า (หน้างานสั่ง 11 ก.ย. 2026) =====
+ * หน้านี้ไม่มี sidebar เหมือน index/spare ปุ่ม .logout-btn เดิมจึงไม่มีที่อยู่
+ * คนหน้างานที่ใช้เครื่องรวมกันเลยออกจากบัญชีตัวเองไม่ได้ ต้องไปออกที่หน้าอื่นแล้วย้อนกลับมา
+ * ⚠ ไม่ทำเป็นปุ่มแดงเต็ม — มันอยู่แถวเดียวกับ EXPORT ที่กดทุกวัน แดงจัดจะดึงตาไปผิดปุ่ม
+ *   ใช้ขอบ/ตัวอักษรแดงอ่อน แล้วค่อยแดงเต็มตอนเอาเมาส์ไปชี้ */
+.fx-logout{border-color:#fecaca;color:#b91c1c;}
+.fx-logout:hover{background:#fee2e2;border-color:#f87171;color:#991b1b;}
+/* ชื่อคนที่ล็อกอินอยู่ — เครื่องหน้างานใช้ร่วมกันหลายคน ต้องเห็นว่ากำลังกรอกในนามใคร */
+.fx-me{font-weight:700;color:#334155;}
+body.dark .fx-logout{border-color:#7f1d1d;color:#fca5a5;}
+body.dark .fx-logout:hover{background:#450a0a;border-color:#b91c1c;color:#fecaca;}
+body.dark .fx-me{color:#cbd5e1;}
+/* จอแคบ: เหลือแต่ไอคอน ไม่งั้นแถวหัวขึ้นบรรทัดใหม่จนดันเนื้อหาลงไป */
+@media (max-width:560px){
+  .fx-me{display:none;}
+  .fx-logout{font-size:0;padding-left:10px;padding-right:10px;}
+  .fx-logout::after{content:"\23CF";font-size:15px;}
+}
+
+/* 🛠️ Fixture & รายการเช็ค (5 พ.ย. 2026) — โครงหลักใช้ cl-* ของ style.css เหมือนหน้าแก้รายการของ Daily */
+.fe-q{margin:4px 0 8px;}
+.fe-pick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;max-height:132px;overflow:auto;}
+.fe-pick-b{border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:8px;padding:6px 10px;font-size:12.5px;font-family:inherit;cursor:pointer;}
+.fe-pick-b.on{border-color:#2563eb;background:#eff6ff;color:#1d4ed8;}
+.fe-head{display:flex;flex-direction:column;gap:8px;margin:0 0 8px;}
+.fe-head .cl-new-t{margin:0;}
+.fe-sub{margin-left:8px;font-weight:500;font-size:12px;color:#64748b;}
+.fe-name-l{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#475569;}
+.cl-row.fe-off{opacity:.62;}
+#fxEditView .cl-editor{max-height:none;overflow:visible;}
+body.dark .fe-pick-b{background:#232f42;border-color:#2c3849;color:#e5eaf2;}
+body.dark .fe-pick-b.on{background:#172554;border-color:#3b82f6;color:#bfdbfe;}
+body.dark .fe-sub,body.dark .fe-name-l{color:#94a3b8;}

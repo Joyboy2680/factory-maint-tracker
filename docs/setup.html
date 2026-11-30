@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Setup Requisition — ใบขอ Setup</title>
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="admin.css" />
+<link rel="stylesheet" href="sx-kit.css" />
+<!-- หน้าตาแบบ Line Stop (ls-*) ใช้ไฟล์เดียวกับ /linestop — 5 ต.ค. 2026 · setup.css มาทีหลังเพื่อทับได้ -->
+<link rel="stylesheet" href="linestop.css" />
+<link rel="stylesheet" href="setup.css" />
+<link rel="stylesheet" href="i18n.css" />
+<script src="nosave.js"></script>
+<!-- คำแปลอังกฤษ 300 KB โหลดเฉพาะตอนใช้ภาษาอังกฤษ (30 ก.ย. 2026) — เดิมโหลดทุกหน้าแม้ใช้ภาษาไทย
+     ⚠ ต้องเป็น document.write (ไม่ใช่ async) — i18n.js/I18N.auto() ข้างล่างต้องได้ I18N_DICT ก่อนเริ่มแปล
+     กติกาเลือกภาษาต้องตรงกับ pickLang() ใน i18n.js: ?lang= มาก่อน แล้วค่อย localStorage.dcm_lang -->
+<script>try{var _l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("dcm_lang");if(_l==="en")document.write("<script src=\"/i18n-dict.js\"><\/script>");}catch(e){}</script>
+<script src="i18n.js"></script>
+<script>I18N.auto();</script>
+</head>
+<body>
+<!-- ใบขอ Setup (Setup Requisition) — 22 ก.ย. 2026
+     หน้างาน: "ทำใบเช็คออนไลน์ให้ Production … Production กดแล้ว engineer ในพื้นที่นั้นรู้ และง่ายต่อ Production …
+              model ถ้าใส่ก็ให้เก็บจำไว้ … สแกนในคอมก็ได้หรือโทรศัพท์ก็ได้ … อะไร Production ต้องกรอกก็เก็บไว้"
+     ⚠ Production ใช้ได้เลยไม่ต้องล็อกอิน — ล็อกอินเฉพาะงานของช่าง (รับงาน/กรอกผล) และ ENG (อนุมัติ)
+       จอล็อกอินจึงเป็น "หน้าต่างลอย" ไม่ใช่ด่านหน้าเหมือนหน้าอื่น
+     ข้อในใบมาจาก zones/AUTOMATION/setup_forms.json (ถอดจากใบจริง) · ดู docs/setup-requisition.md -->
+
+<!-- ====== เข้าสู่ระบบ (เฉพาะช่าง / ENG) ====== -->
+<div id="loginScreen" class="login-screen su-login hidden"><div data-lang-switch class="login-lang"></div>
+  <div class="login-card">
+    <button type="button" id="loginClose" class="su-login-x" title="ปิด">✕</button>
+    <div class="login-logo">🔀</div>
+    <h1>Setup Requisition</h1>
+    <div id="loginBox">
+      <p class="login-sub">เข้าสู่ระบบสำหรับ <b>ช่าง / Engineer / Production</b><br>Production ต้องเข้าสู่ระบบก่อนขอ Setup (ยังไม่มีบัญชี กดสมัครด้านล่าง แล้วรอหัวหน้าอนุมัติ)</p>
+      <label for="loginName">ชื่อผู้ใช้งาน</label>
+      <input id="loginName" type="text" placeholder="ชื่อผู้ใช้" autocomplete="username" />
+      <label for="loginPass">รหัสผ่าน</label>
+      <input id="loginPass" type="password" placeholder="ใส่รหัสผ่าน" autocomplete="current-password" />
+      <button id="loginBtn">เข้าสู่ระบบ</button>
+      <div id="loginErr" class="login-err"></div>
+      <button type="button" id="prodRegOpen" class="link-btn su-prod-reg-open">🏭 สมัครบัญชี Production</button>
+    </div>
+    <!-- สมัครบัญชีฝ่ายผลิต (23 ต.ค. 2026) — รอ SENIOR / LEADER ของ Production พื้นที่นี้อนุมัติ · server: POST /api/auth/register dept:"PROD"
+         ⚠ ต้องมีช่องชื่อจริง (#regReal) — register บังคับตั้งแต่ 11 ก.ย. 2026 ยกเว้นเลขพนักงานที่มีใน Name_List -->
+    <div id="regBox" hidden>
+      <p class="login-sub">สมัครบัญชี <b>Production</b><br>ใช้เลขพนักงานเป็นชื่อผู้ใช้ · รอ SENIOR / LEADER ของ Production อนุมัติ</p>
+      <label for="regName">เลขพนักงาน</label>
+      <input id="regName" type="text" placeholder="เช่น 015560" autocomplete="username" />
+      <label for="regReal">ชื่อจริง</label>
+      <input id="regReal" type="text" placeholder="ชื่อต้น ไม่ต้องใส่นามสกุล (มีในทะเบียนแล้วเว้นได้)" maxlength="30" />
+      <label for="regPass">ตั้งรหัสผ่าน</label>
+      <input id="regPass" type="password" placeholder="รหัสผ่าน" autocomplete="new-password" />
+      <button id="registerBtn">สมัคร</button>
+      <div id="regErr" class="login-err"></div>
+      <button type="button" id="regBack" class="link-btn">← กลับไปเข้าสู่ระบบ</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== App ====== -->
+<div id="app" class="app">
+  <aside class="sidebar su-side">
+    <div class="brand">
+      <span class="brand-icon">🔀</span>
+      <span class="brand-text">Setup<br/>Requisition</span>
+      <button class="menu-toggle" id="menuToggle">☰<span id="menuDot" class="menu-badge" hidden>0</span></button>
+    </div>
+    <nav class="nav">
+      <button class="nav-close" id="navClose" type="button">✕</button>
+      <!-- 30 ต.ค. 2026 หน้างาน: "จัดแต่งทางซ้ายให้เป็นหมวดๆ สวยๆ ด้วย เดี๋ยวเยอะแล้วรก" — หมวด .nav-sec ท่าเดียวกับหน้า Daily -->
+      <div class="nav-sec">งานวันนี้</div>
+      <button class="nav-item active" data-view="board"><span class="nav-ic">📋</span> งาน Setup <b id="navPendN" class="nav-badge" hidden>0</b></button>
+      <div class="nav-sec">ดูย้อนหลัง</div>
+      <button class="nav-item" data-view="cal"><span class="nav-ic">📅</span> ปฏิทินรุ่น</button>
+      <button class="nav-item" data-view="mlist"><span class="nav-ic">🗂️</span> รายการรุ่น</button>
+      <button class="nav-item" data-view="history"><span class="nav-ic">📚</span> ประวัติใบ Setup</button>
+      <div class="nav-sec">ข้อมูล · ตั้งค่า</div>
+      <button class="nav-item" data-view="models"><span class="nav-ic">🏷️</span> รุ่นที่จำไว้</button>
+      <!-- ตั้งผู้รับแจ้งเตือน (เมล / Teams) — โชว์เฉพาะหัวหน้า/ผู้ดูแล (applyUser) · แก้ได้เฉพาะผู้ดูแล (server) -->
+      <button class="nav-item" data-view="notify" id="navNotify" hidden><span class="nav-ic">🔔</span> แจ้งเตือน</button>
+      <!-- คน Production — SENIOR / LEADER ของ Production + ผู้ดูแลระบบ (23 ต.ค. 2026) -->
+      <button class="nav-item" data-view="prod" id="navProd" hidden><span class="nav-ic">👥</span> คน Production <b id="navProdN" class="nav-badge" hidden>0</b></button>
+      <div class="nav-sec nav-sec-gap"></div>
+      <a class="nav-item" id="homeLink" href="index.html"><span class="nav-ic">🏠</span> กลับหน้าหลัก</a>
+    </nav>
+    <div class="sidebar-foot">
+      <div data-lang-switch></div>
+      <div class="user-chip"><span class="user-dot"></span>
+        <div><div id="sideName" class="user-name">Production</div><div id="sideIP" class="user-ip">ไม่ได้เข้าสู่ระบบ</div></div>
+        <button id="themeToggle" class="theme-toggle" title="สลับธีมสว่าง/มืด">🌙</button>
+      </div>
+      <!-- 26 ต.ค. 2026: เดิม "(ช่าง / ENG)" — Production ก็ล็อกอินที่ปุ่มนี้ (หน้างาน: "production ไม่ได้เข้าสู่ระบบในหน้า Production หรอ") -->
+      <button id="loginOpen" class="logout-btn su-login-btn">🔑 เข้าสู่ระบบ (ช่าง / ENG / Production)</button>
+      <button id="logoutBtn" class="logout-btn hidden">ออกจากระบบ</button>
+    </div>
+  </aside>
+  <div id="navOverlay" class="nav-overlay"></div>
+
+  <main class="content">
+    <!-- ===== งาน Setup (หน้าแรก) ===== -->
+    <section id="view-board" class="view">
+      <!-- พื้นที่ที่ยังขอ Setup ไม่ได้ (18 พ.ย. 2026) — renderWait() ใน setup.js · ของอื่นในหน้านี้ซ่อนด้วย body.su-wait-on -->
+      <div class="su-wait" id="suWait" role="status"></div>
+      <!-- 5 ต.ค. 2026 — หน้างาน "ทำแบบ Line Stop … แค่แบ่งส่วน Engineer กับ Production · มันยากในการใช้ Line Stop ดูง่าย"
+           หน้าตาเดียวกับ /linestop (คลาส ls-* ของ linestop.css): ตัวกรองเครื่อง · ตัวเลขสรุป · ปุ่มขอ · รายการใบ
+           (เดิม = การ์ดเครื่องที่สแกนรุ่นลงในการ์ด — ถอดแล้ว ขอเปลี่ยนรุ่นที่ปุ่ม ＋ แทน) -->
+      <div class="ls-bar"><div class="ls-lines ls-mcf" id="suFilter" role="tablist"></div></div>
+      <!-- สถานะช่างจากปุ่มหน้างาน (บอร์ด ESP32 — esp32/README.md · 16 ต.ค. 2026) ไม่เคยมีบอร์ดส่งมา = ซ่อน -->
+      <div class="su-model-alarm" id="suModelAlarm" role="alert" hidden></div>
+      <div class="su-tech" id="suTech" role="status" hidden></div>
+      <div class="ls-status" id="suStatus"></div>
+      <div class="ls-sum" id="suSum"></div>
+      <div class="ls-tools">
+        <label class="ls-only"><input type="checkbox" id="suOnlyOpen" /> <span>เฉพาะใบที่ยังไม่จบ</span></label>
+        <button type="button" class="btn-primary ls-add" id="suAdd">＋ ขอเปลี่ยนรุ่น (Change Model)</button>
+      </div>
+      <div id="suList" class="ls-list"></div>
+    </section>
+
+    <!-- ===== ปฏิทินรุ่น (30 ต.ค. 2026 — หน้างาน: "ทำให้มีปฏิทินได้ไหม จะได้รู้ว่าวันนี้รัน MODEL อะไรไปบ้าง")
+         ช่วงผลิต = Production ตรวจรับ → จบการผลิต · โครงปฏิทินยืม .cal-* ของหน้า Daily (style.css) · กดวัน = รายการของวันนั้นข้างล่าง ===== -->
+    <section id="view-cal" class="view hidden">
+      <div class="page-head">
+        <div class="cal-nav">
+          <button type="button" id="scPrev" class="cal-btn" title="เดือนก่อน">‹</button>
+          <button type="button" id="scNext" class="cal-btn" title="เดือนถัดไป">›</button>
+          <button type="button" id="scToday" class="cal-btn cal-today">วันนี้</button>
+          <h2 id="scTitle">—</h2>
+        </div>
+        <div class="filters">
+          <select id="scMachine"><option value="">ทุกเครื่อง</option></select>
+          <button type="button" id="scExport" class="btn-export">⬇ โหลดไฟล์</button>
+        </div>
+      </div>
+      <div class="su-cal-wrap">
+        <div class="calendar">
+          <div class="cal-weekdays">
+            <div class="wd sun">อาทิตย์</div><div class="wd">จันทร์</div><div class="wd">อังคาร</div>
+            <div class="wd">พุธ</div><div class="wd">พฤหัส</div><div class="wd">ศุกร์</div><div class="wd sat">เสาร์</div>
+          </div>
+          <div id="scGrid" class="cal-grid"></div>
+        </div>
+        <div class="su-day" id="scDay"></div>
+      </div>
+    </section>
+
+    <!-- ===== รายการรุ่น (30 ต.ค. 2026 — หน้างาน: "คล้ายๆ รายการใน DAILY แต่เป็น MODEL แทน แล้วจะได้โหลดไฟล์ได้ว่าจะโหลดรายเดือนหรือวัน")
+         ชั้นเดียวกับรายการทั้งหมดของ Daily: การ์ดเดือน → การ์ดรุ่น → ตารางเครื่อง × วัน + รายการใบ Setup ของรุ่นนั้น (renderMList ใน setup.js) ===== -->
+    <section id="view-mlist" class="view hidden">
+      <div class="page-head">
+        <h2>🗂️ รายการรุ่น</h2>
+        <div class="filters">
+          <input type="search" id="mlQ" class="su-ml-q" placeholder="🔍 ค้นรุ่น / PCB / ลูกค้า" />
+          <select id="mlMachine"><option value="">ทุกเครื่อง</option></select>
+          <select id="mlYear"></select>
+          <select id="mlMonth"><option value="0">ทั้งปี</option></select>
+          <button type="button" id="mlExport" class="btn-export">⬇ โหลดไฟล์</button>
+        </div>
+      </div>
+      <div id="mlBody"></div>
+    </section>
+
+    <!-- ===== ประวัติ ===== -->
+    <section id="view-history" class="view hidden">
+      <div class="page-head">
+        <h2>📚 ประวัติใบขอ Setup</h2>
+        <div class="filters">
+          <input type="date" id="hFrom" title="ตั้งแต่วันที่" />
+          <span class="f-sep">ถึง</span>
+          <input type="date" id="hTo" title="ถึงวันที่" />
+          <select id="hMachine"><option value="">ทุกเครื่อง</option></select>
+        </div>
+      </div>
+      <input type="search" id="hSearch" class="sx-search" placeholder="🔍 ค้นรุ่น / PCB / ลูกค้า / ชื่อคน" />
+      <div id="hList" class="sx-cards"></div>
+    </section>
+
+    <!-- ===== รุ่นที่จำไว้ ===== -->
+    <section id="view-models" class="view hidden">
+      <div class="page-head"><h2>🏷️ รุ่นที่ระบบจำไว้</h2></div>
+      <p class="su-hint">ทุกครั้งที่ขอ Setup ระบบจำ <b>รุ่น → PCB name / Customer</b> ไว้ และจำ <b>Fixture / Program / Rev.</b> ที่ช่างใช้กับรุ่นนั้นแยกตามชนิดเครื่อง
+        — ครั้งหน้าพิมพ์หรือสแกนรุ่นเดิม ช่องที่เหลือขึ้นให้เอง · รุ่นที่พิมพ์ผิด หัวหน้ากดลบได้</p>
+      <input type="search" id="mSearch" class="sx-search" placeholder="🔍 ค้นรุ่น / PCB / ลูกค้า" />
+      <div id="mList" class="su-models"></div>
+    </section>
+
+    <!-- ===== คน Production (23 ต.ค. 2026) — "015560 เป็น SENIOR สามารถให้ยศได้ตาม ZONE คล้ายๆ ENGINEER"
+         SENIOR อนุมัติคนใหม่เป็น MEMBER · LEADER ตั้งได้ทุกยศ · เฉพาะพื้นที่ตัวเอง · server: /api/prod/users ===== -->
+    <section id="view-prod" class="view hidden">
+      <div class="page-head"><h2>👥 คน Production</h2></div>
+      <p class="su-hint">คนที่สมัครบัญชี Production ของพื้นที่ที่คุณดูแล — <b>SENIOR</b> อนุมัติเป็น MEMBER ได้ · <b>LEADER</b> ตั้งได้ทุกยศ
+        (MEMBER &lt; SENIOR &lt; LEADER) · บัญชี Production ใช้ได้เฉพาะงานของ Production + ถามข้อมูล · ลบบัญชี / รีเซ็ตรหัส = ผู้ดูแลระบบ</p>
+      <div id="prodList" class="su-prod-list"></div>
+    </section>
+
+    <!-- ===== แจ้งเตือนเข้ามือถือ (22 ก.ย. 2026) — "จะทำยังไงให้ Engineer รู้ คือต้องนั่งหน้าคอมตลอดอ่ะสิ" ===== -->
+    <section id="view-notify" class="view hidden">
+      <div class="page-head"><h2>แจ้งเตือนเข้ามือถือ</h2></div>
+      <p class="su-hint">ช่างไม่ต้องนั่งเฝ้าจอ — เมื่อ Production ขอ Setup ระบบส่ง <b>อีเมล</b> และ/หรือ <b>ข้อความ Teams</b> ไปที่มือถือทันที
+        กดลิงก์ในข้อความแล้วเปิดใบนั้นได้เลย (มือถือต้องต่อ Wi-Fi ของโรงงาน)</p>
+      <form class="su-nf" id="nfForm" autocomplete="off" onsubmit="return false">
+        <label class="su-nf-on"><input type="checkbox" id="nfOn" /> <span>เปิดการแจ้งเตือนของพื้นที่นี้</span></label>
+        <label class="su-nf-f"><b>อีเมลช่าง</b><small>ได้เมื่อ Production ขอ Setup และเมื่อจบการผลิต (รอเช็คหลังใช้งาน)</small>
+          <textarea id="nfEng" name="setup-notify-eng" rows="2" placeholder="tech1@company.com, tech2@company.com"></textarea></label>
+        <label class="su-nf-f"><b>อีเมล Production</b><small>ได้เมื่อช่าง Setup เสร็จ (เริ่มผลิตอัตโนมัติ)</small>
+          <textarea id="nfProd" name="setup-notify-prod" rows="2" placeholder="line-leader@company.com"></textarea></label>
+        <label class="su-nf-f"><b>ลิงก์ Teams (ไม่บังคับ)</b>
+          <small>ในแอป Teams: ช่องทีม → ⋯ → Workflows → "Post to a channel when a webhook request is received" → คัดลอกลิงก์มาวาง · ทั้งช่างและ Production เห็นในช่องนี้</small>
+          <input type="url" id="nfTeams" name="setup-notify-teams" placeholder="https://…" /></label>
+        <div id="nfWarn" class="su-nf-warn hidden"></div>
+        <div class="su-nf-btns"><button type="button" id="nfSave" class="btn-primary">บันทึก</button>
+          <button type="button" id="nfTest" class="btn-ghost">ส่งข้อความทดสอบ</button><span id="nfMsg" class="su-nf-msg"></span></div>
+      </form>
+      <h3 class="su-nf-h">ส่งล่าสุด</h3>
+      <div id="nfLog" class="su-nf-log"></div>
+    </section>
+  </main>
+</div>
+
+<!-- ใบขอ Setup แบบหน้าต่างเด้ง (#reqModal) ถอดออกแล้ว 22 ก.ย. 2026 — ขอ Setup = สแกนลงช่องในการ์ดเครื่อง (setup.js qStep) -->
+
+<!-- ====== ใบเดียวสองส่วน (5 ต.ค. 2026 แบบ Line Stop): บน 🏭 Production (ขอเปลี่ยนรุ่น / ตรวจรับ / จบการผลิต)
+     ล่าง 🔧 Engineer (รับงาน / FOR ENGINEER + ตรวจก่อน-หลังใช้งาน + Set up check) — openNew() / openEng() ใน setup.js ====== -->
+<div id="engModal" class="modal hidden">
+  <div class="modal-card modal-wide sx-form su-eng">
+    <div class="modal-head">
+      <div><h3 id="enTitle">ใบ Setup</h3><div id="enSub" class="su-sub"></div></div>
+      <button class="modal-x" data-close="engModal">✕</button>
+    </div>
+    <div class="modal-body" id="enBody"></div>
+    <div class="modal-foot sx-foot" id="enFoot"></div>
+  </div>
+</div>
+
+<!-- โหลดไฟล์รายวัน / รายเดือน (30 ต.ค. 2026) — สรุปรุ่นไฟล์เดียว (.csv) และ/หรือ ใบ Setup จริง (Excel ทีละใบ) · openExport() ใน setup.js -->
+<div id="xpModal" class="modal hidden">
+  <div class="modal-card sx-form su-xp">
+    <div class="modal-head">
+      <div><h3>⬇ โหลดไฟล์</h3><div class="su-sub" id="xpScope"></div></div>
+      <button class="modal-x" data-close="xpModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="rec-type-switch su-xp-sw">
+        <button type="button" class="rec-type" data-xp-mode="day">รายวัน</button>
+        <button type="button" class="rec-type" data-xp-mode="month">รายเดือน</button>
+      </div>
+      <input type="date" id="xpDay" class="su-xp-in" />
+      <input type="month" id="xpMonth" class="su-xp-in" />
+      <div class="su-xp-cnt" id="xpCnt">—</div>
+      <label class="su-xp-opt"><input type="checkbox" id="xpSum" checked />
+        <span><b>สรุปรายการรุ่น</b><small>ไฟล์เดียว (.csv เปิดด้วย Excel) — รุ่น · เครื่อง · เวลาเริ่ม/จบการผลิต · คน Setup / ตรวจรับ / อนุมัติ</small></span></label>
+      <label class="su-xp-opt"><input type="checkbox" id="xpXls" />
+        <span><b>ใบ Setup จริง (Excel)</b><small id="xpXlsHint">ทีละใบ ใบละราว 10 วินาที</small></span></label>
+    </div>
+    <div class="modal-foot sx-foot">
+      <div class="spacer"></div>
+      <button type="button" class="btn-ghost" data-close="xpModal">ปิด</button>
+      <button type="button" class="btn-primary" id="xpGo">⬇ โหลด</button>
+    </div>
+  </div>
+</div>
+
+<datalist id="modelList"></datalist>
+<datalist id="pcbList"></datalist>
+<datalist id="custList"></datalist>
+<datalist id="nameList"></datalist>
+
+<!-- ตัวเลือกรูปของปุ่มกล้อง — ก๊อปจาก fixture.html — 5 ต.ค. 2026 ใช้ถ่ายรูปข้อ Probe pin ของช่างในใบ Change Model (ระบบรูปอยู่ใน shots.js ใช้ร่วมกัน) -->
+<input type="file" id="shotCam" accept="image/*" capture="environment" style="display:none" />
+
+<!-- ปุ่ม "เลือกจากไฟล์" + เมนู #shotMenu ถอดออกแล้ว 22 ก.ย. 2026 — กด 📷 ไปกล้องเลย (shotCamera() ใน shots.js) -->
+
+<div id="camModal" class="modal hidden">
+  <div class="modal-card cam-card">
+    <div class="modal-head">
+      <h3>ถ่ายรูป</h3>
+      <button class="modal-x" id="camClose">✕</button>
+    </div>
+    <div class="modal-body cam-body">
+      <div class="cam-stage">
+        <video id="camVideo" playsinline muted></video>
+        <img id="camShot" class="hidden" alt="" />
+      </div>
+      <div id="camErr" class="guide-err"></div>
+      <div id="camHint" class="cam-hint">เล็งให้ตรงจุดที่ต้องการ แล้วกด "ถ่าย"</div>
+    </div>
+    <div class="modal-foot cam-foot">
+      <!-- แอปกล้องของเครื่อง (<input capture>) — มือถือส่วนตัวที่ไม่ได้ตั้ง Chrome flag / ภาพสดเปิดไม่ได้ (5 ต.ค. 2026) -->
+      <button id="camNative" class="btn-ghost hidden" title="เปิดแอปกล้องของมือถือแทนกล้องในหน้าเว็บ">📱 แอปกล้องของมือถือ</button>
+      <button id="camSwitch" class="btn-ghost" title="สลับกล้องหน้า/หลัง">🔄 สลับกล้อง</button>
+      <button id="camRetake" class="btn-ghost hidden">ถ่ายใหม่</button>
+      <button id="camSnap" class="btn-primary">📷 ถ่าย</button>
+      <button id="camUse" class="btn-primary hidden">ใช้รูปนี้</button>
+    </div>
+  </div>
+</div>
+
+<!-- กล่องดูรูป — ตัวเดียวกับ index.html (openGallery/openLightbox ใน shots.js ใช้ id พวกนี้)
+     หน้าไหนมีจุด 📷 หรือรูปย่อให้กดดู ต้องมีก้อนนี้ด้วย ไม่งั้นกดแล้วเงียบ -->
+<div id="lightbox" class="lightbox hidden">
+  <button id="lightboxClose" class="lightbox-x">✕</button>
+  <button id="lightboxPrev" class="lightbox-nav lightbox-prev hidden">‹</button>
+  <img id="lightboxImg" src="" alt="" />
+  <button id="lightboxNext" class="lightbox-nav lightbox-next hidden">›</button>
+  <div id="lightboxCap" class="lightbox-cap"></div>
+</div>
+
+<!-- ถอด QR จากรูปที่ถ่าย — ช่างกดบันทึกต้องสแกน QR ที่เครื่อง (askMachineQr ใน setup.js · 31 ต.ค. 2026) -->
+<script src="jsQR.min.js"></script>
+<script src="/ui.js"></script>
+<script src="appver.js"></script>
+<script src="shots.js"></script>
+<script src="setup.js"></script>
+<!-- ถามข้อมูล V7 — วงกลมมุมขวาล่าง (askbot.js · ask_v7.js · docs/ask-v7.md) -->
+<script src="/askbot.js" defer></script>
+<!-- ปุ่มเข้า/ออกจากระบบมุมขวาบน ทุกหน้า (16 พ.ย. 2026) -->
+<!-- Pop up แจ้งเครื่องหยุด รอช่างรับงาน (24 พ.ย. 2026 · พื้นที่ที่เปิด alert เช่น SIS) -->
+<script src="lsalert.js" defer></script>
+<script src="userbar.js" defer></script>
+</body>
+</html>

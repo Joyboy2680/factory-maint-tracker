@@ -1,0 +1,611 @@
+/* ===== admin.css =====
+ * เดิม CSS ชุดนี้ถูกยัดเข้า <head> ตอนรันด้วย injectApproveCSS() ใน app.js
+ * ย้ายออกมาเป็นไฟล์จริงตอนแยกหน้า "ตั้งค่าระบบ" ออกจากหน้า Daily
+ * ทั้ง  2 หน้าต้องใช้ชุดเดียวกัน (การ์ดผู้ใช้ .ucard/.ustat, ฟอร์ม .bulk-*)
+ * โหลดด้วย <link> ทั้ง index.html และ settings.html
+ */
+  
+  body.role-noadmin .admin-only{display:none !important;}
+  /* Supervisor มอบสิทธิ์ได้ (14 ต.ค. 2026) — หน้า /settings โหมด Supervisor: หัวข้อผู้ใช้อย่างเดียว
+   * .sup-only = โชว์เฉพาะ Supervisor (ลิงก์ในแถบซ้ายหน้า Daily · body.role-nosup ซ่อน) */
+  body.role-nosup .sup-only{display:none !important;}
+  body.role-nolog .log-only{display:none !important;}   /* ลิงก์ "ประวัติการใช้งาน" = ผู้ดูแลระบบ + Supervisor (15 ต.ค. 2026) */
+  .sup-only-txt{display:none;}
+  body.sup-mode .sup-only-txt{display:block;}
+  body.sup-mode .adm-only-txt,
+  body.sup-mode #cleanGuestBtn,
+  body.sup-mode #usersNoName,
+  body.sup-mode .adm-nav-note,
+  body.sup-mode #admNav a[data-sec]:not([data-sec="users"]):not([data-sec="log"]){display:none !important;}
+  .btn-copyday{background:#0ea5e9;color:#fff;border:none;border-radius:9px;padding:0 16px;height:38px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;}
+  .btn-copyday:hover{background:#0284c7;}
+  .cd-hint{font-size:13.5px;color:var(--muted,#64748b);line-height:1.6;margin-bottom:14px;}
+  .cd-picker{border:1px solid var(--line,#e2e8f0);border-radius:12px;padding:12px;margin-bottom:14px;}
+  .cd-cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+  .cd-cal-head span{font-size:15px;font-weight:700;color:var(--ink,#334155);}
+  .cd-cal-nav{width:32px;height:32px;border:1px solid var(--line,#e2e8f0);background:#fff;border-radius:8px;font-size:18px;cursor:pointer;color:var(--ink,#475569);}
+  .cd-cal-nav:hover{background:#f1f5f9;}
+  .cd-step-label{font-size:13px;color:#0ea5e9;background:#e0f2fe;border-radius:8px;padding:7px 11px;margin-bottom:10px;text-align:center;}
+  .cd-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+  .cd-dow{text-align:center;font-size:11px;font-weight:700;color:var(--muted,#94a3b8);padding:2px 0;}
+  .cd-day{aspect-ratio:1;border:1px solid transparent;border-radius:8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;font-size:13px;color:var(--ink,#334155);transition:.1s;}
+  .cd-day:hover{background:#f1f5f9;}
+  .cd-day.other{opacity:.3;}
+  .cd-day.today{border-color:#94a3b8;}
+  .cd-day.has{background:#dcfce7;color:#166534;font-weight:700;}
+  .cd-day.has:hover{background:#bbf7d0;}
+  .cd-daycount{font-size:9px;font-weight:700;line-height:1;}
+  .cd-day.from{background:#0ea5e9 !important;color:#fff !important;box-shadow:0 0 0 2px #0ea5e9;}
+  .cd-day.to{background:#f59e0b !important;color:#fff !important;box-shadow:0 0 0 2px #f59e0b;}
+  .cd-legend{display:flex;gap:16px;justify-content:center;margin-top:10px;font-size:11.5px;color:var(--muted,#64748b);}
+  .cd-legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:middle;}
+  .cd-dot.has{background:#dcfce7;} .cd-dot.from{background:#0ea5e9;} .cd-dot.to{background:#f59e0b;}
+  .cd-selected{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+  .cd-sel-box{flex:1;background:var(--panel2,#f8fafc);border:1px solid var(--line,#e2e8f0);border-radius:9px;padding:9px 12px;}
+  .cd-sel-box span{display:block;font-size:11px;color:var(--muted,#94a3b8);margin-bottom:2px;}
+  .cd-sel-box b{font-size:14px;color:var(--ink,#334155);}
+  .cd-sel-arrow{font-size:18px;}
+  .cd-check{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink,#334155);cursor:pointer;margin-top:4px;}
+  .cd-check input{width:16px;height:16px;cursor:pointer;}
+  .cd-reset{background:none;border:none;color:#0ea5e9;font-size:13px;cursor:pointer;text-decoration:underline;margin-top:8px;padding:0;}
+  body.dark .cd-cal-nav{background:#1a2230;border-color:#2c3a52;color:#cbd5e1;}
+  body.dark .cd-cal-nav:hover{background:#232f42;}
+  body.dark .cd-day:hover{background:#232f42;}
+  body.dark .cd-day.has{background:rgba(34,197,94,.2);color:#4ade80;}
+  body.dark .cd-step-label{background:rgba(14,165,233,.15);}
+  .day-rec-approve{margin-top:8px;padding-top:8px;border-top:1px dashed #e2e8f0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
+  .appr-btn,.appr-btn2{background:#16a34a;color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer}
+  .appr-btn:hover,.appr-btn2:hover{background:#15803d}
+  .appr-undo,.appr-undo2{background:none;border:none;color:#dc2626;font-size:12px;cursor:pointer;text-decoration:underline}
+  .appr-badge{background:#dcfce7;color:#166534;border-radius:6px;padding:3px 10px;font-weight:700}
+  .appr-by{color:#64748b}
+  .day-rec-approve.is-approved{border-top-color:#bbf7d0}
+  .rec-appr-btn{background:#16a34a;color:#fff;border:none;border-radius:7px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer}
+  .rec-appr-btn:hover{background:#15803d}
+  .rec-appr-ok{color:#166534;font-weight:700}
+  .rec-appr-undo{background:none;border:none;color:#dc2626;font-size:11px;cursor:pointer;text-decoration:underline}
+  /* จัดหน้า "อื่นๆ" ให้เป็นระเบียบ - แต่ละกล่องพับเก็บได้ */
+  #view-other .guide-panel{border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.04);overflow:hidden;background:#fff}
+  #view-other .guide-head{cursor:pointer;user-select:none;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;font-weight:700;background:#f8fafc;margin:0}
+  #view-other .guide-head:hover{background:#f1f5f9}
+  #view-other .guide-head::after{content:"▼";font-size:11px;color:#94a3b8;transition:transform .2s}
+  #view-other .guide-panel.collapsed .guide-head::after{transform:rotate(-90deg)}
+  #view-other .guide-panel>*:not(.guide-head){padding-left:16px;padding-right:16px}
+  #view-other .guide-panel>*:last-child{padding-bottom:16px}
+  #view-other .guide-panel.collapsed>*:not(.guide-head){display:none}
+  #view-other .guide-panel{margin-top:14px}
+  /* ซ่อนปุ่มตามสิทธิ์ */
+  /* ผู้เยี่ยมชม — แก้ไขข้อมูลไม่ได้ */
+  body.role-noedit .row-edit,
+  body.role-noedit .mx-edit,
+  body.role-noedit .pm-rec-edit,
+  body.role-noedit #addBtn,
+  body.role-noedit #addBtn2,
+  body.role-noedit #dayAdd{display:none!important}
+  /* ช่องในตาราง PM ที่คลิกเพื่อแก้ — ผู้เยี่ยมชมกดได้แต่เป็นแค่ดู (ปุ่มบันทึกถูกซ่อนอยู่แล้ว)
+     ทำให้ดูออกว่ากดแล้วแก้ไม่ได้ */
+  body.role-noedit .pm-rec-cell,
+  body.role-noedit .pm-cell,
+  body.role-noedit .pm-mo-card{cursor:default}
+  /* ไม่ใช่หัวหน้า/แอดมิน — Approve ไม่ได้ (ต้องครอบให้ครบทุกที่ที่มีปุ่ม Approve) */
+  body.role-noapprove .appr-btn,
+  body.role-noapprove .qr-dl,   /* โหลดป้าย QR หน้าเครื่อง (16 พ.ย. 2026) — server กันด้วย canApproveZone() */
+  body.role-noapprove .appr-btn2,
+  body.role-noapprove .appr-undo,
+  body.role-noapprove .appr-undo2,
+  body.role-noapprove .mx-appr-btn,
+  body.role-noapprove .pm-appr-btn,
+  body.role-noapprove #approveAllBtn,
+  /* หน้า Fixture — ปุ่มอนุมัติทุกจุด (แท็บรายการทั้งหมด / ตารางทั้งปี / ในใบเช็ค)
+   * สมาชิกยังเข้าดูรายการและเปิดใบได้ปกติ แค่ไม่มีปุ่มอนุมัติให้กด
+   * (server กันด้วย canApprove() อยู่แล้ว CSS นี้แค่ไม่ให้เห็นปุ่มที่กดไปก็โดนปฏิเสธ) */
+  body.role-noapprove .fx-ap,
+  body.role-noapprove .fx-mx-ap,
+  body.role-noapprove .fx-mx-undo,
+  body.role-noapprove #fxApproveAll,
+  body.role-noapprove #fxUnapproveAll,
+  body.role-noapprove #fxApproveBtn,
+  body.role-noapprove #fxUnapprove{display:none!important}
+  .btn-approve-all{background:#16a34a;color:#fff;border:none;border-radius:8px;padding:8px 15px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .btn-approve-all:hover{background:#15803d}
+  .btn-approve-all:disabled{opacity:.6;cursor:not-allowed}
+  .stat-group-head{grid-column:1/-1;font-weight:800;font-size:14px;color:#475569;margin:6px 2px 0;padding:6px 12px;background:linear-gradient(90deg,#f1f5f9,transparent);border-radius:8px;letter-spacing:.5px}
+  .role-badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:10px;margin-top:3px}
+  .role-badge.role-guest{background:#f1f5f9;color:#64748b}
+  .role-badge.role-member{background:#dbeafe;color:#1e40af}
+  .role-badge.role-leader{background:#fef3c7;color:#92400e}
+  .role-badge.role-admin{background:#dcfce7;color:#166534}
+  .login-links{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+  .link-btn{background:none;border:none;color:#2563eb;font-size:14px;cursor:pointer;padding:6px;font-weight:600}
+  .link-btn:hover{text-decoration:underline}
+  #guestBtn{background:#f1f5f9;color:#475569;border-radius:8px;padding:10px}
+  /* ปุ่มหลักในหน้า login/register ให้สวย */
+  #loginBtn,#registerBtn{width:100%;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;border:none;border-radius:10px;padding:13px;font-size:16px;font-weight:700;cursor:pointer;margin-top:6px;box-shadow:0 4px 12px rgba(37,99,235,.25);transition:transform .1s,box-shadow .2s}
+  #loginBtn:hover,#registerBtn:hover{box-shadow:0 6px 18px rgba(37,99,235,.35);transform:translateY(-1px)}
+  #loginBtn:active,#registerBtn:active{transform:translateY(0)}
+  #registerBtn{background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:0 4px 12px rgba(22,163,74,.25)}
+  #registerBtn:hover{box-shadow:0 6px 18px rgba(22,163,74,.35)}
+  .login-card label{display:block;text-align:left;font-size:13px;font-weight:600;color:#475569;margin:12px 0 5px}
+  .login-card input{width:100%;box-sizing:border-box;padding:11px 13px;border:1.5px solid #e2e8f0;border-radius:9px;font-size:15px}
+  .login-card input:focus{outline:none;border-color:#2563eb}
+  /* ===== หน้าจัดการผู้ใช้ ===== */
+  .users-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+  .ustat{background:#fff;border:1px solid #eef2f7;border-radius:14px;padding:16px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .ustat-ic{font-size:22px}
+  .ustat-n{font-size:28px;font-weight:800;color:#0f172a;line-height:1.1;margin-top:2px}
+  .ustat-l{font-size:12px;color:#64748b;font-weight:600;margin-top:2px}
+  .ustat-admin{background:linear-gradient(135deg,#f0fdf4,#fff)}
+  .ustat-leader{background:linear-gradient(135deg,#fffbeb,#fff)}
+  .ustat-member{background:linear-gradient(135deg,#eff6ff,#fff)}
+  .users-section{margin-bottom:26px}
+  .users-head{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:800;color:#0f172a;margin-bottom:4px}
+  .uh-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .uh-wait{background:#f59e0b;box-shadow:0 0 0 4px #fef3c7}
+  .uh-ok{background:#16a34a;box-shadow:0 0 0 4px #dcfce7}
+  .users-sub{font-size:13px;color:#64748b;margin:2px 0 14px}
+  .ucard-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+  .ucard{display:flex;align-items:center;gap:13px;background:#fff;border:1px solid #eef2f7;border-radius:14px;padding:13px 15px;box-shadow:0 1px 3px rgba(0,0,0,.04);transition:box-shadow .2s,transform .1s}
+  .ucard:hover{box-shadow:0 6px 18px rgba(0,0,0,.08);transform:translateY(-1px)}
+  .ucard-admin{background:linear-gradient(135deg,#f0fdf4,#fff);border-color:#bbf7d0}
+  .uavatar{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff;flex-shrink:0}
+  .av-guest{background:linear-gradient(135deg,#94a3b8,#64748b)}
+  .av-member{background:linear-gradient(135deg,#3b82f6,#2563eb)}
+  /* การ์ดสมาชิก: กรอบ + วงกลมย่อชื่อ ใช้ "สีประจำพื้นที่" ที่เขาดูแล (8 ก.ย. 2026)
+   * เดิมฟ้าเหมือนกันหมดทั้งหน้า กวาดตาแล้วแยกไม่ออกว่าใครอยู่พื้นที่ไหน
+   * ⚠ ไล่สี zc -> zc2 : คนพื้นที่เดียว zc2 = zc (ได้สีเรียบ) · คนหลายพื้นที่ได้สองสีจริง */
+  .ucard-zone{border-color:color-mix(in srgb,var(--zc,#eef2f7) 42%,transparent)}
+  .ucard-zone .av-member{background:linear-gradient(135deg,var(--zc,#3b82f6),var(--zc2,#2563eb))}
+  .av-leader{background:linear-gradient(135deg,#f59e0b,#d97706)}
+  .av-admin{background:linear-gradient(135deg,#16a34a,#15803d)}
+  .uinfo{flex:1;min-width:0}
+  .uname{font-weight:700;color:#0f172a;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .urole{margin-top:3px}
+  .uact{display:flex;align-items:center;gap:7px;flex-shrink:0}
+  .uact .role-sel{padding:7px 9px;border:1.5px solid #e2e8f0;border-radius:9px;font-size:13px;font-weight:600;color:#334155;cursor:pointer;background:#fff}
+  .uact .role-sel:hover{border-color:#2563eb}
+  .user-del{background:#fef2f2;border:1px solid #fecaca;color:#dc2626;border-radius:9px;width:34px;height:34px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center}
+  .user-del:hover{background:#fee2e2}
+  .ulocked{font-size:12px;color:#94a3b8;font-style:italic}
+  .users-empty{color:#94a3b8;padding:24px;text-align:center;background:#f8fafc;border-radius:12px;grid-column:1/-1}
+  @media(max-width:640px){.users-stats{grid-template-columns:repeat(2,1fr)}}
+  /* ===== โปรไฟล์ข้างชื่อ + ตัวแก้ไข ===== */
+  .side-emoji{font-size:16px}
+  .side-edit-btn{background:none;border:none;cursor:pointer;font-size:12px;opacity:.5;padding:2px}
+  .side-edit-btn:hover{opacity:1}
+  .side-status{font-size:12px;color:#94a3b8;font-style:italic;margin-top:3px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .profile-modal{position:fixed;inset:0;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;z-index:200;padding:20px;backdrop-filter:blur(2px)}
+  .profile-card{background:#fff;border-radius:18px;padding:24px;width:100%;max-width:380px;box-shadow:0 20px 50px rgba(0,0,0,.25);animation:pfin .2s ease}
+  @keyframes pfin{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+  .profile-title{font-size:17px;font-weight:800;color:#0f172a;margin-bottom:16px}
+  .profile-lock{display:block;font-size:11px;font-weight:600;color:#94a3b8;margin-top:3px}
+  .profile-card label{display:block;font-size:13px;font-weight:600;color:#475569;margin:14px 0 6px}
+  .profile-card input{width:100%;box-sizing:border-box;padding:11px 13px;border:1.5px solid #e2e8f0;border-radius:10px;font-size:15px}
+  .profile-card input:focus{outline:none;border-color:#2563eb}
+  .emoji-row{display:flex;flex-wrap:wrap;gap:6px}
+  .emoji-pick{width:42px;height:38px;border:1.5px solid #e2e8f0;background:#fff;border-radius:9px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;padding:0}
+  .emoji-pick[data-e=""]{font-size:11px;color:#94a3b8;width:auto;padding:0 10px}
+  .emoji-pick:hover{border-color:#cbd5e1;background:#f8fafc}
+  .emoji-pick.sel{border-color:#2563eb;background:#eff6ff;box-shadow:0 0 0 2px #dbeafe}
+  .profile-btns{display:flex;gap:10px;margin-top:20px}
+  .pf-ghost{flex:1;background:#f1f5f9;border:none;border-radius:10px;padding:12px;font-weight:600;color:#475569;cursor:pointer}
+  .pf-save{flex:2;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;border:none;border-radius:10px;padding:12px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(37,99,235,.25)}
+  .pf-save:hover{box-shadow:0 6px 18px rgba(37,99,235,.35)}
+  /* ===== รายชื่อออนไลน์ (โชว์โปรไฟล์) ===== */
+  .online-item{display:flex;align-items:flex-start;gap:8px;padding:7px 0}
+  .online-main{flex:1;min-width:0}
+  .online-nameline{display:flex;align-items:center;gap:5px}
+  .online-emoji{font-size:14px}
+  .online-name{font-weight:600;color:#e2e8f0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .online-role{font-size:11px}
+  .online-status{font-size:11px;color:#94a3b8;font-style:italic;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
+  .incomplete-tag{color:#d97706;font-weight:700;background:#fef3c7;padding:1px 7px;border-radius:6px;font-size:12px;white-space:nowrap}
+  /* ===== กล่องยืนยันสวยๆ ===== */
+  .nice-modal{position:fixed;inset:0;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;z-index:300;padding:20px;backdrop-filter:blur(2px)}
+  .nice-card{background:#fff;border-radius:18px;padding:24px;width:100%;max-width:400px;box-shadow:0 20px 50px rgba(0,0,0,.25);animation:pfin .2s ease}
+  .nice-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .nice-icon{font-size:26px}
+  .nice-title{font-size:18px;font-weight:800;color:#0f172a}
+  /* white-space:pre-line = ขึ้นบรรทัดใหม่ตามที่คนเรียกใส่มาในข้อความ
+     ก่อนหน้านี้บรรทัดใหม่ถูกยุบเป็นช่องว่าง ข้อความยาว ๆ เลยติดกันเป็นพืดอ่านยาก
+     (บรรทัดยาวยังตัดคำเองตามปกติ ไม่ใช่ pre) */
+  .nice-msg{font-size:14px;color:#475569;margin-bottom:10px;white-space:pre-line}
+  /* ปุ่มดูรูปในกล่องโต้ตอบ (imgs ของ niceConfirm/niceAlert) — กดแล้วเปิดตัวดูรูปใหญ่
+     ผ่าน data-imgs ตามสัญญาของ shots.js · ใช้กับ 📝 บันทึกเพิ่มเติมของใบ fixture
+     ⚠ เป็นปุ่ม ไม่ใช่รูปย่อที่โชว์มาเลย — หน้างานสั่งให้ต้องกดก่อนถึงจะเห็นรูป */
+  .nice-imgs-btn{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;
+    padding:8px 14px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:9px;
+    font-size:13px;font-weight:700;color:#334155;cursor:pointer}
+  .nice-imgs-btn:hover{background:#eef2f7;border-color:#94a3b8}
+  .nice-list{margin:0 0 4px;padding:0;list-style:none;max-height:280px;overflow-y:auto}
+  /* pre-line: ให้ขึ้นบรรทัดใหม่ในการ์ดเดียวได้ (กล่อง 📝 ของ Fixture ใช้ ปัญหา/วิธีแก้ คนละบรรทัด)
+     ของเดิมเป็นข้อความบรรทัดเดียวทั้งหมด ใส่แล้วหน้าตาเหมือนเดิมเป๊ะ */
+  .nice-list li{white-space:pre-line;padding:8px 12px;background:#fef9ec;border-left:3px solid #f59e0b;border-radius:7px;margin-bottom:6px;font-size:14px;color:#78350f}
+  .nice-list li.nice-more{background:#f8fafc;border-left-color:#cbd5e1;color:#64748b;font-style:italic}
+  .nice-btns{display:flex;gap:10px;margin-top:20px}
+  .nice-cancel{flex:1;background:#f1f5f9;border:none;border-radius:11px;padding:13px;font-weight:700;color:#475569;cursor:pointer;font-size:15px}
+  .nice-cancel:hover{background:#e2e8f0}
+  .nice-ok{flex:1;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:none;border-radius:11px;padding:13px;font-weight:700;cursor:pointer;font-size:15px;box-shadow:0 4px 12px rgba(245,158,11,.3)}
+  .nice-ok:hover{box-shadow:0 6px 18px rgba(245,158,11,.4)}
+  .nice-ok.nice-danger{background:linear-gradient(135deg,#ef4444,#dc2626);box-shadow:0 4px 12px rgba(239,68,68,.3)}
+  /* ===== popup ผลอนุมัติทั้งหมด (จัดกลุ่ม + กดกางดู) ===== */
+  .apr-card{max-width:560px}
+  .apr-stats{display:flex;gap:8px;margin-bottom:14px}
+  .apr-stat{flex:1;background:#f8fafc;border-radius:11px;padding:10px 12px;text-align:center;border:1px solid #e2e8f0}
+  .apr-stat b{display:block;font-size:21px;font-weight:800;line-height:1.25}
+  .apr-stat span{font-size:11px;color:#64748b}
+  .apr-stat.ok b{color:#16a34a}.apr-stat.miss b{color:#dc2626}.apr-stat.part b{color:#d97706}
+  .apr-scroll{max-height:44vh;max-height:44dvh;overflow-y:auto;margin:0 -4px;padding:0 4px}
+  .apr-group{margin-bottom:14px}
+  .apr-ghead{font-size:12px;font-weight:800;color:#475569;letter-spacing:.6px;padding:7px 11px;background:linear-gradient(90deg,#eef2f7,transparent);border-radius:8px;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center}
+  .apr-gcount{font-size:11px;color:#94a3b8;font-weight:600}
+  .apr-row{border:1px solid #e8edf3;border-radius:10px;margin-bottom:6px;overflow:hidden;background:#fff}
+  .apr-rhead{display:flex;align-items:center;gap:9px;padding:10px 12px;cursor:pointer;user-select:none;transition:background .15s}
+  .apr-rhead:hover{background:#f8fafc}
+  .apr-dot{width:9px;height:9px;border-radius:50%;flex:none}
+  .apr-mname{flex:1;font-size:14px;font-weight:700;color:#1e293b}
+  .apr-badges{display:flex;gap:5px;align-items:center}
+  .apr-badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap}
+  .apr-badge.miss{background:#fee2e2;color:#b91c1c}
+  .apr-badge.part{background:#fef3c7;color:#92400e}
+  .apr-caret{font-size:10px;color:#94a3b8;transition:transform .18s;flex:none}
+  .apr-row.open .apr-caret{transform:rotate(90deg)}
+  .apr-body{display:none;padding:2px 12px 12px;border-top:1px solid #f1f5f9;background:#fcfdfe}
+  .apr-row.open .apr-body{display:block}
+  .apr-sub{font-size:11px;color:#64748b;margin:9px 0 6px;font-weight:700}
+  .apr-days{display:flex;flex-wrap:wrap;gap:4px}
+  .apr-day{background:#fee2e2;color:#b91c1c;border-radius:6px;padding:3px 8px;font-size:12px;font-weight:700;min-width:26px;text-align:center}
+  .apr-day.part{background:#fef3c7;color:#92400e;cursor:pointer}
+  .apr-day.part:hover{background:#fde68a}
+  .apr-none{text-align:center;padding:26px 10px;color:#16a34a;font-size:15px;font-weight:700}
+  /* ติ๊ก "ใส่ - ให้วันที่ไม่ได้เช็ค" (25 ก.ย. 2026) — ธีมมืดอยู่ใน style.css */
+  .apr-fill{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;padding:10px 12px;border:1px solid #bbf7d0;background:#f0fdf4;border-radius:10px;font-size:13.5px;color:#14532d;cursor:pointer}
+  .apr-fill input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:#16a34a}
+  .apr-fill small{display:block;margin-top:2px;font-size:11.5px;color:#4b6b57}
+  .nice-ok.apr-confirm{background:linear-gradient(135deg,#22c55e,#16a34a);box-shadow:0 4px 12px rgba(34,197,94,.3)}
+  .nice-ok.apr-confirm:hover{box-shadow:0 6px 18px rgba(34,197,94,.45)}
+
+  /* ============ 🌙 DARK THEME (สำหรับ CSS ที่ inject ผ่าน JS) ============ */
+  /* --- หน้าจัดการผู้ใช้ --- */
+  body.dark .ustat{background:#1a2332;border-color:#2c3849}
+  body.dark .ustat-n{color:#e5eaf2}
+  body.dark .ustat-l{color:#94a3b8}
+  body.dark .ustat-admin{background:linear-gradient(135deg,#14301f,#1a2332)}
+  body.dark .ustat-leader{background:linear-gradient(135deg,#332714,#1a2332)}
+  body.dark .ustat-member{background:linear-gradient(135deg,#152744,#1a2332)}
+  body.dark .ucard{background:#1a2332;border-color:#2c3849}
+  body.dark .ucard-zone{border-color:color-mix(in srgb,var(--zc,#2c3849) 45%,#1a2332)}
+  body.dark .ucard:hover{box-shadow:0 6px 18px rgba(0,0,0,.4)}
+  body.dark .ucard-admin{background:linear-gradient(135deg,#14301f,#1a2332);border-color:#166534}
+  body.dark .ucard-leader{background:linear-gradient(135deg,#332714,#1a2332);border-color:#854d0e}
+  body.dark .ucard-member{background:linear-gradient(135deg,#152744,#1a2332);border-color:#1e40af}
+  body.dark .uname{color:#e5eaf2}
+  body.dark .uid,body.dark .ulocked,body.dark .users-sub{color:#94a3b8}
+  body.dark .uact .role-sel{background:#232f42;color:#e5eaf2;border-color:#2c3849}
+  body.dark .users-empty{background:#1a2332;color:#94a3b8;border-color:#2c3849}
+  body.dark .users-sec-head,body.dark .users-head{color:#cbd5e1}
+  body.dark .uh-ok{box-shadow:0 0 0 4px rgba(22,163,74,.25)}
+  body.dark .uh-wait{box-shadow:0 0 0 4px rgba(217,119,6,.25)}
+  body.dark .udel,body.dark .user-del{background:#3a1d1d;border-color:#7f1d1d}
+  body.dark .udel:hover,body.dark .user-del:hover{background:#4c1d1d}
+  /* --- โปรไฟล์ --- */
+  body.dark .profile-card{background:#1a2332;border-color:#2c3849}
+  body.dark .pf-label{color:#94a3b8}
+  body.dark .profile-card input,body.dark .profile-card select{background:#232f42;color:#e5eaf2;border-color:#2c3849}
+  body.dark .pf-ghost{background:#232f42;color:#cbd5e1}
+  body.dark .pf-ghost:hover{background:#2c3849}
+  body.dark .emoji-pick{background:#232f42;border-color:#2c3849}
+  body.dark .emoji-pick:hover{background:#2c3849}
+  body.dark .emoji-pick.on{background:#1e3a5f;border-color:#3b82f6}
+  body.dark .pf-locked{color:#64748b}
+  /* --- หน้าอื่นๆ (panel รูปคู่มือ/รหัสเครื่อง/เมล/export) --- */
+  body.dark #view-other .guide-panel{background:#1a2332;border-color:#2c3849}
+  body.dark #view-other .guide-head{background:#232f42;color:#e5eaf2}
+  body.dark #view-other .guide-head:hover{background:#2c3849}
+  body.dark #view-other .guide-head::after{color:#64748b}
+  /* --- รายชื่อออนไลน์ --- */
+  body.dark .online-name{color:#e5eaf2}
+  body.dark .online-status{color:#94a3b8}
+  /* --- ป้าย/ปุ่ม ที่ตกหล่น --- */
+  body.dark .appr-badge{background:#14301f;color:#4ade80}
+  body.dark .role-badge.role-admin{background:#14301f;color:#4ade80}
+  body.dark #guestBtn{background:#232f42;color:#cbd5e1}
+  body.dark #guestBtn:hover{background:#2c3849}
+  /* ปุ่มล้างผู้เยี่ยมชม — เฉพาะ admin */
+  body.role-noadmin #cleanGuestBtn{display:none!important}
+  #cleanGuestBtn{white-space:nowrap}
+  /* ===== แก้ข้อมูลหลายรายการ (เฉพาะ admin) ===== */
+  body.role-noadmin .bulk-panel{display:none!important}
+  .bulk-form{padding:14px 16px}
+  .bulk-warn{background:#fef3c7;border-left:3px solid #f59e0b;color:#92400e;font-size:12.5px;padding:8px 12px;border-radius:8px;margin:0 0 12px}
+  .bulk-row{display:flex;align-items:center;gap:10px;font-size:13px;margin-bottom:9px}
+  .bulk-row>span{flex:0 0 130px;font-weight:600}
+  .bulk-row select,.bulk-row input{flex:1;padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;min-width:0;font-family:inherit}
+  .bulk-row input[type=date]{flex:0 0 150px}
+  #bulkYear,#bulkMonth{flex:0 0 110px}
+  /* ตาราง preview */
+  .bp-wrap{max-height:44vh;max-height:44dvh;overflow:auto;border:1px solid #e8edf3;border-radius:10px;margin-bottom:4px}
+  .bp-table{width:100%;border-collapse:collapse;font-size:12.5px}
+  .bp-table th{position:sticky;top:0;background:#f8fafc;padding:7px 9px;text-align:left;font-weight:700;color:#475569;border-bottom:1px solid #e8edf3;font-size:11.5px}
+  .bp-table td{padding:6px 9px;border-bottom:1px solid #f1f5f9}
+  .bp-table tr:last-child td{border-bottom:none}
+  .bp-date{color:#64748b;white-space:nowrap}
+  .bp-mc{font-weight:600;color:#1e293b;white-space:nowrap}
+  .bp-old{color:#dc2626;text-decoration:line-through;word-break:break-word}
+  .bp-arrow{color:#94a3b8;text-align:center;width:20px}
+  .bp-new{color:#16a34a;font-weight:600;word-break:break-word}
+  body.dark .bulk-warn{background:#3b2f16;color:#fde68a;border-left-color:#a16207}
+  body.dark .bulk-row select,body.dark .bulk-row input{background:#232f42;color:#e5eaf2;border-color:#2c3849}
+  body.dark .bp-wrap{border-color:#2c3849}
+  body.dark .bp-table th{background:#232f42;color:#cbd5e1;border-bottom-color:#2c3849}
+  body.dark .bp-table td{border-bottom-color:#2c3849}
+  body.dark .bp-mc{color:#e5eaf2}
+  body.dark .bp-date{color:#94a3b8}
+  body.dark .bp-old{color:#fca5a5}
+  body.dark .bp-new{color:#4ade80}
+
+  /* ===== ป้ายพื้นที่ของผู้ใช้ (หน้าตั้งค่าระบบ) ===== */
+  .uzone,.zone-sel{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:700;
+    padding:2px 9px;border-radius:20px;border:1px solid var(--line,#e2e8f0);
+    background:var(--bg,#f1f5f9);color:var(--muted,#64748b);font-family:inherit;}
+  .uzone-all{background:#eef2ff;border-color:#c7d2fe;color:#4338ca;}
+  .zone-sel{cursor:pointer;padding:2px 6px;}
+  /* ติ๊กพื้นที่ได้หลายอัน — คนเดียวดูแลหลายพื้นที่ได้ (ดู u.zones ใน server.js) */
+  .uzone-pick{display:inline-flex;gap:4px;flex-wrap:wrap;margin-left:6px;vertical-align:middle;}
+  .uzone-chip{display:inline-flex;align-items:center;gap:4px;cursor:pointer;user-select:none;
+    font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:20px;
+    border:1px solid var(--line,#e2e8f0);background:var(--bg,#f1f5f9);color:var(--muted,#64748b);}
+  .uzone-chip input{margin:0;width:12px;height:12px;cursor:pointer;accent-color:#4338ca;}
+  .uzone-chip.on{background:#eef2ff;border-color:#c7d2fe;color:#4338ca;}
+  body.dark .uzone-chip{background:#232f42;border-color:#2c3849;color:#cbd5e1;}
+  body.dark .uzone-chip.on{background:#312e81;border-color:#4338ca;color:#c7d2fe;}
+  body.dark .uzone,body.dark .zone-sel{background:#232f42;border-color:#2c3849;color:#cbd5e1;}
+  body.dark .uzone-all{background:#312e81;border-color:#4338ca;color:#c7d2fe;}
+
+  /* ===== แถบเตือน "ดูได้อย่างเดียว" ตอนสมาชิกเข้าพื้นที่อื่น ===== */
+  .zone-warn{margin:0 0 16px;padding:11px 15px;border-radius:10px;font-size:13.5px;line-height:1.7;
+    background:#fffbeb;border:1px solid #fde68a;border-left:4px solid #d97706;color:#92400e;}
+  .zone-warn b{color:#78350f;}
+  .zone-warn .zw-hint{display:block;margin-top:3px;font-size:12.5px;color:#a16207;}
+  body.dark .zone-warn{background:#3b2f16;border-color:#a16207;border-left-color:#f59e0b;color:#fde68a;}
+  body.dark .zone-warn b{color:#fef3c7;}
+  body.dark .zone-warn .zw-hint{color:#fbbf24;}
+
+
+  /* ===== เปลี่ยน/ลืมรหัสผ่าน ===== */
+  /* ปุ่มลูกตาโชว์รหัส - ครอบ input ไว้ แล้ววางปุ่มทับมุมขวา */
+  .pw-wrap{position:relative;display:block;}
+  .pw-wrap>input{padding-right:42px !important;}
+  .pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);
+    width:30px;height:30px;border:0;background:none;cursor:pointer;border-radius:8px;
+    font-size:15px;line-height:1;opacity:.45;display:flex;align-items:center;justify-content:center;}
+  .pw-eye:hover{opacity:.85;background:rgba(148,163,184,.15);}
+  .pw-eye.on{opacity:1;}
+
+  .pw-card{max-width:400px;}
+  .pw-forced{margin:0 0 4px;padding:10px 12px;border-radius:10px;font-size:12.5px;line-height:1.6;
+    background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-weight:600;}
+  .pw-msg{min-height:18px;margin-top:12px;font-size:12.5px;font-weight:600;line-height:1.5;}
+  .pw-msg.bad{color:#dc2626;}
+  .pw-msg.ok{color:#16a34a;}
+  .pf-gap{flex:1;}
+  .pf-pw{flex:none;padding:12px 14px;font-size:12.5px;white-space:nowrap;}
+  /* มือถือ (26 ต.ค. 2026): 3 ปุ่มแถวเดียวล้นการ์ด — "เปลี่ยนรหัสผ่าน" ขึ้นแถวบนเต็มกว้าง ยกเลิก/บันทึกแถวล่าง */
+  @media (max-width:420px){
+    .profile-btns{flex-wrap:wrap;}
+    .pf-pw{flex:1 1 100%;}
+    .pf-gap{display:none;}
+  }
+
+  /* กล่องอธิบายตอนกด "ลืมรหัสผ่าน?" - อยู่ในที่เดียวกับข้อความ error ของหน้า login */
+  .login-help{text-align:left;background:#f8fafc;border:1px solid #e2e8f0;border-left:3px solid #2563eb;
+    border-radius:10px;padding:11px 13px;margin-top:4px;color:#475569;font-size:12.5px;line-height:1.75;}
+  .login-help b{color:#0f172a;}
+  .login-help>b:first-child{display:block;margin-bottom:3px;font-size:13px;}
+  .login-help span{display:block;}
+
+  body.dark .pw-forced{background:#3b2f16;border-color:#a16207;color:#fde68a;}
+  body.dark .login-help{background:#1a2332;border-color:#2c3849;border-left-color:#3b82f6;color:#94a3b8;}
+  body.dark .login-help b{color:#e5eaf2;}
+
+  /* ===== ปุ่มรีเซ็ตรหัส + ป้าย "รอตั้งรหัสใหม่" ในการ์ดผู้ใช้ ===== */
+  .user-pw{background:#fffbeb;border:1px solid #fde68a;color:#b45309;border-radius:9px;
+    width:34px;height:34px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;}
+  .user-pw:hover{background:#fef3c7;}
+  .upw-wait{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:20px;
+    font-size:11px;font-weight:700;background:#fffbeb;border:1px solid #fde68a;color:#b45309;}
+  body.dark .user-pw{background:#3b2f16;border-color:#a16207;color:#fbbf24;}
+  body.dark .user-pw:hover{background:#4a3a1c;}
+  body.dark .upw-wait{background:#3b2f16;border-color:#a16207;color:#fde68a;}
+
+  /* รหัสชั่วคราวที่สุ่มให้ - ต้องอ่านออกจากจอแล้วบอกกันปากเปล่าได้ */
+  .temp-pw{margin-top:6px;padding:16px;border-radius:12px;text-align:center;
+    font-family:'Courier New',monospace;font-size:30px;font-weight:700;letter-spacing:5px;
+    color:#0f172a;background:#f8fafc;border:2px dashed #cbd5e1;user-select:all;}
+  body.dark .temp-pw{background:#232f42;border-color:#475569;color:#e5eaf2;}
+
+  /* ===== แผงเปลี่ยนฟอร์ม (อื่นๆ → 📄 ใบเช็ค Daily และ 📘 เล่ม PM) =====
+     ชื่อคลาสขึ้นต้น pmf- เพราะทำฝั่ง PM ก่อน แต่แผงใบเช็ค Daily (#dfPanel) ใช้ชุดเดียวกัน */
+  .pmf-now{font-size:13px;color:var(--ink,#334155);background:#f8fafc;border:1px solid var(--line,#e2e8f0);
+    border-radius:9px;padding:9px 12px;margin-bottom:12px;line-height:1.6;}
+  .pmf-result{border:1px solid var(--line,#e2e8f0);border-radius:12px;padding:12px;margin:12px 0;}
+  .pmf-sum{font-size:13.5px;color:var(--ink,#334155);margin-bottom:10px;}
+  .pmf-sub{font-size:12.5px;font-weight:700;color:var(--muted,#64748b);margin:12px 0 6px;}
+  .pmf-row{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px dashed var(--line,#e2e8f0);}
+  .pmf-code{min-width:110px;font-size:13px;font-weight:700;color:var(--ink,#334155);display:flex;flex-direction:column;}
+  .pmf-mc{font-size:11px;font-weight:400;color:var(--muted,#94a3b8);}
+  .pmf-notes{display:flex;flex-wrap:wrap;gap:5px;}
+  .pmf-tag{font-size:11.5px;background:#e0f2fe;color:#0369a1;border-radius:20px;padding:2px 10px;}
+  .pmf-tag.pmf-new{background:#dcfce7;color:#15803d;}
+  .pmf-tag.pmf-old{background:#fee2e2;color:#b91c1c;}   /* ข้อที่ใบใหม่ไม่มีแล้ว */
+  .pmf-warn{background:#fef3c7;border-left:3px solid #f59e0b;color:#92400e;font-size:12.5px;
+    padding:7px 11px;border-radius:8px;margin-bottom:7px;}
+  .pmf-note{font-size:12.5px;color:var(--muted,#64748b);padding:5px 0;}
+  .pmf-chk{font-size:12.5px;color:var(--ink,#334155);display:flex;align-items:center;gap:6px;}
+  body.dark .pmf-now{background:#1a2332;}
+  body.dark .pmf-tag{background:#0c3a52;color:#7dd3fc;}
+  body.dark .pmf-tag.pmf-new{background:#14351f;color:#86efac;}
+  body.dark .pmf-tag.pmf-old{background:#3a1616;color:#fca5a5;}
+  body.dark .pmf-warn{background:#3b2f16;color:#fde68a;border-left-color:#a16207;}
+
+  /* ---- ช่องใส่รหัสในกล่อง askCode() (public/ui.js) ----
+   * ใช้โครง .nice-* ชุดเดียวกับ niceConfirm ด้านบน ต่างแค่มี input กับบรรทัด error */
+  .nice-input{width:100%;box-sizing:border-box;margin:4px 0 2px;padding:12px 14px;font-family:inherit;font-size:16px;
+    letter-spacing:1px;text-align:center;border:1px solid #e2e8f0;border-radius:11px;background:#f8fafc;color:#0f172a}
+  .nice-input:focus{outline:2px solid #c4b5fd;outline-offset:-1px;background:#fff}
+  .nice-hint{font-size:12.5px}
+  .nice-err{min-height:18px;font-size:12.5px;font-weight:700;color:#dc2626;text-align:center;margin-bottom:4px}
+
+  /* ---- ปุ่ม/กล้องสแกน QR ในกล่อง askCode() (public/ui.js) ----
+   * .nice-shot = ปุ่มหลัก "ถ่ายรูป QR" ทางเดียวที่ใช้ได้จริงบน http จึงต้องเด่นที่สุดในกล่อง
+   * .nice-scan = กล้องสด โผล่เฉพาะตอนเป็น https (ไม่งั้นกดไปก็ขึ้น error อย่างเดียว)
+   * .nice-typelink = ทางสำรองพิมพ์รหัสเอง ตั้งใจให้จืดและเล็ก คนที่สแกนได้ไม่ต้องสนใจมัน */
+  /* ⚠ ต้องมีบรรทัดนี้ — .nice-typelink ตั้ง display:block ไว้ ซึ่งเป็นกฎของเราเอง
+   * มันชนะ [hidden]{display:none} ของเบราว์เซอร์ ปุ่มที่สั่งซ่อนจะยังโผล่อยู่
+   * (askCode ซ่อน/โชว์ช่องกรอกกับปุ่มยืนยันด้วย .hidden = true ทั้งหมด) */
+  .nice-card [hidden]{display:none!important}
+  .nice-shot{width:100%;margin:4px 0 6px;padding:15px;font-family:inherit;font-size:16px;font-weight:800;
+    border:none;border-radius:12px;background:#2563eb;color:#fff;cursor:pointer;line-height:1.35}
+  .nice-shot:hover{background:#1d4ed8}
+  .nice-shot:disabled{opacity:.65;cursor:progress}
+  .nice-typelink{display:block;width:100%;margin:2px 0 0;padding:7px;font-family:inherit;font-size:12.5px;
+    font-weight:600;border:none;background:none;color:#94a3b8;cursor:pointer;text-decoration:underline}
+  .nice-typelink:hover{color:#475569}
+  .nice-scan{width:100%;margin:2px 0 6px;padding:11px;font-family:inherit;font-size:14px;font-weight:700;
+    border:1px solid #cbd5e1;border-radius:11px;background:#f8fafc;color:#334155;cursor:pointer}
+  .nice-scan:hover{background:#eff6ff;border-color:#93c5fd}
+  .nice-cam{margin:2px 0 8px;text-align:center}
+  .nice-video{width:100%;max-height:230px;border-radius:11px;background:#000;object-fit:cover}
+  .nice-scan-stop{margin-top:6px;width:100%;padding:9px;font-family:inherit;font-size:13px;
+    border:1px solid #e2e8f0;border-radius:9px;background:#f1f5f9;color:#475569;cursor:pointer}
+/* เลขพนักงานต่อท้ายชื่อจริงในรายชื่อผู้ใช้ (ชื่อมาจาก Name_List) */
+.uname .uemp{font-size:11px;font-weight:600;color:var(--muted,#94a3b8);margin-left:6px;}
+/* ปุ่มลัดไปหน้าตั้งค่า FIXTURE (อยู่ในหน้า อื่นๆ ของแอปหลัก) */
+.fx-link-row{display:flex;flex-wrap:wrap;gap:10px;}
+.fx-link-btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;
+  border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-weight:700;font-size:14px;
+  text-decoration:none;transition:background .12s,border-color .12s;}
+.fx-link-btn:hover{background:#f1f5f9;border-color:#94a3b8;}
+body.dark .fx-link-btn{background:#1f2937;border-color:#374151;color:#e5e7eb;}
+body.dark .fx-link-btn:hover{background:#374151;}
+
+/* FIXTURE — Auto-Export / เมลสรุปเดือน ในหน้าตั้งค่าระบบ (ย้ายมาจากหน้า /fixture) */
+.fxm-rows{display:flex;flex-direction:column;gap:10px;}
+.fxm-row{border:1px solid var(--line,#e2e8f0);border-radius:10px;padding:10px 12px;background:#fbfdff;}
+.fxm-name{font-size:13px;font-weight:800;color:#0f172a;margin-bottom:7px;letter-spacing:.4px;}
+.fxm-fields{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;}
+.fxm-chk{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#334155;white-space:nowrap;}
+.fxm-fields input[type=text]{flex:1 1 190px;min-width:0;padding:7px 10px;border:1px solid #cbd5e1;
+  border-radius:7px;font-family:inherit;font-size:13px;}
+.fxm-hint{margin-top:7px;font-size:11.5px;color:var(--muted,#64748b);}
+body.dark .fxm-row{background:#131a26;border-color:#243044;}
+body.dark .fxm-name{color:#e5e7eb;}
+body.dark .fxm-chk{color:#cbd5e1;}
+body.dark .fxm-fields input[type=text]{background:#0f1826;border-color:#2c3a52;color:#e5e7eb;}
+/* หัวข้อย่อยแยกกลุ่มสิทธิ์ในรายชื่อผู้ใช้ (8 ก.ย. 2026 — 46 คนแล้วต้องมีที่คั่น) */
+.users-grp{display:flex;align-items:center;gap:8px;margin:18px 0 8px;font-size:13px;font-weight:800;
+  color:var(--gc,#0f172a);letter-spacing:.2px;}
+/* จุดสีประจำกลุ่ม — วงแหวนจาง ๆ รอบจุด แบบเดียวกับ .uh-dot ที่หน้านี้ใช้อยู่แล้ว */
+.users-grp-dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--gc,#64748b);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--gc,#64748b) 18%,transparent);}
+.users-grp:first-of-type{margin-top:10px;}
+.users-grp-n{font-size:11px;font-weight:700;color:var(--gc,#64748b);border-radius:999px;padding:1px 9px;
+  background:color-mix(in srgb,var(--gc,#64748b) 13%,transparent);}
+/* ธีมมืด: สีพื้นที่เข้มไปบนพื้นดำ ผสมขาวให้สว่างขึ้นก่อนใช้ */
+body.dark .users-grp{color:color-mix(in srgb,var(--gc,#e5e7eb) 72%,white);}
+body.dark .users-grp-dot{background:color-mix(in srgb,var(--gc,#94a3b8) 78%,white);}
+body.dark .users-grp-n{color:color-mix(in srgb,var(--gc,#94a3b8) 70%,white);
+  background:color-mix(in srgb,var(--gc,#94a3b8) 22%,transparent);}
+.users-grp-sub{font-size:11px;font-weight:500;color:var(--muted,#94a3b8);}
+body.dark .users-grp-sub{color:#64748b;}
+
+/* ===== อีเมลรายคน + ลิงก์ส่วนตัว (เตรียมไว้ 9 ก.ย. 2026) =====
+ * หน้างานสั่ง: "เดี๋ยวอนาคตจะส่งเมลไปให้ แล้วเมลนี้ถ้าส่งไป USER เข้ารหัสต้องเป็นคนนี้"
+ * ยังไม่ได้เปิดส่งเมลรายคน — ช่องนี้มีไว้กรอกเตรียมไว้ก่อน
+ * .ucard เป็น flex แถวเดียว จึงต้องให้ wrap แล้วดันแถวอีเมลลงบรรทัดของตัวเอง */
+.ucard{flex-wrap:wrap;}
+.umail{flex:1 1 100%;display:none;align-items:center;gap:6px;margin-top:9px;padding-top:9px;
+  border-top:1px dashed #eef2f7;}
+.umail-in{flex:1;min-width:0;padding:6px 10px;border:1.5px solid #e2e8f0;border-radius:8px;
+  font:inherit;font-size:12.5px;background:#fff;color:#334155;}
+.umail-in:focus{outline:none;border-color:#2563eb;}
+.umail-in::placeholder{color:#cbd5e1;}
+.umail-save,.umail-key{flex:none;border:1.5px solid #e2e8f0;background:#fff;color:#475569;
+  border-radius:8px;padding:6px 11px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;}
+.umail-save:hover{border-color:#2563eb;color:#2563eb;}
+.umail-key:hover{border-color:#f97316;color:#c2410c;}
+.ucard.zone-editing .umail,.ucard.has-mail .umail{display:flex;}
+body.dark .umail{border-top-color:#1f2937;}
+body.dark .umail-in{background:#0f1826;border-color:#334155;color:#e5e7eb;}
+body.dark .umail-in::placeholder{color:#475569;}
+body.dark .umail-save,body.dark .umail-key{background:#0f1826;border-color:#334155;color:#cbd5e1;}
+
+/* ===== พื้นที่ที่สมาชิกเช็คได้ — ย่อให้เหลือบรรทัดเดียว (9 ก.ย. 2026) =====
+ * หน้างานทัก: "ถ้าไม่จัดมันจะเริ่มรกแล้ว" — เดิมกางช่องติ๊กครบ 7 พื้นที่ในทุกการ์ด
+ * ปกติโชว์แค่พื้นที่ที่เขามีจริง กดแล้วค่อยกางช่องติ๊ก (.zone-editing) */
+.uzone-sum{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;vertical-align:middle;
+  background:none;border:none;padding:2px 4px;margin-left:4px;border-radius:8px;cursor:pointer;font:inherit;}
+.uzone-sum:hover{background:#f1f5f9;}
+.uz-tag{font-size:10.5px;font-weight:800;letter-spacing:.02em;padding:2px 7px;border-radius:999px;
+  color:var(--zc,#64748b);background:color-mix(in srgb,var(--zc,#94a3b8) 14%,transparent);
+  border:1px solid color-mix(in srgb,var(--zc,#94a3b8) 35%,transparent);}
+.uz-more{font-size:10.5px;font-weight:700;color:#64748b;}
+.uz-none{font-size:11.5px;color:#f97316;font-weight:600;}
+.uz-edit{font-size:11px;color:#94a3b8;text-decoration:underline;}
+.uzone-sum:hover .uz-edit{color:#2563eb;}
+/* ช่องติ๊ก: ซ่อนไว้จนกว่าจะกดแก้ */
+.uzone-pick{display:none;}
+.ucard.zone-editing .uzone-pick{display:flex;flex:1 1 100%;gap:5px;flex-wrap:wrap;align-items:center;
+  margin:8px 0 0;padding-top:8px;border-top:1px dashed #eef2f7;}
+.ucard.zone-editing .uzone-sum{background:#eff6ff;}
+.uz-grp{display:inline-flex;align-items:center;gap:5px;padding:3px 7px 3px 4px;border-radius:10px;
+  background:#f8fafc;border:1px dashed #e2e8f0;}
+.uz-grp-h{font-size:10px;font-weight:800;color:#94a3b8;letter-spacing:.03em;}
+body.dark .uzone-sum:hover{background:#1e293b;}
+body.dark .uz-more{color:#94a3b8;}
+body.dark .uz-edit{color:#64748b;}
+body.dark .ucard.zone-editing .uzone-pick{border-top-color:#1f2937;}
+body.dark .ucard.zone-editing .uzone-sum{background:rgba(37,99,235,.15);}
+body.dark .uz-grp{background:#0f1826;border-color:#334155;}
+body.dark .uz-grp-h{color:#64748b;}
+
+/* ===== ชื่อที่แสดง — ผู้ดูแลตั้งให้คนอื่นได้จากหน้านี้ (11 ก.ย. 2026) =====
+ * หน้างานทัก: "ไม่มีชื่อก็แย่แล้ว แล้วเขาจะ LOGIN เข้ามาแล้วกดกรอกได้ไง"
+ * เดิมตั้งชื่อได้ทางเดียวคือแก้ Name_List/*.xlsx แล้วรีสตาร์ท ซึ่งหน้างานทำเองไม่ได้
+ * ⚠ ปกติ **ซ่อนไว้** เหมือนช่องอีเมล — กางทุกใบ = การ์ดสูงขึ้นอีกบรรทัดคูณ 46 คน
+ *   ซึ่งหน้างานเคยทักแล้วว่ารก (9 ก.ย. 2026) · โชว์เฉพาะใบที่ "ยังไม่มีชื่อ" (.need)
+ *   กับตอนกดแก้พื้นที่ (.zone-editing) จะได้เห็นเฉพาะใบที่ต้องลงมือจริง ๆ */
+.uname-edit{flex:1 1 100%;display:none;align-items:center;gap:6px;margin-top:9px;padding-top:9px;
+  border-top:1px dashed #eef2f7;}
+.ucard.zone-editing .uname-edit,.uname-edit.need{display:flex;}
+.uname-in{flex:1;min-width:0;padding:6px 10px;border:1.5px solid #e2e8f0;border-radius:8px;
+  font:inherit;font-size:12.5px;background:#fff;color:#334155;}
+.uname-in:focus{outline:none;border-color:#2563eb;}
+.uname-in::placeholder{color:#cbd5e1;}
+/* ใบที่ยังไม่มีชื่อ — กรอบส้มให้สะดุดตา ไม่ใช่แดง เพราะไม่ใช่ของเสีย แค่ยังไม่ได้กรอก */
+.uname-edit.need .uname-in{border-color:#f97316;background:#fff7ed;}
+.uname-edit.need .uname-in::placeholder{color:#c2410c;font-weight:600;}
+.uname-save{flex:none;border:1.5px solid #e2e8f0;background:#fff;color:#475569;
+  border-radius:8px;padding:6px 11px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;}
+.uname-save:hover{border-color:#2563eb;color:#2563eb;}
+.uname-edit.need .uname-save{border-color:#f97316;color:#c2410c;}
+/* ป้ายบอกว่าชื่อนี้มาจากทะเบียนพนักงาน ไม่ใช่ที่ผู้ดูแลพิมพ์เอง — พิมพ์ทับได้ */
+.uname-src{flex:none;font-size:11px;font-weight:700;color:#0369a1;background:#e0f2fe;
+  border-radius:6px;padding:3px 7px;}
+body.dark .uname-edit{border-top-color:#1f2937;}
+body.dark .uname-in{background:#0f1826;border-color:#334155;color:#e5e7eb;}
+body.dark .uname-in::placeholder{color:#475569;}
+body.dark .uname-edit.need .uname-in{background:#2a1a0c;border-color:#b45309;}
+body.dark .uname-save{background:#0f1826;border-color:#334155;color:#cbd5e1;}
+body.dark .uname-src{background:#0c2b3d;color:#7dd3fc;}
+
+/* แถบสรุปด้านบน "ยังไม่มีชื่อกี่คน" — ไม่ได้บล็อกการใช้งาน
+ * บล็อกคนที่ไม่มีชื่อไม่ให้กรอกใบ = ทั้งกะกรอกไม่ได้ ได้ไม่คุ้มเสีย แค่เตือนให้ผู้ดูแลตามเก็บ */
+.unoname-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 12px;
+  padding:10px 13px;border:1.5px solid #fed7aa;background:#fff7ed;border-radius:11px;
+  font-size:12.5px;color:#7c2d12;line-height:1.55;}
+.unoname-bar b{flex:none;color:#c2410c;}
+.unoname-who{flex:1 1 100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;
+  color:#9a3412;opacity:.85;word-break:break-all;}
+body.dark .unoname-bar{background:#2a1a0c;border-color:#b45309;color:#fed7aa;}
+body.dark .unoname-bar b{color:#fdba74;}
+body.dark .unoname-who{color:#fdba74;}

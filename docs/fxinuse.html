@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Fixture ที่กำลังใช้</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="i18n.css" />
+<link rel="stylesheet" href="/oeeboard.css" />
+<link rel="stylesheet" href="/fxinuse.css" />
+<script src="nosave.js"></script>
+<!-- คำแปลอังกฤษโหลดเฉพาะตอนใช้ EN — ก๊อปจาก iot.html -->
+<script>try{var _l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("dcm_lang");if(_l==="en")document.write("<script src=\"/i18n-dict.js\"><\/script>");}catch(e){}</script>
+<script src="i18n.js"></script>
+<script>I18N.auto();</script>
+<script>try{var _t=localStorage.getItem("dcm_theme");if(_t?_t==="dark":matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.classList.add("ob-dark-pre");}catch(e){}</script>
+</head>
+<body>
+<!-- Fixture ที่กำลังใช้ (17 พ.ย. 2026) — หน้างาน: "อยากให้มีแสดงว่า FIXTURE ตัวไหนกำลังใช้อยู่ ทำรูปหรืออนิเมชั่นโชว์
+     เมื่อกดก็โชว์รายละเอียดใช้กับพื้นที่อะไร ข้อมูลได้จากใบ setup · ทำไว้ก่อนเพื่อรอเรียกใช้"
+     ⚠ ยังไม่มีลิงก์ในเมนู (เตรียมไว้) — เปิดตรงที่ /fixture-inuse · ข้อมูล GET /api/setup/fixtures (setup_req.js) · ดูอย่างเดียว ไม่ต้องล็อกอิน
+     โครง/สี/ธีม = oeeboard.css (หน้าแยกแบบ IoT) · ของหน้านี้ขึ้นต้น fu- · ดู docs/setup-requisition.md -->
+<div class="ob-app">
+  <header class="ob-head">
+    <div class="ob-brand">
+      <span class="ob-logo" aria-hidden="true">🧩</span>
+      <div><h1>Fixture <span>ที่กำลังใช้</span></h1><small>จากใบขอ Setup · เปลี่ยนแล้วขึ้นเองทันที</small></div>
+    </div>
+    <nav class="ob-links">
+      <a id="fuSetup" href="/setup?zone=AUTOMATION" class="ob-link"><span>🔧</span> Setup</a>
+      <div data-lang-switch></div>
+      <button type="button" class="ob-icon" id="obTheme" title="สลับธีมสว่าง/มืด">🌙</button>
+      <a id="obHome" href="index.html" class="ob-icon" title="กลับหน้าหลัก">🏠</a>
+    </nav>
+  </header>
+
+  <main class="ob-main" id="fuMain">
+    <div class="ob-status" id="fuStatus"></div>
+    <div class="fu-grid" id="fuGrid"></div>
+    <p class="fu-foot">แสดงเฉพาะเครื่องที่ใบขอ Setup มีช่องชื่อ Fixture / Jig · กดการ์ดเพื่อดูรายละเอียดและประวัติการใช้</p>
+  </main>
+</div>
+
+<div class="ob-modal" id="fuModal" hidden>
+  <div class="ob-mcard fu-mcard" role="dialog" aria-modal="true" aria-labelledby="fuMTitle">
+    <div class="ob-mhead"><h3 id="fuMTitle"></h3><button type="button" class="ob-x" id="fuMClose" title="ปิด">✕</button></div>
+    <div id="fuMBody"></div>
+  </div>
+</div>
+
+<script src="appver.js"></script>
+<script src="/fxinuse.js"></script>
+<script src="/askbot.js" defer></script>
+<!-- ปุ่มเข้า/ออกจากระบบมุมขวาบน ทุกหน้า (16 พ.ย. 2026) -->
+<script src="userbar.js" defer></script>
+</body>
+</html>

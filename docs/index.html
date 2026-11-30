@@ -1,24 +1,894 @@
-<!doctype html>
-<html lang="th">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Smart Factory Maintenance Tracker — ระบบติดตามซ่อมบำรุงและอะไหล่เครื่องจักร</title>
-    <meta
-      name="description"
-      content="ระบบบริหารจัดการและติดตามการซ่อมบำรุง ตรวจเช็คประจำวัน และคลังอะไหล่เครื่องจักร 392 เครื่อง 13 โซนการผลิต"
-    />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%233b82f6'><path d='M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 14.5h-2v-2h2zm0-4h-2V7h2z'/></svg>" />
-    <script type="module" crossorigin src="./assets/index-Ck5bhhsf.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CZJKEmqE.css">
-  </head>
-  <body class="bg-[#0f172a] text-slate-100 antialiased selection:bg-blue-500 selection:text-white min-h-screen">
-    <div id="root"></div>
-  </body>
+<!DOCTYPE html>
+<html lang="th" data-i18n-title="home.title">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ระบบโรงงาน — หน้าหลัก</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  :root{--ink:#0f172a;}
+  /* หน้าแรก = กรอบสูงเท่าจอพอดี ไม่เลื่อนทั้งหน้า (18 ก.ย. 2026)
+     พื้นที่เพิ่มขึ้นเรื่อย ๆ (ตอนนี้ 9 พื้นที่) การ์ดเลยล้นจอ ต้องเลื่อนหาพื้นที่ตัวเอง
+     ⚠ ถ้ายังไม่พอจริง ๆ ให้เลื่อนเฉพาะกล่องการ์ด (#content) — ชื่อเรื่องกับลิงก์ย้อนกลับอยู่กับที่
+     ⚠ 100dvh ไม่ใช่ 100vh: บนมือถือ 100vh นับรวมแถบที่อยู่ที่ซ่อน ๆ โผล่ ๆ ท้ายจอจึงโดนบัง */
+  body{
+    font-family:'Segoe UI','Kanit',sans-serif;
+    height:100vh;height:100dvh;
+    background:linear-gradient(135deg,#0b1220 0%,#15233b 45%,#1e3a5f 100%);
+    color:#fff;overflow:hidden;position:relative;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:clamp(10px,2.2vh,24px) 16px;
+  }
+  /* moving background blobs */
+  .blob{position:fixed;border-radius:50%;filter:blur(70px);opacity:.5;z-index:0;animation:float 14s ease-in-out infinite;}
+  .blob.b1{width:380px;height:380px;background:#2563eb;top:-80px;left:-60px;}
+  .blob.b2{width:340px;height:340px;background:#0d9488;bottom:-90px;right:-50px;animation-delay:-5s;}
+  .blob.b3{width:260px;height:260px;background:#7c3aed;top:40%;right:18%;animation-delay:-9s;opacity:.35;}
+  @keyframes float{0%,100%{transform:translate(0,0) scale(1);}33%{transform:translate(40px,-30px) scale(1.08);}66%{transform:translate(-30px,25px) scale(.95);}}
+
+  /* ⚠ min-height:0 ขาดไม่ได้ — ลูกของ flex ไม่ยอมหดต่ำกว่าเนื้อหาถ้าไม่ใส่ กล่องการ์ดจะไม่เลื่อน
+     กว้างขึ้นเป็น 1180px เพื่อให้ได้ 4 คอลัมน์บนจอ 1366 = การ์ด 9 ใบจบใน 2 แถว */
+  .wrap{position:relative;z-index:2;width:100%;max-width:1180px;text-align:center;
+    display:flex;flex-direction:column;min-height:0;max-height:100%;}
+
+  /* ระยะแนวตั้งทุกตัวผูกกับ vh — จอเตี้ย (โน้ตบุ๊ก/จอตั้ง) หดให้เองโดยไม่ต้องมี breakpoint */
+  .head{flex:none;margin-bottom:clamp(10px,2.3vh,40px);animation:dropIn .8s cubic-bezier(.2,.8,.2,1);}
+  .logo-row{display:flex;align-items:center;justify-content:center;margin-bottom:6px;}
+
+  /* ===== เฟือง (หน้าแรก — ตัวเดียว) ===== */
+  /* กล่องขนาดเท่าเนื้อหา — ภาพแต่ละพื้นที่กว้างไม่เท่ากัน จะได้ไม่ล้นไปทับธง */
+  .gearbox{display:flex;align-items:flex-end;--gear:#cbd5e1;}
+  /* พื้นที่ที่ไม่มีภาพของตัวเอง = อีโมจิตัวเดียว ไม่มี ⚙️ นำหน้า (25 ก.ย. 2026) — กล่องว่างต้องหายไป ไม่งั้นอีโมจิเยื้องจากกลาง */
+  .gearbox:empty{display:none;}
+  .emblem.solo .zmoji-e{font-size:clamp(44px,9.5vh,80px);}
+  /* เฟืองหน้าแรก — ⚙️ ตัวเดียวกับที่การ์ด MACHINE OEE ใช้ (ดู SYSTEMS.oee.ic) */
+  .gear-emoji{font-size:clamp(34px,7.2vh,60px);line-height:1;display:block;
+    animation:gspin 14s linear infinite;
+    filter:drop-shadow(0 6px 16px rgba(0,0,0,.45));}
+  @keyframes gspin{to{transform:rotate(360deg);}}
+  .gear-emoji.still{animation:none;}
+
+  /* ===== ตัวละครประจำพื้นที่ =====
+     แต่ละพื้นที่มีภาพของตัวเอง ขยับคนละแบบ (มาร์กอัปอยู่ใน FIGURES ท้ายไฟล์)
+     transform-box:view-box — ให้ transform-origin นับเป็นพิกัดของ viewBox ตรง ๆ */
+  .fig{height:clamp(56px,11.5vh,104px);width:auto;overflow:visible;color:var(--gear,#cbd5e1);
+       filter:drop-shadow(0 6px 16px rgba(0,0,0,.45));}
+  .fig-car{height:clamp(48px,9.7vh,88px);}          /* รถนอนกว้าง ย่อลงหน่อยจะได้สมดุลกับธง */
+  .fig .sk{fill:currentColor;}                 /* ส่วนหลัก — สีพื้นที่ */
+  .fig .lt{fill:rgba(255,255,255,.88);}        /* หน้าต่าง/ข้อต่อ */
+  .fig .dk{fill:#0b1220;}                      /* ยาง/เงา */
+  .fig .md{fill:#64748b;}                      /* เหล็ก/ฐานเครื่อง — dk กลืนกับพื้นมืดของหน้า */
+  .fig g{transform-box:view-box;}
+
+  /* ---- AUTOMATION: แขนหุ่นยนต์ส่ายซ้าย-ขวา ---- */
+  .arm-up{transform-origin:60px 80px;animation:armUp 3s ease-in-out infinite;}
+  .arm-fore{transform-origin:60px 42px;animation:armFore 3s ease-in-out infinite;}
+  .arm-jawL{transform-origin:52px 16px;animation:jawL 3s ease-in-out infinite;}
+  .arm-jawR{transform-origin:68px 16px;animation:jawR 3s ease-in-out infinite;}
+  @keyframes armUp  {0%,100%{transform:rotate(-27deg);}50%{transform:rotate(27deg);}}
+  @keyframes armFore{0%,100%{transform:rotate(20deg);} 50%{transform:rotate(-20deg);}}
+  @keyframes jawL{0%,46%{transform:rotate(0deg);}54%,100%{transform:rotate(-16deg);}}
+  @keyframes jawR{0%,46%{transform:rotate(0deg);}54%,100%{transform:rotate(16deg);}}
+
+  /* ---- SIS: จรวจ ลอยขึ้น-ลง ไฟท้ายสั่น ---- */
+  .rk-body{transform-origin:50px 60px;animation:rkFloat 2.2s ease-in-out infinite;}
+  .rk-flame{transform-origin:50px 86px;animation:rkFlame .16s steps(2) infinite;}
+  .rk-spark{animation:rkSpark 1.1s linear infinite;}
+  .rk-spark:nth-of-type(2){animation-delay:-.37s;}
+  .rk-spark:nth-of-type(3){animation-delay:-.74s;}
+  @keyframes rkFloat{0%,100%{transform:translateY(0) rotate(-2.5deg);}50%{transform:translateY(-7px) rotate(2.5deg);}}
+  @keyframes rkFlame{0%{transform:scaleY(1) scaleX(1);}100%{transform:scaleY(.72) scaleX(1.15);}}
+  @keyframes rkSpark{0%{transform:translateY(0);opacity:.9;}100%{transform:translateY(26px);opacity:0;}}
+
+  /* ---- BOSCH: รถยนต์ ล้อหมุน ตัวรถเด้ง ---- */
+  .car-body{transform-origin:70px 50px;animation:carBob .55s ease-in-out infinite;}
+  .car-wheel{animation:wheelSpin .62s linear infinite;}
+  .car-w1{transform-origin:44px 64px;}
+  .car-w2{transform-origin:104px 64px;}
+  .car-dash{animation:carDash .5s linear infinite;}
+  @keyframes carBob{0%,100%{transform:translateY(0);}50%{transform:translateY(-2px);}}
+  @keyframes wheelSpin{to{transform:rotate(360deg);}}
+  @keyframes carDash{to{transform:translateX(-28px);}}
+
+  /* ---- KOITO: โคมไฟหน้า — ไส้หลอดเต้น ลำแสงกระพริบ ---- */
+  .fig-lamp{height:clamp(52px,10.5vh,94px);}
+  .lp-bulb{transform-origin:44px 46px;animation:lpBulb 2s ease-in-out infinite;}
+  .lp-beam{animation:lpBeam 2s ease-in-out infinite;}
+  @keyframes lpBulb{0%,100%{transform:scale(.9);}50%{transform:scale(1.12);}}
+  @keyframes lpBeam{0%,100%{opacity:.55;}50%{opacity:1;}}
+  /* ---- MAKITA: สว่าน — ตัวสั่น ดอกหมุน (กระพริบลาย) ขี้กบกระเด็น ---- */
+  .fig-drill{height:clamp(50px,10vh,90px);}
+  .dr-body{animation:drBuzz .12s steps(2) infinite;}
+  .dr-bit{transform-origin:128px 36px;animation:drSpin .1s steps(2) infinite;}
+  .dr-chip{animation:drChip .9s linear infinite;opacity:0;}
+  .dr-c2{animation-delay:-.3s;} .dr-c3{animation-delay:-.6s;}
+  @keyframes drBuzz{0%{transform:translate(0,0);}100%{transform:translate(.8px,-.6px);}}
+  @keyframes drSpin{0%{transform:scaleY(1);}100%{transform:scaleY(.65);}}
+  @keyframes drChip{0%{transform:translate(0,0);opacity:1;}100%{transform:translate(6px,14px);opacity:0;}}
+  /* ---- ROBOT SOLDERING: หัวแร้งจิ้มลง จุดบัดกรีเรือง ควันลอย ---- */
+  .sd-iron{animation:sdDip 2.4s ease-in-out infinite;}
+  .sd-glow{animation:sdGlow 2.4s ease-in-out infinite;}
+  .sd-smoke{animation:sdSmoke 2.4s ease-out infinite;opacity:0;}
+  .sd-s2{animation-delay:.35s;} .sd-s3{animation-delay:.7s;}
+  @keyframes sdDip{0%,20%{transform:translateY(-10px);}40%,70%{transform:translateY(4px);}90%,100%{transform:translateY(-10px);}}
+  @keyframes sdGlow{0%,35%{opacity:0;}45%,70%{opacity:1;}85%,100%{opacity:0;}}
+  @keyframes sdSmoke{0%,40%{transform:translate(0,0) scale(.6);opacity:0;}50%{opacity:.8;}100%{transform:translate(8px,-34px) scale(1.6);opacity:0;}}
+  /* ---- FIXTURE: แท่นกดลง เข็มแตะแผ่น ไฟเขียวติดตอนกดสุด ---- */
+  .fx-press{animation:fxPress 2.6s ease-in-out infinite;}
+  .fx-led{animation:fxLed 2.6s steps(1) infinite;}
+  @keyframes fxPress{0%,15%{transform:translateY(0);}40%,70%{transform:translateY(31px);}95%,100%{transform:translateY(0);}}
+  @keyframes fxLed{0%,40%{opacity:.2;}42%,70%{opacity:1;}72%,100%{opacity:.2;}}
+  /* ---- ICT: เข็มทดสอบขึ้นแตะแผ่นเป็นคลื่น ---- */
+  .ic-p{animation:icPoke 1.6s ease-in-out infinite;}
+  .ic-p2{animation-delay:.12s;} .ic-p3{animation-delay:.24s;} .ic-p4{animation-delay:.36s;}
+  .ic-p5{animation-delay:.48s;} .ic-p6{animation-delay:.6s;}
+  @keyframes icPoke{0%,50%,100%{transform:translateY(0);}25%{transform:translateY(-7px);}}
+  /* ---- FCT: คลื่นสัญญาณวิ่งบนจอ ไฟ PASS กระพริบ ---- */
+  .fig-fct{height:clamp(54px,11vh,100px);}
+  .fc-wave{animation:fcWave 1.4s linear infinite;}
+  .fc-led{animation:fcLed 1.4s steps(1) infinite;}
+  @keyframes fcWave{to{transform:translateX(-40px);}}
+  @keyframes fcLed{0%,60%{opacity:1;}61%,100%{opacity:.25;}}
+  /* ---- CUTTING: ใบมีดหมุน แผ่นเลื่อนผ่าน เศษกระเด็น ---- */
+  .ct-blade{transform-origin:65px 62px;animation:ctSpin .7s linear infinite;}
+  .ct-board{animation:ctFeed 1.2s linear infinite;}
+  .ct-chip{animation:ctChip .8s linear infinite;opacity:0;}
+  .ct-c2{animation-delay:-.27s;} .ct-c3{animation-delay:-.54s;}
+  @keyframes ctSpin{to{transform:rotate(360deg);}}
+  @keyframes ctFeed{to{transform:translateX(-20px);}}
+  @keyframes ctChip{0%{transform:translate(0,0);opacity:1;}100%{transform:translate(16px,-18px);opacity:0;}}
+
+  /* ===== ตราประจำพื้นที่ = ภาพ + อีโมจิประจำพื้นที่ =====
+     25 ก.ย. 2026 หน้างานสั่ง: "ตรงธงและเส้นก่อนเข้า เปลี่ยนเป็น EMOJI ที่เข้ากับ ZONE นั้นๆ ขยับได้ตะมุตะมิ"
+     เดิมเป็นธงสะบัด (SMIL) + แถบลายเซ็นวิ่งข้างล่าง (สายพาน/ไฟนับถอยหลัง/ถนน) — เอาออกทั้งคู่
+     อีโมจิมาจาก zone.flag || zone.icon ใน ZONES (server.js) · ท่าขยับเลือกต่อพื้นที่ใน MOJI_MOVE */
+  .emblem{display:flex;align-items:flex-end;justify-content:center;gap:12px;min-height:clamp(56px,11.5vh,104px);}
+  /* หน้าเลือกพื้นที่ไม่มีอีโมจิ (innerHTML ว่าง) — เอากล่องออก ไม่งั้นเฟืองเยื้องไปทางซ้าย ไม่อยู่กลางหน้า */
+  .zmoji:empty{display:none;}
+  .zmoji{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+    height:clamp(56px,11.5vh,104px);}
+  .zmoji-e{display:block;font-size:clamp(36px,7.6vh,64px);line-height:1;transform-origin:50% 100%;
+    filter:drop-shadow(0 6px 12px rgba(0,0,0,.4));}
+  /* เงาที่พื้น — หดตอนตัวลอยขึ้น ให้ดูเด้งจริง (ไม่ใช่เส้นวิ่งแบบเดิม) */
+  .zmoji-sh{width:70%;height:7px;margin-top:3px;border-radius:50%;background:rgba(0,0,0,.38);filter:blur(2px);}
+  /* ท่าขยับ — ท่าละคู่: ตัวอีโมจิ + เงา จังหวะเดียวกัน */
+  .mv-hop .zmoji-e{animation:mjHop 1.5s cubic-bezier(.3,0,.4,1) infinite;}
+  .mv-hop .zmoji-sh{animation:mjHopSh 1.5s cubic-bezier(.3,0,.4,1) infinite;}
+  @keyframes mjHop{0%,100%{transform:translateY(0) scale(1.14,.86);}14%{transform:translateY(0) scale(.92,1.1);}
+    45%{transform:translateY(-16px) scale(1,1) rotate(-6deg);}62%{transform:translateY(-16px) rotate(6deg);}
+    86%{transform:translateY(0) scale(1.1,.9);}}
+  @keyframes mjHopSh{0%,14%,86%,100%{transform:scaleX(1);opacity:1;}45%,62%{transform:scaleX(.55);opacity:.45;}}
+  .mv-wiggle .zmoji-e{animation:mjWig 1.8s ease-in-out infinite;}
+  .mv-wiggle .zmoji-sh{animation:mjWigSh 1.8s ease-in-out infinite;}
+  @keyframes mjWig{0%,100%{transform:rotate(0) translateY(0);}15%{transform:rotate(-14deg) translateY(-3px);}
+    30%{transform:rotate(12deg) translateY(0);}45%{transform:rotate(-8deg) translateY(-2px);}60%{transform:rotate(0);}
+    78%{transform:scale(1.08,.92);}}
+  @keyframes mjWigSh{0%,60%,100%{transform:scaleX(1);}15%,45%{transform:scaleX(.85);}78%{transform:scaleX(1.1);}}
+  .mv-float .zmoji-e{animation:mjFloat 2.6s ease-in-out infinite;}
+  .mv-float .zmoji-sh{animation:mjFloatSh 2.6s ease-in-out infinite;}
+  @keyframes mjFloat{0%,100%{transform:translateY(0) rotate(-5deg);}50%{transform:translateY(-10px) rotate(5deg);}}
+  @keyframes mjFloatSh{0%,100%{transform:scaleX(1);opacity:1;}50%{transform:scaleX(.65);opacity:.5;}}
+  /* หลอดไฟ — กระพริบติด-ดับ ตัวพองนิด ๆ ตอนสว่าง */
+  .mv-glow .zmoji-e{animation:mjGlow 2.2s ease-in-out infinite;}
+  @keyframes mjGlow{0%,100%{transform:scale(1) rotate(-4deg);filter:drop-shadow(0 6px 12px rgba(0,0,0,.4)) brightness(.8);}
+    50%{transform:scale(1.12) rotate(4deg);filter:drop-shadow(0 0 16px var(--gear,#fde68a)) brightness(1.15);}}
+  /* กรรไกร / ประแจ — หมุนไปมาเร็ว ๆ เหมือนกำลังทำงาน แล้วพักเด้งทีหนึ่ง */
+  .mv-snip .zmoji-e{transform-origin:50% 60%;animation:mjSnip 2s ease-in-out infinite;}
+  @keyframes mjSnip{0%,100%{transform:rotate(0);}8%{transform:rotate(-22deg);}16%{transform:rotate(8deg);}
+    24%{transform:rotate(-22deg);}32%{transform:rotate(8deg);}40%{transform:rotate(0);}
+    55%{transform:translateY(-8px) scale(1.06);}70%{transform:translateY(0) scale(1.08,.92);}80%{transform:scale(1);}}
+
+  @media(prefers-reduced-motion:reduce){
+    .gear-emoji,.fig *,.zmoji-e,.zmoji-sh{animation:none !important;}
+    .dr-chip,.sd-smoke,.ct-chip{opacity:0 !important;}
+  }
+  @media(max-width:520px){
+    .gear-emoji{font-size:46px;}
+    .fig{height:84px;} .fig-car{height:72px;}
+    .emblem{min-height:84px;gap:6px;}
+    .zmoji{height:84px;} .zmoji-e{font-size:46px;} .emblem.solo .zmoji-e{font-size:58px;}
+  }
+  h1{font-size:clamp(22px,min(5vw,5vh),44px);font-weight:800;letter-spacing:.5px;
+     background:linear-gradient(90deg,#fff,#93c5fd,#fff);background-size:200% auto;
+     -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+     animation:shine 4s linear infinite;}
+  @keyframes shine{to{background-position:200% center;}}
+  .sub{color:#94a3b8;font-size:15px;margin-top:5px;}
+  .back-zone{color:#93c5fd;text-decoration:none;font-weight:600;border-bottom:1px solid transparent;}
+  .back-zone:hover{border-bottom-color:#93c5fd;}
+  /* พื้นที่ของฝ่ายที่ยังไม่ได้ใส่ระบบ — กินเต็มกริดการ์ด จะได้ไม่เป็นช่องว่างเปล่า ๆ */
+  .dept-empty{grid-column:1/-1;text-align:center;padding:clamp(22px,5vh,56px) 24px;color:#94a3b8;
+    border:1px dashed rgba(255,255,255,.18);border-radius:20px;background:rgba(255,255,255,.03);}
+  .de-ic{font-size:clamp(34px,6vh,52px);margin-bottom:10px;}
+  .dept-empty p{font-size:15px;line-height:1.7;}
+  /* ปุ่มเข้าสู่ระบบของ ENGINEER (26 พ.ย. 2026) */
+  .nl-go{margin-top:16px;font:inherit;font-weight:800;font-size:15px;color:#fff;padding:11px 26px;border-radius:999px;
+    border:0;background:#2563eb;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.35);}
+  .nl-go:hover{background:#1d4ed8;}
+  .nl-go:focus-visible{outline:2px solid #93c5fd;outline-offset:3px;}
+
+  /* flex:0 1 auto = สูงเท่าเนื้อหาตามปกติ แต่ยอมหดแล้วเลื่อนข้างในเมื่อจอเตี้ยเกิน
+     (ไม่ใช้ flex:1 เพราะจะดันการ์ดไปชิดบนตลอด แทนที่จะอยู่กลางจอเหมือนเดิม) */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(232px,1fr));
+    gap:clamp(9px,1.6vh,22px) 18px;margin-top:0;padding:9px 5px 0;
+    flex:0 1 auto;min-height:0;overflow:auto;align-content:start;grid-auto-rows:max-content;
+    /* ⚠ grid-auto-rows:max-content ขาดไม่ได้ — .card เป็น overflow:hidden (ไว้ตัด .glow)
+       ซึ่งทำให้ "ความสูงต่ำสุดอัตโนมัติ" ของมันเป็น 0 พอกล่องนี้ถูกบีบ แถวจะยุบตามจนเหลือ
+       แต่ไอคอน ชื่อพื้นที่กับปุ่มหายหมด (เจอจริงบนจอ 360x640) ต้องให้แถวสูงเท่าเนื้อหาแล้วเลื่อนแทน */
+    scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent;}
+  .cards::-webkit-scrollbar{width:8px;}
+  .cards::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:99px;}
+  /* การ์ดเป็น <a> — ไม่ใส่ text-decoration:none ชื่อ/คำอธิบายมีเส้นใต้สีน้ำเงินแบบลิงก์ (7 ต.ค. 2026) */
+  .card{
+    position:relative;cursor:pointer;text-decoration:none;border-radius:20px;padding:clamp(12px,2.2vh,30px) 22px;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+    backdrop-filter:blur(12px);overflow:hidden;
+    transition:transform .25s ease,box-shadow .25s ease,border-color .25s;
+    animation:rise .8s cubic-bezier(.2,.8,.2,1) both;
+  }
+  /* จังหวะ "ค่อย ๆ ขึ้นทีละใบ" ตั้งจาก JS (fill() ด้านล่าง) ทุกใบ ไม่จำกัดจำนวน
+     ⚠ เดิมเขียน nth-child(1..6) ไว้ตายตัว — พื้นที่มีครบ 6 เมื่อไร การ์ดใบที่ 7 (ALL MACHINE)
+     ไม่มี delay เลยเด้งขึ้นมาก่อนเพื่อนทันที หน้างานทักว่า "ทำไม all machine ไม่ค่อย ๆ ขึ้น" */
+  .card:hover{transform:translateY(-8px) scale(1.02);border-color:rgba(255,255,255,.35);
+              box-shadow:0 24px 50px rgba(0,0,0,.45);}
+  .card .glow{position:absolute;inset:0;opacity:0;transition:opacity .3s;z-index:0;}
+  .card:hover .glow{opacity:.25;}
+  /* การ์ดระบบที่กำลังออกแบบ (soonCard) — ไม่ขยับตอนชี้ ไม่ใช่ลิงก์ */
+  .card.soon{cursor:default;opacity:.62;filter:grayscale(.45);}
+  .card.soon:hover{transform:none;border-color:rgba(255,255,255,.12);}
+  .card.soon:hover .glow{opacity:0;}
+  .card.soon:hover .go{gap:6px;background:none;}
+  .card.auto .glow{background:radial-gradient(circle at 50% 0%,#3b82f6,transparent 70%);}
+  .card.spare .glow{background:radial-gradient(circle at 50% 0%,#0d9488,transparent 70%);}
+  .card.fixture .glow{background:radial-gradient(circle at 50% 0%,#a855f7,transparent 70%);}
+  .card.trace .glow{background:radial-gradient(circle at 50% 0%,#7c3aed,transparent 70%);}
+  .card.shift .glow{background:radial-gradient(circle at 50% 0%,#f59e0b,transparent 70%);}
+  .card.revision .glow{background:radial-gradient(circle at 50% 0%,#8b5cf6,transparent 70%);}
+  .card.setup .glow{background:radial-gradient(circle at 50% 0%,#f97316,transparent 70%);}
+  .card.linestop .glow{background:radial-gradient(circle at 50% 0%,#ef4444,transparent 70%);}
+  .card.monitor .glow{background:radial-gradient(circle at 50% 0%,#38bdf8,transparent 70%);}
+  .card.oee .glow{background:radial-gradient(circle at 50% 0%,#06b6d4,transparent 70%);}
+  /* การ์ดโซน (ชั้นแรก) — ใช้สีของโซนเอง ไม่ใช้ halo แบบการ์ดระบบ */
+  .card.zone .glow{background:color-mix(in srgb,var(--zone-color,#3b82f6) 55%,transparent);}
+  .card.zone:hover{border-color:color-mix(in srgb,var(--zone-color,#3b82f6) 60%,transparent);}
+  .card.zone h2{color:var(--zone-color,#93c5fd);font-size:clamp(19px,3.2vh,27px);letter-spacing:1.4px;}
+  .card>*{position:relative;z-index:1;}
+  .card-ic{font-size:clamp(27px,4.6vh,48px);margin-bottom:clamp(3px,.9vh,13px);display:inline-block;animation:bob 3s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+  .card h2{font-size:clamp(18px,2.9vh,24px);font-weight:800;margin-bottom:6px;letter-spacing:.5px;}
+  .card.auto h2{color:#93c5fd;}
+  .card.spare h2{color:#5eead4;}
+  .card.fixture h2{color:#d8b4fe;}
+  .card.trace h2{color:#c4b5fd;}
+  .card.shift h2{color:#fcd34d;}
+  .card.revision h2{color:#c4b5fd;}
+  .card.setup h2{color:#fdba74;}
+  .card.linestop h2{color:#fca5a5;}
+  .card.monitor h2{color:#7dd3fc;}
+  .card.oee h2{color:#67e8f9;}
+  .card p{color:#cbd5e1;font-size:13.5px;line-height:1.45;}
+  .card .go{margin-top:clamp(6px,1.3vh,16px);display:inline-flex;align-items:center;gap:6px;
+            font-weight:700;font-size:14px;color:#fff;
+            padding:clamp(6px,1.1vh,9px) 18px;border-radius:999px;border:1px solid rgba(255,255,255,.25);
+            transition:gap .2s,background .2s;}
+  .card:hover .go{gap:12px;background:rgba(255,255,255,.12);}
+
+  .foot{flex:none;margin-top:clamp(8px,1.6vh,26px);color:#64748b;font-size:12px;animation:dropIn 1.2s;}
+  /* ลิงก์หน้าตั้งค่าระบบ — เฉพาะแอดมินใช้ จึงไม่ทำเป็นการ์ดใหญ่เหมือนระบบอื่น */
+  #adminLinkWrap{flex:none;}
+  .admin-link{display:inline-flex;align-items:center;gap:7px;margin-top:clamp(6px,1.4vh,14px);
+    color:#94a3b8;font-size:13px;font-weight:600;text-decoration:none;
+    padding:7px 15px;border-radius:999px;border:1px solid rgba(255,255,255,.14);
+    transition:color .2s,border-color .2s,background .2s;}
+  .admin-link:hover{color:#e2e8f0;border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.07);}
+  /* หน้านี้มี <style> ของตัวเอง ไม่ได้ลิงก์ style.css จึงต้องประกาศ .hidden เอง */
+  .hidden{display:none !important;}
+
+  /* ปุ่มสลับภาษา ไทย | EN — มุมขวาบน */
+  .lang-switch{position:fixed;top:18px;right:18px;z-index:5;display:flex;gap:2px;padding:3px;
+    border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);
+    backdrop-filter:blur(10px);animation:dropIn .8s;}
+  .lang-btn{appearance:none;border:0;cursor:pointer;background:transparent;color:#cbd5e1;
+    font-family:inherit;font-size:13px;font-weight:700;letter-spacing:.4px;
+    display:inline-flex;align-items:center;gap:7px;
+    padding:7px 14px;border-radius:999px;transition:background .2s,color .2s;}
+  /* ธงวาดเองเป็น SVG (ดู FLAG_SVG ใน i18n.js) — Windows ไม่มีฟอนต์อีโมจิธงชาติ */
+  .lang-flag{width:19px;height:13px;border-radius:2px;display:block;flex:none;
+    box-shadow:0 0 0 1px rgba(255,255,255,.3);}
+  .lang-btn:hover{color:#fff;background:rgba(255,255,255,.1);}
+  .lang-btn.on{color:#0b1220;background:#e2e8f0;}
+  @media(max-width:520px){
+    .lang-switch{top:10px;right:10px;}
+    .lang-btn{padding:6px 11px;font-size:12px;gap:6px;}
+    .lang-flag{width:17px;height:12px;}
+  }
+
+  /* ===== มือถือ: การ์ดเป็นแถวนอน ไอคอน | ชื่อ+รายละเอียด | ปุ่ม (18 ก.ย. 2026) =====
+     แบบแนวตั้งใบละ ~180px บนจอ 360x640 ใส่ได้ 3 ใบ ต้องเลื่อนหาพื้นที่ตัวเองทุกครั้ง
+     แบบแถวนอนใบละ ~62px ใส่ได้ 7 ใบครบพอดี = ไม่ต้องเลื่อนเลย
+     ⚠ ต้องระบุ grid-column/grid-row ให้ทุกชิ้นเอง ไม่งั้น <p> จะไปโผล่คอลัมน์ 3 แทนปุ่ม */
+  @media(max-width:560px){
+    .cards{grid-template-columns:1fr;gap:8px;padding:6px 3px 0;}
+    .card{display:grid;grid-template-columns:auto 1fr auto;align-items:center;
+      gap:2px 13px;padding:10px 14px;border-radius:14px;text-align:left;}
+    .card:hover{transform:none;}
+    .card-ic{grid-column:1;grid-row:1/3;font-size:31px;margin:0;}
+    .card h2,.card.zone h2{grid-column:2;grid-row:1;font-size:17px;margin:0;letter-spacing:.6px;}
+    /* คำอธิบายของการ์ดระบบยาว 2-3 บรรทัดบนจอแคบ ตัดเหลือบรรทัดเดียว
+       ไม่งั้นการ์ดสูงเท่าตัว = เห็นแค่ 3 ระบบจาก 6 ต้องเลื่อนหาอยู่ดี */
+    .card p{grid-column:2;grid-row:2;font-size:11.5px;line-height:1.35;
+      display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;}
+    /* การ์ดฝ่าย (หน้าแรก มีแค่ 2 ใบ) ข้อความ 2 บรรทัดพอดี — ตัดบรรทัดเดียวแล้วเหลือ "ฝ่ายผลิต..." ดูเหมือนพัง (26 ต.ค. 2026) */
+    .card.dept p{-webkit-line-clamp:2;}
+    .card .go{grid-column:3;grid-row:1/3;margin:0;padding:7px 13px;font-size:12.5px;white-space:nowrap;}
+    .dept-empty{padding:26px 16px;}
+  }
+  @keyframes dropIn{from{opacity:0;transform:translateY(-16px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes rise{from{opacity:0;transform:translateY(28px);}to{opacity:1;transform:translateY(0);}}
+</style>
+</head>
+<body>
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <!-- ปุ่มสลับภาษา — I18N.mountSwitch() เป็นคนวาดปุ่มข้างใน (ดู public/i18n.js) -->
+  <div id="langSwitch"></div>
+
+  <div class="wrap">
+    <div class="head">
+      <div class="logo-row">
+        <div class="emblem-col">
+          <!-- เฟือง/ภาพประจำพื้นที่ + อีโมจิประจำพื้นที่ — สคริปต์ท้ายไฟล์เป็นคนวาด (drawEmblem) -->
+          <div class="emblem">
+            <div class="gearbox" id="gearBox"></div>
+            <div class="zmoji" id="zoneMoji"></div>
+          </div>
+        </div>
+      </div>
+      <h1 id="pageTitle">FACTORY MANAGEMENT SYSTEM</h1>
+      <div class="sub" id="pageSub"></div>
+    </div>
+
+    <!-- 2 ชั้น ขับด้วย ?zone= ใน URL (ปุ่ม back ของ browser ใช้ได้ปกติ)
+           /              -> การ์ดโซน
+           /?zone=CODE    -> การ์ดระบบของโซนนั้น
+         สคริปต์ท้ายไฟล์วาดทั้งสองชั้นจาก /api/zones -->
+    <div id="content" class="cards"></div>
+
+    <div class="foot" data-i18n="home.foot"></div>
+    <!-- หน้าตั้งค่าที่ใช้ร่วมกันทุกพื้นที่ (SMTP, Auto-Export, สำรองข้อมูล, ผู้ใช้)
+         โผล่เฉพาะ "ชั้นในพื้นที่" (/?zone=CODE) — ชั้นเลือกพื้นที่ไม่มี
+         สคริปต์ท้ายไฟล์เป็นคนเปิด/ปิดใน showZones() กับ showSystems() -->
+    <div id="adminLinkWrap" class="hidden"><a class="admin-link" href="settings.html" data-i18n="home.settings"></a></div>
+  </div>
+
+<script src="nosave.js"></script>
+<script src="i18n.js"></script>
+<script>
+(function(){
+  const esc=(s)=>String(s==null?"":s).replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const T=(k,v)=>I18N.t(k,v);
+
+  // แคตตาล็อกระบบทั้งหมด — รหัสตรงกับ systems ของแต่ละพื้นที่ใน server.js (ดู zones/README.md)
+  // ชื่อ/คำอธิบายอยู่ในไฟล์แปล public/i18n.js (key = sys.<รหัส>.name / sys.<รหัส>.desc)
+  // เพิ่มระบบใหม่: เพิ่มที่นี่ + เพิ่มคำแปล 2 ภาษา + ใส่รหัสใน systems ของพื้นที่ที่ต้องการ
+  const SYSTEMS={
+    daily:    {cls:"auto",     ic:"🛠️", href:"automation.html"},
+    spare:    {cls:"spare",    ic:"📦", href:"spare.html"},
+    fixture:  {cls:"fixture",  ic:"🧰", href:"fixture.html"},
+    oee:      {cls:"trace",    ic:"⚙️", href:"oeeboard.html"},   // 14 ต.ค. 2026: OEE Dashboard (สูตรชีต) — รายสถานีเดิม /station ลิงก์อยู่ในหน้านั้น
+    // trace (🔬 Traceability) เอาออก 14 ต.ค. 2026 — เว็บไม่อ่านฐานข้อมูลของ V7 แล้ว · ดู NG ใช้โปรแกรม V7
+    shift:    {cls:"shift",    ic:"🔄", href:"shift.html"},
+    revision: {cls:"revision", ic:"📝", href:"revision.html"},
+    setup:    {cls:"setup",    ic:"🔀", href:"setup.html"},      // ใบขอ Setup ของ Production (22 ก.ย. 2026)
+    linestop: {cls:"linestop", ic:"🛑", href:"linestop.html"},   // บันทึกหยุดไลน์ของ Production (25 ก.ย. 2026)
+    monitor:  {cls:"monitor",  ic:"🛰️", href:"monitor.html"},    // ผังไลน์สด ใครทำอะไรอยู่ (2 พ.ย. 2026)
+    // OEE MONITOR (/oee) ไม่โชว์บนหน้าแรก แต่เส้นทาง /oee ยังเปิดอยู่ ห้ามลบ —
+    // station.html ใช้ token ที่หน้า /oee เซ็ตไว้ (sessionStorage.dcm_token)
+    oeemon:   {cls:"oee",      ic:"📊", href:"oee.html"},
+  };
+  const DEFAULT_SYSTEMS=["daily","spare","oee","shift","revision"];
+  /* + ระบบที่ลิงก์ไปพื้นที่อื่น (z.homeLinks · 26 พ.ย. 2026 — การ์ด 🧰 FIXTURE ใน ICT/FCT/CUTTING) */
+  const sysKeys=(z)=>{
+    const base=(Array.isArray(z.systems)&&z.systems.length)?z.systems:DEFAULT_SYSTEMS;
+    const extra=Object.keys(z.homeLinks||{}).filter((k)=>!base.includes(k));
+    return extra.length?base.concat(extra):base;
+  };
+
+  /* เฟืองหน้าแรก — อีโมจิตัวเดียวกับที่การ์ด MACHINE OEE ใช้
+     ใช้เป็น fallback ของพื้นที่ที่ยังไม่ได้วาดภาพของตัวเองด้วย */
+  const GEAR_EMOJI='<span class="gear-emoji">⚙️</span>';
+  const PROD_EMOJI='<span class="gear-emoji still">🏭</span>';   // โรงงานไม่หมุน (still)
+
+  /* ===== ภาพประจำแต่ละพื้นที่ =====
+     คลาส sk = ส่วนหลัก (รับสีพื้นที่), lt = ส่วนสว่าง, dk = ส่วนมืด
+     จังหวะการขยับอยู่ใน CSS ทั้งหมด (ดู .arm-* / .rk-* / .car-*)
+     เพิ่มพื้นที่ใหม่: เพิ่ม key ที่นี่ + คลาสอนิเมชันใน CSS (+ ท่าขยับอีโมจิใน MOJI_MOVE ถ้าไม่อยากได้ hop)
+     ไม่ใส่ = ใช้เฟืองแทน */
+  const FIGURES={
+    // แขนหุ่นยนต์ — สะบัดซ้าย-ขวา ข้อศอกงอตาม มือจับหนีบสุดช่วง
+    AUTOMATION:`
+      <svg class="fig fig-arm" viewBox="0 0 120 104" aria-hidden="true">
+        <g class="arm-up">
+          <rect class="sk" x="53" y="38" width="14" height="46" rx="7"/>
+          <g class="arm-fore">
+            <rect class="sk" x="54.5" y="18" width="11" height="28" rx="5.5"/>
+            <rect class="sk" x="50" y="14" width="20" height="7" rx="3.5"/>
+            <g class="arm-jawL"><rect class="sk" x="49" y="2" width="6" height="14" rx="3"/></g>
+            <g class="arm-jawR"><rect class="sk" x="65" y="2" width="6" height="14" rx="3"/></g>
+            <circle class="lt" cx="60" cy="42" r="6"/>
+          </g>
+        </g>
+        <ellipse class="sk" cx="60" cy="92" rx="26" ry="7"/>
+        <rect class="sk" x="50" y="76" width="20" height="14" rx="4"/>
+        <circle class="lt" cx="60" cy="80" r="6"/>
+      </svg>`,
+    // จรวจ — ลอยขึ้นลง ไฟท้ายสั่น มีสะเก็ดไฟร่วงลง
+    SIS:`
+      <svg class="fig fig-rocket" viewBox="0 0 100 116" aria-hidden="true">
+        <g class="rk-body">
+          <path class="sk" d="M50,4 C64,20 70,40 70,58 L70,76 L30,76 L30,58 C30,40 36,20 50,4 Z"/>
+          <path class="sk" d="M30,56 L13,84 L30,76 Z"/>
+          <path class="sk" d="M70,56 L87,84 L70,76 Z"/>
+          <circle class="lt" cx="50" cy="40" r="9"/>
+          <rect class="sk" x="39" y="76" width="22" height="9" rx="3"/>
+          <g class="rk-flame">
+            <path fill="#fb923c" d="M50,114 C38,98 41,90 50,84 C59,90 62,98 50,114 Z"/>
+            <path fill="#fde68a" d="M50,104 C45,96 46,92 50,89 C54,92 55,96 50,104 Z"/>
+          </g>
+        </g>
+        <circle class="rk-spark lt" cx="34" cy="92" r="2.5" opacity=".9"/>
+        <circle class="rk-spark lt" cx="66" cy="88" r="2" opacity=".9"/>
+        <circle class="rk-spark lt" cx="50" cy="98" r="1.8" opacity=".9"/>
+      </svg>`,
+    // รถยนต์ — ล้อหมุน ตัวรถเด้งตามจังหวะ ถนนวิ่งสวนทางข้างล่าง
+    BOSCH:`
+      <svg class="fig fig-car" viewBox="0 0 140 84" aria-hidden="true">
+        <g class="car-body">
+          <path class="sk" d="M34,44 L45,22 C47,18 50,16 55,16 L86,16 C91,16 95,18 98,22 L113,44 Z"/>
+          <rect class="sk" x="10" y="40" width="120" height="22" rx="9"/>
+          <path class="lt" d="M52,23 L46,39 L66,39 L66,23 Z"/>
+          <path class="lt" d="M72,23 L72,39 L102,39 L90,23 Z"/>
+          <circle fill="#fde68a" cx="127" cy="49" r="3.5"/>
+        </g>
+        <g class="car-wheel car-w1">
+          <circle class="dk" cx="44" cy="64" r="12"/><circle class="lt" cx="44" cy="64" r="5"/>
+          <rect class="dk" x="42.6" y="53" width="2.8" height="22"/>
+          <rect class="dk" x="33" y="62.6" width="22" height="2.8"/>
+        </g>
+        <g class="car-wheel car-w2">
+          <circle class="dk" cx="104" cy="64" r="12"/><circle class="lt" cx="104" cy="64" r="5"/>
+          <rect class="dk" x="102.6" y="53" width="2.8" height="22"/>
+          <rect class="dk" x="93" y="62.6" width="22" height="2.8"/>
+        </g>
+      </svg>`,
+    /* ---- 25 ก.ย. 2026 หน้างาน "จัดมา" — ภาพของพื้นที่ที่เหลือ (เดิมเป็นอีโมจิตัวเดียว) ----
+       ส่วนที่ขยับด้วย transform ต้องเป็น <g> เสมอ (transform-box:view-box มีแค่ที่ .fig g) */
+    // KOITO (ไฟหน้ารถ) — โคมไฟ ไส้หลอดเต้น ลำแสงกระพริบ
+    KOITO:`
+      <svg class="fig fig-lamp" viewBox="0 0 132 96" aria-hidden="true">
+        <g class="lp-beam">
+          <path fill="#fef08a" d="M62,36 L130,12 L130,42 Z"/>
+          <path fill="#fef08a" opacity=".7" d="M62,52 L130,48 L130,80 Z"/>
+        </g>
+        <path class="sk" d="M12,22 C12,15 17,10 24,10 L60,13 C69,14 76,21 76,30 L76,62 C76,71 69,78 60,79 L24,82 C17,82 12,77 12,70 Z"/>
+        <circle class="dk" cx="44" cy="46" r="24"/>
+        <g class="lp-bulb"><circle fill="#fde68a" cx="44" cy="46" r="15"/><circle fill="#fff" cx="44" cy="46" r="7"/></g>
+        <rect class="lt" x="28" y="84" width="32" height="7" rx="3.5"/>
+      </svg>`,
+    // MAKITA (สว่าน) — ตัวสว่านสั่น ดอกสว่านหมุน ขี้กบกระเด็น
+    MAKITA:`
+      <svg class="fig fig-drill" viewBox="0 0 146 100" aria-hidden="true">
+        <g class="dr-body">
+          <path class="sk" d="M20,20 L96,20 C102,20 106,24 106,30 L106,42 C106,48 102,52 96,52 L66,52 L58,80 L36,80 L42,52 L20,52 C14,52 10,48 10,42 L10,30 C10,24 14,20 20,20 Z"/>
+          <rect class="md" x="28" y="80" width="42" height="15" rx="4"/>
+          <rect class="lt" x="50" y="55" width="7" height="13" rx="3.5"/>
+          <circle class="lt" cx="26" cy="36" r="6"/>
+          <rect class="md" x="106" y="27" width="11" height="18" rx="3"/>
+          <g class="dr-bit">
+            <rect class="lt" x="117" y="32" width="24" height="8" rx="2"/>
+            <rect class="dk" x="121" y="32" width="3" height="8"/><rect class="dk" x="129" y="32" width="3" height="8"/>
+          </g>
+        </g>
+        <g class="dr-chip dr-c1"><circle class="lt" cx="140" cy="44" r="2.4"/></g>
+        <g class="dr-chip dr-c2"><circle class="lt" cx="140" cy="30" r="2"/></g>
+        <g class="dr-chip dr-c3"><circle class="lt" cx="142" cy="38" r="1.8"/></g>
+      </svg>`,
+    // ROBOT SOLDERING — หัวแร้งจิ้มลงแผ่นวงจร จุดบัดกรีเรืองแสง ควันลอยขึ้น
+    ROBOT_SOLDERING:`
+      <svg class="fig fig-solder" viewBox="0 0 120 104" aria-hidden="true">
+        <g class="sd-smoke sd-s1"><circle class="lt" cx="78" cy="70" r="4" opacity=".7"/></g>
+        <g class="sd-smoke sd-s2"><circle class="lt" cx="84" cy="70" r="3" opacity=".7"/></g>
+        <g class="sd-smoke sd-s3"><circle class="lt" cx="74" cy="70" r="3.4" opacity=".7"/></g>
+        <g class="sd-iron">
+          <rect class="sk" x="52" y="2" width="20" height="40" rx="9"/>
+          <rect class="lt" x="52" y="14" width="20" height="4" opacity=".5"/><rect class="lt" x="52" y="24" width="20" height="4" opacity=".5"/>
+          <rect class="lt" x="59" y="42" width="6" height="20"/>
+          <path class="lt" d="M59,62 L65,62 L62,72 Z"/>
+        </g>
+        <rect fill="#15803d" x="8" y="80" width="104" height="16" rx="3"/>
+        <rect class="lt" x="22" y="77" width="14" height="4" rx="1"/>
+        <rect class="lt" x="55" y="77" width="14" height="4" rx="1"/>
+        <rect class="lt" x="88" y="77" width="14" height="4" rx="1"/>
+        <circle class="sd-glow" fill="#fb923c" cx="62" cy="77" r="5"/>
+      </svg>`,
+    // FIXTURE — แท่นกดลงบนแผ่นวงจร เข็มแตะ ไฟเขียวติดตอนกดสุด
+    FIXTURE:`
+      <svg class="fig fig-fixture" viewBox="0 0 120 104" aria-hidden="true">
+        <rect class="md" x="18" y="12" width="6" height="70" rx="2"/>
+        <rect class="md" x="96" y="12" width="6" height="70" rx="2"/>
+        <g class="fx-press">
+          <rect class="md" x="50" y="2" width="20" height="10" rx="3"/>
+          <rect class="sk" x="12" y="12" width="96" height="13" rx="4"/>
+          <rect class="lt" x="36" y="25" width="3" height="14"/><rect class="lt" x="50" y="25" width="3" height="14"/>
+          <rect class="lt" x="64" y="25" width="3" height="14"/><rect class="lt" x="78" y="25" width="3" height="14"/>
+        </g>
+        <rect class="lt" x="28" y="70" width="64" height="8" rx="2"/>
+        <rect class="sk" x="8" y="78" width="104" height="18" rx="4"/>
+        <circle class="fx-led" fill="#22c55e" cx="98" cy="87" r="4.5"/>
+        <circle class="dk" cx="22" cy="87" r="4"/>
+      </svg>`,
+    // ICT — แผ่นวงจรบนเตียงตะปู เข็มทดสอบขึ้นแตะเป็นคลื่น
+    ICT:`
+      <svg class="fig fig-ict" viewBox="0 0 120 104" aria-hidden="true">
+        <rect class="sk" x="8" y="14" width="104" height="32" rx="4"/>
+        <rect class="dk" x="18" y="22" width="18" height="14" rx="2"/>
+        <rect class="dk" x="44" y="20" width="28" height="20" rx="2"/>
+        <rect class="dk" x="80" y="25" width="22" height="10" rx="2"/>
+        <circle class="lt" cx="14" cy="20" r="2"/><circle class="lt" cx="106" cy="40" r="2"/>
+        <g class="ic-p ic-p1"><rect class="lt" x="19" y="56" width="3" height="32"/><circle class="lt" cx="20.5" cy="55" r="3"/></g>
+        <g class="ic-p ic-p2"><rect class="lt" x="35" y="56" width="3" height="32"/><circle class="lt" cx="36.5" cy="55" r="3"/></g>
+        <g class="ic-p ic-p3"><rect class="lt" x="51" y="56" width="3" height="32"/><circle class="lt" cx="52.5" cy="55" r="3"/></g>
+        <g class="ic-p ic-p4"><rect class="lt" x="67" y="56" width="3" height="32"/><circle class="lt" cx="68.5" cy="55" r="3"/></g>
+        <g class="ic-p ic-p5"><rect class="lt" x="83" y="56" width="3" height="32"/><circle class="lt" cx="84.5" cy="55" r="3"/></g>
+        <g class="ic-p ic-p6"><rect class="lt" x="99" y="56" width="3" height="32"/><circle class="lt" cx="100.5" cy="55" r="3"/></g>
+        <rect class="md" x="8" y="86" width="104" height="12" rx="3"/>
+      </svg>`,
+    // FCT — จอเครื่องทดสอบ คลื่นสัญญาณวิ่ง ไฟ PASS กระพริบ
+    FCT:`
+      <svg class="fig fig-fct" viewBox="0 0 130 104" aria-hidden="true">
+        <defs><clipPath id="fctScreen"><rect x="16" y="14" width="98" height="48" rx="4"/></clipPath></defs>
+        <rect class="sk" x="8" y="6" width="114" height="74" rx="9"/>
+        <rect class="dk" x="16" y="14" width="98" height="48" rx="4"/>
+        <g clip-path="url(#fctScreen)">
+          <g class="fc-wave">
+            <path d="M16,38 q10,-18 20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0" fill="none" stroke="#86efac" stroke-width="3" stroke-linecap="round"/>
+          </g>
+        </g>
+        <rect class="lt" x="18" y="68" width="34" height="5" rx="2.5" opacity=".7"/>
+        <circle class="fc-led" fill="#22c55e" cx="108" cy="71" r="4"/>
+        <rect class="md" x="52" y="80" width="26" height="9"/>
+        <rect class="sk" x="34" y="89" width="62" height="9" rx="4"/>
+      </svg>`,
+    // CUTTING — ใบมีดหมุนตัดแผ่นวงจรที่เลื่อนผ่าน เศษกระเด็น
+    CUTTING:`
+      <svg class="fig fig-cut" viewBox="0 0 130 104" aria-hidden="true">
+        <defs><clipPath id="cutBoard"><rect x="0" y="80" width="130" height="12"/></clipPath></defs>
+        <rect class="sk" x="50" y="2" width="30" height="30" rx="7"/>
+        <rect class="md" x="60" y="32" width="10" height="10"/>
+        <g clip-path="url(#cutBoard)"><g class="ct-board">
+          <rect class="lt" x="-30" y="80" width="190" height="12"/>
+          <rect class="dk" x="-24" y="84" width="10" height="4"/><rect class="dk" x="-4" y="84" width="10" height="4"/>
+          <rect class="dk" x="16" y="84" width="10" height="4"/><rect class="dk" x="36" y="84" width="10" height="4"/>
+          <rect class="dk" x="56" y="84" width="10" height="4"/><rect class="dk" x="76" y="84" width="10" height="4"/>
+          <rect class="dk" x="96" y="84" width="10" height="4"/><rect class="dk" x="116" y="84" width="10" height="4"/>
+          <rect class="dk" x="136" y="84" width="10" height="4"/>
+        </g></g>
+        <g class="ct-blade">
+          <circle cx="65" cy="62" r="21" fill="none" stroke="currentColor" stroke-width="7" stroke-dasharray="5 3.8"/>
+          <circle class="sk" cx="65" cy="62" r="16"/>
+          <circle class="dk" cx="65" cy="62" r="6"/>
+          <rect class="lt" x="63" y="47" width="4" height="9" rx="2"/>
+        </g>
+        <g class="ct-chip ct-c1"><circle class="lt" cx="90" cy="80" r="2.2"/></g>
+        <g class="ct-chip ct-c2"><circle class="lt" cx="92" cy="78" r="1.8"/></g>
+        <g class="ct-chip ct-c3"><circle class="lt" cx="88" cy="79" r="2"/></g>
+      </svg>`,
+  };
+  FIGURES.AUTOMATION2=FIGURES.AUTOMATION;
+  FIGURES.NAL=FIGURES.KOITO;   // 27 พ.ย. 2026 NAL แยกจาก KOITO — ไฟรถเหมือนกัน ใช้โคมไฟตัวเดียวกัน (สีตามพื้นที่)   // ไลน์ 2 = เครื่องชุดเดียวกับไลน์ 1 ใช้แขนหุ่นยนต์ตัวเดียวกัน (สีตามพื้นที่)
+
+  /* ท่าขยับของอีโมจิประจำพื้นที่ (CSS .mv-*) — ให้เข้ากับของในรูป · ไม่อยู่ในนี้ = กระโดด (hop) */
+  const MOJI_MOVE={
+    AUTOMATION:"wiggle",        // 🤖 ส่ายหัวทักทาย
+    AUTOMATION2:"wiggle",
+    SIS:"hop",                  // 🧩
+    BOSCH:"snip",               // 🔩 หมุนเหมือนโดนขัน
+    KOITO:"glow",               // 💡 ไฟรถ กระพริบติด-ดับ
+    NAL:"glow",                 // 🔆 ไฟรถ (แยกจาก KOITO 27 พ.ย. 2026)
+    MAKITA:"snip",              // 🔧 ประแจขันไปมา
+    ROBOT_SOLDERING:"wiggle",   // 🦾 เบ่งกล้าม
+    FIXTURE:"hop",              // 🧰
+    ICT:"float",                // 🧮
+    FCT:"float",                // 🔬
+    CUTTING:"snip",             // ✂️ ตัดฉับ ๆ
+  };
+  const zoneMojiHtml=(zone)=>'<span class="zmoji-e">'+esc(zone.flag||zone.icon||"🏭")+'</span><span class="zmoji-sh"></span>';
+
+  const gearBox=document.getElementById("gearBox");
+  const zoneMoji=document.getElementById("zoneMoji");
+
+  // zone=null -> หน้าเลือกพื้นที่: เฟืองตัวเดียว สีเหล็ก ไม่มีอีโมจิพื้นที่
+  const drawEmblem=(zone)=>{
+    const code=(zone&&zone.code)||"_default";
+    const col=(zone&&zone.color)||"#cbd5e1";
+    [gearBox,zoneMoji].forEach((el)=>el.style.setProperty("--gear",col));
+    // หน้าเลือกพื้นที่ = ⚙️ · พื้นที่ที่มีภาพ (AUTOMATION/SIS/BOSCH) = ภาพ + อีโมจิ · ที่เหลือ = อีโมจิตัวเดียว
+    //   (25 ก.ย. 2026 หน้างาน: "ที่มี ⚙️ อยู่ข้างหน้าเอาออกให้เหลือ emoji อันเดียว AUTO SIS BOSCH ไม่ต้องเอาออก")
+    /* PRODUCTION = 🏭 ตัวเดียวกับการ์ดฝ่าย (27 พ.ย. 2026 หน้างาน: "icon ตรงนี้ของ PRODUCTION เปลี่ยนได้ไหม") · หน้าเลือกฝ่าย/ENGINEER = ⚙️ เดิม */
+    gearBox.innerHTML=zone?(FIGURES[code]||""):curDept==="PRODUCTION"?PROD_EMOJI:GEAR_EMOJI;
+    gearBox.parentElement.classList.toggle("solo",!!zone&&!FIGURES[code]);
+    zoneMoji.className="zmoji mv-"+(MOJI_MOVE[code]||"hop");
+    zoneMoji.innerHTML=zone?zoneMojiHtml(zone):"";
+  };
+
+  const box=document.getElementById("content");
+  /* ใส่การ์ดแล้วไล่ delay ให้ทุกใบ (ใบแรก .15s แล้วห่างกันทีละ .12s เพดาน 1.2s
+     ให้พื้นที่เยอะ ๆ ไม่ต้องรอนาน) — ใช้แทน box.innerHTML= ทุกที่ */
+  const fill=(html)=>{
+    box.innerHTML=html;
+    [...box.children].forEach((c,i)=>{ c.style.animationDelay=Math.min(.15+i*.12,1.2).toFixed(2)+"s"; });
+  };
+  const title=document.getElementById("pageTitle");
+  const sub=document.getElementById("pageSub");
+  I18N.mountSwitch(document.getElementById("langSwitch"));
+
+  // ชั้น 2: การ์ดระบบของพื้นที่หนึ่ง
+  const sysCard=(key,zone,links)=>{
+    const s=SYSTEMS[key]; if(!s)return "";
+    zone=(links&&links[key])||zone;   // homeLinks — ICT/FCT/CUTTING → FIXTURE (26 พ.ย. 2026)
+    // ทุกลิงก์พ่วง ?zone= + ?lang= ไปด้วย หน้าที่ยังไม่รู้จักพารามิเตอร์พวกนี้ก็แค่ไม่สนใจ
+    const sep=s.href.indexOf("?")>=0?"&":"?";
+    // ฝ่ายผลิตพ่วง dept= ไปด้วย — หน้า /setup เปิดมุมของ Production (ปุ่มขอ Setup ใหญ่ ๆ) แทนคิวของช่าง
+    const href=I18N.href(s.href+sep+"zone="+encodeURIComponent(zone)+(curDept==="PRODUCTION"?"&dept=PRODUCTION":""));
+    return `
+      <a class="card ${s.cls}" href="${esc(href)}">
+        <div class="glow"></div>
+        <div class="card-ic">${s.ic}</div>
+        <h2>${esc(T("sys."+key+".name"))}</h2>
+        <p>${T("sys."+key+(key==="monitor"&&zone!=="AUTOMATION"?".descZ":".desc"))}</p>
+        <span class="go">${esc(T("home.enter"))}</span>
+      </a>`;
+  };
+  // ระบบที่กำลังออกแบบ (zone.soon ใน server.js · 19 พ.ย. 2026 SIS: Line Stop + Monitor) — การ์ดเดียวกันแต่ไม่ใช่ลิงก์ กดไม่ได้
+  const soonCard=(key)=>{
+    const s=SYSTEMS[key]; if(!s)return "";
+    return `
+      <div class="card ${s.cls} soon" aria-disabled="true" title="${esc(T("home.soon"))}">
+        <div class="glow"></div>
+        <div class="card-ic">${s.ic}</div>
+        <h2>${esc(T("sys."+key+".name"))}</h2>
+        <p>${T("sys."+key+".desc")}</p>
+        <span class="go">🚧 ${esc(T("home.soon"))}</span>
+      </div>`;
+  };
+
+  /* ===== ชั้น 0: ฝ่าย =====
+     PRODUCTION กับ ENGINEER เห็น "พื้นที่" ชุดเดียวกัน (มาจาก /api/zones เหมือนกัน)
+     ต่างกันที่ข้างในพื้นที่: ENGINEER = ระบบทั้งหมดตามเดิม, PRODUCTION = ยังว่างไว้ก่อน
+     ตอนจะใส่ระบบให้ฝ่ายผลิต: เพิ่มรหัสระบบใน PROD_SYSTEMS
+     ฝ่ายผลิตเห็นระบบในลิสต์นี้ "เฉพาะที่พื้นที่นั้นเปิดไว้" (systems ของพื้นที่ใน server.js)
+     — ใบขอ Setup มีแค่ AUTOMATION ตอนนี้ พื้นที่อื่นของฝ่ายผลิตจึงยังขึ้น "ยังไม่ได้ใส่ระบบ" ตามเดิม */
+  const PROD_SYSTEMS=["setup","linestop"];
+  const DEPTS=[
+    {code:"PRODUCTION", ic:"🏭", color:"#f59e0b", systems:(z)=>sysKeys(z).filter((k)=>PROD_SYSTEMS.includes(k))},
+    {code:"ENGINEER",   ic:"🛠️", color:"#3b82f6", systems:null},   // null = ใช้ systems ของพื้นที่ตามเดิม
+  ];
+  const deptOf=(code)=>DEPTS.find((d)=>d.code===code);
+  // ระบบที่ฝ่ายนี้เห็นในพื้นที่นี้ — ฝ่ายที่กำหนด systems ไว้เอง จะไม่สนของพื้นที่
+  const sysKeysFor=(dept,z)=>typeof (dept&&dept.systems)==="function"?dept.systems(z)
+    :Array.isArray(dept&&dept.systems)?dept.systems:sysKeys(z);
+  const href2=(dept,zone)=>{
+    const q=new URLSearchParams();
+    if(dept)q.set("dept",dept);
+    if(zone)q.set("zone",zone);
+    const s=q.toString();
+    return I18N.href("index.html"+(s?"?"+s:""));
+  };
+  const deptCard=(d)=>`
+      <a class="card zone dept" style="--zone-color:${esc(d.color)}" href="${esc(href2(d.code,null))}">
+        <div class="glow"></div>
+        <div class="card-ic">${d.ic}</div>
+        <h2>${esc(T("dept."+d.code+".name"))}</h2>
+        <p>${T("dept."+d.code+".desc")}</p>
+        <span class="go">${esc(T("home.enter"))}</span>
+      </a>`;
+
+  /* การ์ด "รวมทุกพื้นที่" (25 พ.ย. 2026 หน้างาน: "ในทุก ZONE เพิ่ม ZONE ใหม่มา คือ รวม ทุก LINE STOP และ SETUP")
+     ขึ้นก่อนการ์ดพื้นที่ทั้งสองฝ่าย → /hub (hub.html · hub_board.js) */
+  const hubCard=()=>`
+      <a class="card zone" style="--zone-color:#0ea5e9" href="${esc(I18N.href(curDept==="ENGINEER"?"hub.html?mine=1":"hub.html"))}">
+        <div class="glow"></div>
+        <div class="card-ic">🌐</div>
+        <h2>${esc(T("hub.name"))}</h2>
+        <p>${T("hub.desc")}</p>
+        <span class="go">${esc(T("home.enter"))}</span>
+      </a>`;
+  // ชั้น 1: การ์ดพื้นที่
+  const zoneCard=(z)=>{
+    const keys=sysKeysFor(deptOf(curDept),z);      // ฝ่ายผลิตนับเฉพาะระบบที่ตัวเองเห็น
+    // พื้นที่ที่ยังไม่ได้ใส่เครื่อง บอกไปตรง ๆ จะได้ไม่งงว่ากดเข้าไปแล้วทำไมว่าง
+    const bits=[ z.machineCount?T("home.machines",{n:z.machineCount}):T("home.noMachines"),
+                 T("home.systems",{n:keys.length}) ];
+    return `
+      <a class="card zone" style="--zone-color:${esc(z.color||"#3b82f6")}" href="${esc(href2(curDept,z.code))}">
+        <div class="glow"></div>
+        <div class="card-ic">${esc(z.icon||"🏭")}</div>
+        <h2>${esc((z.name||z.code).toUpperCase())}</h2>
+        <p>${esc(bits.join(" · "))}</p>
+        <span class="go">${esc(T("home.enter"))}</span>
+      </a>`;
+  };
+
+  /* ===== กลุ่มพื้นที่ (ALL MACHINE) =====
+     พื้นที่ที่มี z.parent จะไม่โผล่ในชั้นเลือกพื้นที่ แต่ไปรวมอยู่ใต้การ์ดกลุ่มแทน
+     กดการ์ดกลุ่ม -> เห็นพื้นที่ลูก -> กดลูก -> เข้าระบบตามปกติ (เหมือน BOSCH ทุกอย่าง)
+     กลุ่มมาจาก parent ที่ติดมากับพื้นที่เอง ไม่ได้ตั้งชื่อซ้ำไว้ในหน้านี้
+     เพิ่มกลุ่มใหม่ = ใส่ parent ให้พื้นที่นั้นใน ZONES ของ server.js จุดเดียว */
+  const parentsOf=(zones)=>{
+    const out=[];
+    zones.forEach((z)=>{
+      if(!z.parent||!z.parent.code||z.parent.flat)return;   // flat = ไม่มีการ์ดกลุ่ม (ALL MACHINE · 26 พ.ย. 2026)
+      let g=out.find((x)=>x.code===z.parent.code);
+      if(!g){ g={...z.parent,kids:[]}; out.push(g); }
+      g.kids.push(z);
+    });
+    return out;
+  };
+  const grpCard=(g)=>`
+      <a class="card zone" style="--zone-color:${esc(g.color||"#3b82f6")}" href="${esc(href3(curDept,g.code))}">
+        <div class="glow"></div>
+        <div class="card-ic">${esc(g.icon||"🏭")}</div>
+        <h2>${esc(String(g.name||g.code).toUpperCase())}</h2>
+        <p>${esc(g.kids.map((k)=>(k.name||k.code).toUpperCase()).join(" · "))}</p>
+        <span class="go">${esc(T("home.enter"))}</span>
+      </a>`;
+  const href3=(dept,grp)=>{
+    const q=new URLSearchParams();
+    if(dept)q.set("dept",dept);
+    if(grp)q.set("grp",grp);
+    const t=q.toString();
+    return I18N.href("index.html"+(t?"?"+t:""));
+  };
+  // ชั้น 1.5: พื้นที่ลูกในกลุ่ม
+  const showGroup=(g)=>{
+    drawEmblem(null);
+    showAdminLink(false);
+    title.textContent=String(g.name||g.code).toUpperCase();
+    sub.innerHTML=esc(T("home.sub.pickArea"))
+      +` · <a class="back-zone" href="${esc(href2(curDept,null))}">${esc(T("home.back"))}</a>`;
+    fill(g.kids.map(zoneCard).join(""));
+  };
+
+  const adminLink=document.getElementById("adminLinkWrap");
+  const showAdminLink=(on)=>{ if(adminLink)adminLink.classList.toggle("hidden",!on); };
+
+  // ชั้น 0: เลือกฝ่าย
+  const showDepts=()=>{
+    drawEmblem(null);
+    showAdminLink(false);
+    title.textContent="FACTORY MANAGEMENT SYSTEM";
+    sub.textContent=T("home.sub.pickDept");
+    fill(DEPTS.map(deptCard).join(""));
+  };
+  const showZones=(zones)=>{
+    drawEmblem(null);
+    showAdminLink(false);       // ชั้นเลือกพื้นที่ ไม่ต้องมีลิงก์ตั้งค่า
+    const d=deptOf(curDept);
+    title.textContent=d?T("dept."+d.code+".name"):"FACTORY MANAGEMENT SYSTEM";
+    sub.innerHTML=esc(T("home.sub.pickArea"))+` · <a class="back-zone" href="${esc(href2(null,null))}">${esc(T("home.backDept"))}</a>`;
+    /* การ์ดกลุ่มวางตรงที่พื้นที่ลูกตัวแรกเคยอยู่ (30 ก.ย. 2026) — เดิมต่อท้ายทุกกลุ่ม
+       พอ AUTOMATION กลายเป็นกลุ่ม (AUTOMATION 1 / 2) การ์ดที่คนหน้างานกดทุกวันจะหล่นไปอยู่ท้ายสุด */
+    const groups=parentsOf(zones), seen=new Set();
+    fill(hubCard()+zones.filter((z)=>!z.homeHidden).map((z)=>{
+      if(!z.parent||z.parent.flat)return zoneCard(z);
+      if(seen.has(z.parent.code))return "";
+      seen.add(z.parent.code);
+      return grpCard(groups.find((g)=>g.code===z.parent.code));
+    }).join(""));
+  };
+  // hasOthers=false -> มีพื้นที่เดียว ไม่ต้องโชว์ลิงก์ย้อนกลับ (กดไปก็วนกลับที่เดิม)
+  const showSystems=(z,hasOthers)=>{
+    drawEmblem(z);
+    const d=deptOf(curDept);
+    const keys=sysKeysFor(d,z);
+    // การ์ด "กำลังออกแบบ" — ฝ่ายผลิตเห็นเฉพาะระบบของฝ่ายผลิต (PROD_SYSTEMS) เหมือนการ์ดจริง
+    const soon=(z.soon||[]).filter((k)=>!keys.includes(k)&&(curDept!=="PRODUCTION"||PROD_SYSTEMS.includes(k)));
+    /* 7 ต.ค. 2026 หน้างาน: "เวลากดเข้า Zone มีตั้งค่าระบบกลางล่าง ซ่อนให้หน่อย" — ซ่อนทุกชั้นแล้ว
+     * แอดมินเข้าได้จากแถบซ้ายในพื้นที่ (🔐 ตั้งค่าระบบ ในหัวข้อ "จัดการ") หรือเปิด /settings ตรง ๆ */
+    showAdminLink(false);
+    title.textContent=(z.name||z.code).toUpperCase();
+    const backTo=z.parent&&z.parent.code&&!z.parent.flat?href3(curDept,z.parent.code):href2(curDept,null);   // ลูกของกลุ่ม → กลับไปหน้าเลือกลูก
+    const back=hasOthers?` · <a class="back-zone" href="${esc(backTo)}">${esc(T("home.back"))}</a>`:"";
+    sub.innerHTML=esc(keys.length?T("home.sub.pickSystem"):T("home.deptEmpty"))+back;
+    // ฝ่ายที่ยังไม่ได้ใส่ระบบ (PRODUCTION) — บอกไปตรง ๆ ว่ารอใส่ทีหลัง ไม่ใช่หน้าเสีย
+    fill(keys.length?keys.map((k)=>sysCard(k,z.code,z.homeLinks)).join("")+soon.map(soonCard).join("")
+      :`<div class="dept-empty"><div class="de-ic">🚧</div><p>${esc(T("home.deptEmptyNote"))}</p></div>`);
+  };
+
+  const qs=new URLSearchParams(location.search);
+  const wanted=qs.get("zone");
+  /* ไม่ระบุฝ่ายแต่ระบุพื้นที่ = ลิงก์เก่า/บุ๊กมาร์กเดิม (/?zone=SIS) — ให้ตกเป็น ENGINEER
+     ของเดิมทุกอย่างจึงยังเข้าได้เหมือนเดิม ไม่มีลิงก์ไหนพัง */
+  let curDept=qs.get("dept")||(wanted?"ENGINEER":"");
+  if(curDept&&!deptOf(curDept))curDept="";
+  let draw=()=>{};                       // วาดชั้นที่กำลังดูอยู่ (ใช้วาดซ้ำตอนเปลี่ยนภาษา)
+
+  /* ===== ENGINEER ต้องเข้าสู่ระบบก่อน + เห็นเฉพาะพื้นที่ของบัญชี (26 พ.ย. 2026) =====
+     หน้างาน: "เมื่อเข้า ZONE ENGINEER ต้อง LOGIN ก่อนเข้าแล้ว ให้แสดงเฉพาะZONE ที่เจ้าของ USER ได้สิทธิ์เท่านั้น ให้มี ALL AREAS ด้วย ถ้าเปิดก็เจอแค่ ZONE เฉพาะ"
+     - ยังไม่ล็อกอิน / ผู้เยี่ยมชม = การ์ด "เข้าสู่ระบบ" (กล่องเดียวกับปุ่มขวาบน — userbar.js window.ubLogin) แล้วรีโหลดหน้าเดิม
+     - พื้นที่ = me.zones (ผู้ดูแล / ติ๊ก "ทุกพื้นที่" = ทุกพื้นที่) · ลิงก์ตรง ?zone= ที่ไม่ใช่ของตัวเอง = กลับชั้นเลือกพื้นที่
+     - ALL AREAS = /hub?mine=1 (hub.js กรองพื้นที่เดียวกัน) · ⚠ เป็นแค่การแสดงผล — สิทธิ์จริงยังกันที่ server (canEditZone)
+     - ฝ่ายผลิต (PRODUCTION) ไม่ต้องล็อกอินเหมือนเดิม (Line Stop / ขอ Setup ใช้ได้เลย) */
+  const tokNow=()=>{ try{ return sessionStorage.getItem("dcm_token")||""; }catch(e){ return ""; } };
+  async function whoAmI(){
+    const t=tokNow();
+    if(!t)return { role: "guest", viewAll: true, allZones: true };
+    try{
+      const r=await fetch("api/auth/me",{headers:{"x-auth-token":t},cache:"no-store"});
+      if(!r.ok)return { role: "guest", viewAll: true, allZones: true };
+      const u=(await r.json()).user;
+      if(!u)return { role: "guest", viewAll: true, allZones: true };
+      if(u.role==="guest"&&!u.dept)u.viewAll=true;
+      return u;
+    }catch(e){ return { role: "guest", viewAll: true, allZones: true }; }
+  }
+  let nlAuto=false;
+  const showNeedLogin=()=>{
+    drawEmblem(null);
+    showAdminLink(false);
+    title.textContent=T("dept.ENGINEER.name");
+    sub.innerHTML=`<a class="back-zone" href="${esc(href2(null,null))}">${esc(T("home.backDept"))}</a>`;
+    fill(`<div class="dept-empty need-login">
+      <button type="button" class="go nl-go" id="needLoginBtn">${esc(T("home.loginBtn"))}</button></div>`);
+    const b=document.getElementById("needLoginBtn");
+    if(b)b.onclick=()=>{ if(window.ubLogin)window.ubLogin(); };
+    if(nlAuto)return; nlAuto=true;
+    let n=0; const open=()=>{ if(window.ubLogin)window.ubLogin(); else if(++n<40)setTimeout(open,75); };   // userbar.js โหลดแบบ defer อาจมาทีหลัง
+    open();
+  };
+  const mineOnly=(zones,u)=>{
+    if(!u||u.allZones||u.viewAll)return zones;
+    const my=new Set(u.zones||[]);
+    return zones.filter((z)=>my.has(z.code));
+  };
+
+  fetch("api/zones.json").catch(()=>fetch("api/zones")).catch(()=>fetch("/api/zones")).then((r)=>r.json()).then(async (zones)=>{
+    if(!Array.isArray(zones)||!zones.length)throw new Error("no zones");
+    if(curDept==="ENGINEER"){
+      const me=await whoAmI();
+      if(!me){ draw=()=>showNeedLogin(); draw(); return; }
+      zones=mineOnly(zones,me);
+      if(!zones.length){
+        draw=()=>{ drawEmblem(null); showAdminLink(false); title.textContent=T("dept.ENGINEER.name");
+          sub.innerHTML=`<a class="back-zone" href="${esc(href2(null,null))}">${esc(T("home.backDept"))}</a>`;
+          fill(`<div class="dept-empty"><div class="de-ic">🚧</div><p>${esc(T("home.noZones"))}</p></div>`); };
+        draw(); return;
+      }
+    }
+    const z=wanted&&zones.find((x)=>x.code===wanted);
+    const wantGrp=qs.get("grp");
+    const g=wantGrp&&parentsOf(zones).find((x)=>x.code===wantGrp);
+    if(!curDept)draw=()=>showDepts();
+    else if(z)draw=()=>showSystems(z,zones.length>1);
+    else if(g)draw=()=>showGroup(g);     // กดการ์ดกลุ่ม (ALL MACHINE) -> เลือกพื้นที่ลูก
+    else draw=()=>showZones(zones);      // เลือกฝ่ายแล้ว ยังไม่เลือกพื้นที่
+    draw();
+  }).catch(()=>{
+    // เซิร์ฟเวอร์เก่า/เน็ตหลุด — ยังเข้าทุกระบบได้ ไม่ต้องผ่านการเลือกพื้นที่
+    draw=()=>showSystems({code:"AUTOMATION",name:"Automation"},false);
+    draw();
+  });
+
+  I18N.onChange(()=>draw());             // เปลี่ยนภาษา -> วาดการ์ดใหม่ทั้งหมด
+  I18N.apply();                          // แปลข้อความที่แปะ data-i18n ไว้ใน HTML
+})();
+</script>
+<!-- แถบ "มีเวอร์ชันใหม่" (30 ก.ย. 2026 — เดิมหน้านี้ไม่มี เปิดค้างไว้แล้วรันโค้ดเก่าไปเรื่อย ๆ) · ดู livesync.js -->
+<script src="appver.js"></script>
+<script src="livesync.js"></script>
+<script>liveSync({ page: "home" });</script>
+<!-- ปุ่มเข้า/ออกจากระบบมุมขวาบน ทุกหน้า (16 พ.ย. 2026) -->
+<!-- Pop up แจ้งเครื่องหยุด รอช่างรับงาน (24 พ.ย. 2026 · พื้นที่ที่เปิด alert เช่น SIS) -->
+<script src="lsalert.js" defer></script>
+<script src="userbar.js" defer></script>
+</body>
 </html>

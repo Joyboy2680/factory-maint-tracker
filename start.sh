@@ -1,19 +1,22 @@
 #!/usr/bin/env bash
 cd "$(dirname "$0")"
 export TZ="${TZ:-Asia/Bangkok}"
-export PORT="${PORT:-8000}"
+export PORT="${PORT:-3000}"
 
-echo "=========================================================="
-echo " Starting Smart Factory Maintenance Tracker (v2.0 Standalone)"
-echo " Stack: FastAPI (Python 3.12) + SQLite WAL + React (Vite)"
-echo " Port: $PORT | Timezone: $TZ"
-echo " Web UI: http://localhost:$PORT"
-echo " API Docs: http://localhost:$PORT/docs"
-echo "=========================================================="
-
-if [ ! -d "frontend/dist" ]; then
-    echo "[INFO] Building frontend assets..."
-    (cd frontend && npm install && npm run build)
+if ! command -v node >/dev/null 2>&1; then
+    echo "[ERROR] Node.js is not installed! Please install Node.js 20 or 22 LTS."
+    exit 1
 fi
 
-exec uvicorn backend.main:app --host 0.0.0.0 --port "$PORT"
+if [ ! -d "node_modules" ]; then
+    echo "[INFO] First time setup: Installing dependencies..."
+    npm install --omit=dev
+fi
+
+echo "=========================================================="
+echo " Starting Machine Maintenance Tracker (ระบบต้นฉบับแท้)"
+echo " Node version: $(node -v)"
+echo " Port: $PORT | Timezone: $TZ"
+echo " Web UI: http://localhost:$PORT"
+echo "=========================================================="
+exec node --max-old-space-size=8192 server.js

@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Fixture Maintenance</title>
+<!-- ⚠ ชุดไฟล์นี้ต้องเหมือนหน้าอื่น (index.html / spare.html) ทุกบรรทัด ห้ามตัดออก:
+     - Sarabun  = ฟอนต์ของทั้งเว็บ ขาดไปหน้านี้จะเป็นฟอนต์ระบบ ดูคนละเว็บทันที
+     - style.css = คลาสร่วมทั้งหมด (pm-* ของใบเช็ค และ mx-* ของตารางผลตรวจรายปี)
+     - admin.css = ปุ่ม .btn-approve-all + body.role-noapprove ที่ซ่อนปุ่ม Approve
+     - i18n.*   = ชั้นแปลภาษาอัตโนมัติ
+     fixture.css มีแค่ส่วนที่ PM ไม่มี คือ "ช่องค้นหา fixture" กับ "การ์ดรายชื่อ" -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="admin.css" />
+<link rel="stylesheet" href="fixture.css" />
+<link rel="stylesheet" href="/i18n.css" />
+<!-- ⚠ i18n ต้องอยู่ใน <head> และเรียก I18N.auto() ตรงนี้ เหมือน index.html/spare.html เป๊ะ
+     ก่อนหน้านี้ไฟล์ i18n อยู่ท้ายหน้าและ **ไม่มีใครเรียก auto()** ผลคือหน้านี้ไม่มีปุ่ม TH|EN
+     และไม่ถูกแปลเลยทั้งหน้า (หน้างานทัก 7 ก.ย. 2026) · เรียกใน head เพื่อให้ตัวดัก DOM
+     เริ่มทำงานก่อนวาด จะได้ไม่เห็นภาษาไทยแวบหนึ่งก่อนแปล -->
+<!-- คำแปลอังกฤษ 300 KB โหลดเฉพาะตอนใช้ภาษาอังกฤษ (30 ก.ย. 2026) — เดิมโหลดทุกหน้าแม้ใช้ภาษาไทย
+     ⚠ ต้องเป็น document.write (ไม่ใช่ async) — i18n.js/I18N.auto() ข้างล่างต้องได้ I18N_DICT ก่อนเริ่มแปล
+     กติกาเลือกภาษาต้องตรงกับ pickLang() ใน i18n.js: ?lang= มาก่อน แล้วค่อย localStorage.dcm_lang -->
+<script>try{var _l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("dcm_lang");if(_l==="en")document.write("<script src=\"/i18n-dict.js\"><\/script>");}catch(e){}</script>
+<script src="/i18n.js"></script>
+<script>I18N.auto();</script>
+</head>
+<body>
+
+<!-- ====== Login ====== (โครงเดียวกับ index.html / spare.html ทุกบรรทัด) -->
+<div id="loginScreen" class="login-screen fx-login hidden">
+<div data-lang-switch class="login-lang"></div>
+  <div class="login-card">
+    <div class="login-logo">🧰</div>
+    <h1 id="fxLoginTitle">Fixture Maintenance</h1>
+    <div id="loginBox">
+      <p class="login-sub">เข้าสู่ระบบเพื่อใช้งาน</p>
+      <label>ชื่อผู้ใช้งาน</label>
+      <input id="loginName" type="text" placeholder="ชื่อผู้ใช้" />
+      <label>รหัสผ่าน</label>
+      <input id="loginPass" type="password" placeholder="ใส่รหัสผ่าน" />
+      <button id="loginBtn">เข้าสู่ระบบ</button>
+      <div id="loginErr" class="login-err"></div>
+      <div class="login-links">
+        <button type="button" id="guestBtn" class="link-btn">👁️ เข้าดูแบบผู้เยี่ยมชม</button>
+        <button type="button" id="showRegister" class="link-btn">สมัครสมาชิกใหม่</button>
+      </div>
+    </div>
+    <div id="regBox" style="display:none">
+      <p class="login-sub">สมัครสมาชิกใหม่ (เริ่มเป็นผู้เยี่ยมชม รอผู้ดูแลอนุมัติ)</p>
+      <label>ตั้งชื่อผู้ใช้</label>
+      <input id="regName" type="text" placeholder="ชื่อผู้ใช้ / เลขพนักงาน" />
+      <!-- ชื่อจริง — ต้องมีให้ตรงกับหน้า index.html (server บังคับตั้งแต่ 11 ก.ย. 2026)
+           ขาดช่องนี้ = คนที่ username ไม่ใช่เลขพนักงานสมัครจากหน้านี้ไม่ได้เลย
+           ⚠ ชื่อต้นอย่างเดียว ไม่เอานามสกุล — ช่อง "ผู้ตรวจ" ในใบจริงแคบ ใส่เต็มแล้วล้นกรอบ -->
+      <label>ชื่อจริง</label>
+      <input id="regReal" type="text" placeholder="ชื่อต้น ไม่ต้องใส่นามสกุล" maxlength="30" />
+      <label>ตั้งรหัสผ่าน</label>
+      <input id="regPass" type="password" placeholder="รหัสผ่าน" />
+      <button id="registerBtn">สมัครสมาชิก</button>
+      <div id="regErr" class="login-err"></div>
+      <div class="login-links">
+        <button type="button" id="showLogin" class="link-btn">← กลับไปเข้าสู่ระบบ</button>
+      </div>
+    </div>
+    <a href="/" class="back-home">← กลับหน้าหลัก</a>
+  </div>
+</div>
+
+<main class="fx-page hidden" id="fxApp">
+  <!-- หัวหน้าเดียวกับ .page-head ของหน้า PM -->
+  <div class="page-head">
+    <!-- href/ชื่อพื้นที่ ถูกเขียนทับตอนโหลดโดย fixture.js ตาม ?zone= บน URL -->
+    <h2><a class="fx-back" id="fxBack" href="/?zone=FIXTURE" title="กลับหน้าแรก">←</a> 🧰 <span id="fxHead">Fixture Maintenance</span></h2>
+    <div class="filters">
+      <!-- 🔔 Production ขอ Setup (18 พ.ย. 2026) — setupbell.js โชว์/ซ่อน · ไม่มีงาน = ไม่ขึ้น · พื้นที่ที่ไม่มีใบ Setup ไม่ขึ้น -->
+      <a id="setupAlertPill" class="mini-btn fx-setup-bell" hidden href="/setup?zone=FIXTURE">🔔 ขอ Setup <b id="setupAlertN">0</b></a>
+      <select id="fxMonth" title="เดือน"></select>
+      <select id="fxYear" title="ปี"></select>
+      <button id="fxOtherBtn" class="mini-btn hidden" title="รูปคู่มือ / รหัสเข้าใช้ / QR — เฉพาะหัวหน้าขึ้นไป">⚙️ อื่นๆ</button>
+      <button id="fxPassBtn" class="mini-btn hidden" title="ตั้งรหัสที่ต้องใส่ก่อนกรอกใบของพื้นที่นี้">🔑 รหัสเข้าใช้</button>
+      <button id="fxExport" class="btn-export" title="กรอกผลลงฟอร์มจริงของโรงงานแล้วดาวน์โหลด">⬇ EXPORT</button>
+      <!-- ปุ่ม TH|EN — I18N.auto() เป็นคนวาดปุ่มลงในกล่องนี้ (mountAll ใน i18n.js)
+           หน้านี้ไม่มี sidebar แบบ index/spare ปุ่มจึงมาอยู่ในแถวหัวคู่กับปุ่มธีม -->
+      <div data-lang-switch class="fx-lang"></div>
+      <button id="themeToggle" class="theme-toggle" title="สลับธีมสว่าง/มืด">🌙</button>
+      <!-- ใครล็อกอินอยู่ + ออกจากระบบ (หน้างานสั่ง 11 ก.ย. 2026)
+           หน้านี้ไม่มี sidebar เหมือน index/spare ปุ่ม .logout-btn เดิมจึงไม่มีที่อยู่
+           คนหน้างานที่ใช้เครื่องรวมกันเลยออกจากบัญชีตัวเองไม่ได้
+           ⚠ อยู่ท้ายแถว ห่างจากปุ่มอื่น — กดพลาดแล้วเสียเวลาทั้งกะ
+           ⚠ ไม่ได้ซ่อนตอนเป็นผู้เยี่ยมชม ตั้งใจ: เข้าแบบ guest แล้วต้องออกไปล็อกอินจริงได้ -->
+      <button id="fxLogout" class="mini-btn fx-logout hidden" title="ออกจากระบบ">
+        <span id="fxMe" class="fx-me"></span>⏏ ออกจากระบบ</button>
+    </div>
+  </div>
+
+  <!-- แถบสรุป — ใช้คลาสเดียวกับ #pmSummary ของหน้า PM -->
+  <div id="fxSummary" class="pm-summary"></div>
+
+  <!-- สลับ 2 มุมมอง: เช็คงาน (การ์ด) / รายการทั้งหมด (ตาราง ไว้ให้หัวหน้าอนุมัติ) -->
+  <div class="fx-tabs">
+    <button id="fxTabCheck" class="fx-tab on">🧰 เช็คงาน</button>
+    <button id="fxTabRec" class="fx-tab">📋 รายการทั้งหมด</button>
+    <button id="fxTabEdit" class="fx-tab hidden">🛠️ Fixture &amp; รายการเช็ค</button>
+  </div>
+
+  <!-- ค้นหา fixture (ส่วนที่ PM ไม่มี เพราะ PM เลือกเครื่องจาก dropdown ได้) -->
+  <div class="fx-find">
+    <input id="fxQ" type="search" inputmode="search" autocomplete="off"
+           placeholder="🔍 พิมพ์เลข fixture หรือชื่อรุ่น  เช่น 0090 หรือ KW-8H" />
+    <button id="fxClear" class="mini-btn" title="ล้างคำค้น">ล้าง</button>
+  </div>
+
+  <!-- กรองการ์ดตามสถานะของเดือนที่ดูอยู่ (ขอมา 3 ก.ย. 2026)
+       ตัวเลขบนปุ่มมาจาก counts ที่ /api/fixture/list คืนมา ไม่ได้นับเองในหน้าเว็บ -->
+  <div id="fxStatus" class="fx-status">
+    <button class="fx-sbtn on" data-st="">ทั้งหมด <b></b></button>
+    <button class="fx-sbtn" data-st="ok">✓ ตรวจแล้ว <b></b></button>
+    <button class="fx-sbtn" data-st="part">◑ ยังไม่ครบ <b></b></button>
+    <button class="fx-sbtn" data-st="none">○ ยังไม่ตรวจ <b></b></button>
+  </div>
+
+  <div id="fxList" class="fx-grid"></div>
+
+  <div id="fxMore" class="fx-more"></div>
+
+  <!-- ===== รายการทั้งหมด (ตาราง) ===== -->
+  <div id="fxRecView" class="hidden">
+    <div class="fx-rec-bar">
+      <select id="fxRecStatus" title="กรองตามสถานะอนุมัติ">
+        <option value="">ทั้งหมด</option>
+        <option value="wait">ยังไม่อนุมัติ</option>
+        <option value="approved">อนุมัติแล้ว</option>
+      </select>
+      <span id="fxRecCount" class="fx-rec-count"></span>
+      <div class="spacer"></div>
+      <button id="fxApproveAll" class="btn-approve-all">✓ อนุมัติทั้งหมด</button>
+      <button id="fxUnapproveAll" class="mini-btn" title="ถอนอนุมัติทั้งหมดในชุดที่กรองอยู่">ถอนทั้งหมด</button>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table fx-rec-table">
+        <thead><tr>
+          <th>Fixture</th><th>ชื่อรุ่น</th><th>เดือน</th>
+          <th>วันที่ตรวจ</th><th>ผู้ปฏิบัติงาน</th><th>ผลตรวจ</th><th>ผู้อนุมัติ</th><th></th>
+        </tr></thead>
+        <tbody id="fxRecBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== เพิ่ม Fixture + แก้รายการเช็ค (5 พ.ย. 2026) — โครง/คลาส cl-* ชุดเดียวกับ 🛠️ เครื่อง & รายการเช็ค ของ Daily · fe* ใน fixture.js ===== -->
+  <div id="fxEditView" class="hidden">
+    <div class="guide-panel cl-panel">
+      <div class="bulk-form">
+        <p class="bulk-warn">⚠ แก้แล้วมีผลกับการเช็คครั้งต่อไปทันที และไฟล์ Export ขยับตาม · หัวหน้าบันทึกได้เลยไม่ต้องใส่รหัสแอดมิน (ระบบจำว่าใครแก้)<br>
+          ปิดข้อ = ค่าเก่าไม่หาย ใน Excel ถมเทาเดือนที่ไม่มีผล · ข้อใหม่ = แถวใหม่ท้ายตารางในไฟล์ Export · อัปไฟล์ฟอร์มใหม่ได้ที่ ⚙️ อื่นๆ → 📄 เปลี่ยนฟอร์ม</p>
+        <div class="mail-btns">
+          <button type="button" id="feNewBtn" class="mini-btn mini-ok cl-new-btn">➕ เพิ่ม Fixture ใหม่</button>
+          <button type="button" id="feHiddenBtn" class="mini-btn">👁️ Fixture ที่ซ่อนไว้</button>
+        </div>
+        <div id="feNew" class="cl-newbox" hidden></div>
+        <div id="feHidden" class="cl-newbox" hidden></div>
+        <input id="feQ" class="cl-in fe-q" type="search" autocomplete="off" placeholder="🔍 พิมพ์เลข fixture หรือชื่อรุ่น เพื่อเลือกตัวที่จะแก้" />
+        <div id="fePick" class="fe-pick"></div>
+        <div id="feBody" class="hidden">
+          <div id="feHead" class="fe-head"></div>
+          <div id="feEditor" class="cl-editor"></div>
+          <div class="mail-btns">
+            <button type="button" id="feAdd" class="mini-btn">+ เพิ่มข้อ</button>
+            <button type="button" id="feSave" class="mini-btn mini-ok">💾 บันทึก</button>
+            <button type="button" id="feExport" class="mini-btn">⬇ ดูไฟล์ Export</button>
+            <button type="button" id="feHide" class="mini-btn cl-rm">🗑️ ซ่อน Fixture นี้</button>
+            <span id="feMsg" class="mail-msg"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ตารางผลตรวจทั้งปีของ fixture ตัวเดียว (แถว = ข้อ, คอลัมน์ = ม.ค.-ธ.ค.)
+       โครง/คลาส mx-* ชุดเดียวกับตาราง PM ของ AUTOMATION — วาดโดย openMatrix() ใน fixture.js -->
+  <div id="fxMatrix" class="hidden"></div>
+</main>
+
+<!-- ====== ใบเช็ค — โครงเดียวกับ #pmModal ทุกจุด ====== -->
+<div id="fxModal" class="modal hidden">
+  <div class="modal-card modal-wide">
+    <div class="modal-head">
+      <h3 id="fxTitle">บันทึก Fixture</h3>
+      <button class="modal-x" id="fxClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="pm-quick-bar">
+        <span id="fxProgress" class="pm-progress">—</span>
+        <div class="spacer"></div>
+        <button type="button" id="fxAllOk" class="mini-btn mini-ok">✓ ปกติทั้งหมด</button>
+        <button type="button" id="fxAllClear" class="mini-btn">ล้างทั้งหมด</button>
+      </div>
+      <div class="fx-head-row">
+        <label class="fx-date-wrap">วันที่ตรวจสอบซ่อมบำรุง
+          <input type="date" id="fxDate" title="วันที่ลงมือตรวจจริง (ใบจริงมีช่องนี้)" />
+        </label>
+        <div id="fxApprove" class="fx-approve"></div>
+      </div>
+      <div id="fxChecklist" class="pm-checklist"></div>
+      <label style="margin-top:12px">บันทึกเพิ่มเติม</label>
+      <!-- สรุปข้อที่ผิดปกติ ดึงมาจากช่อง "ปัญหาที่พบ/การแก้ใข" + รูปของแต่ละข้อ (ดู syncNoteSum)
+           หน้างานสั่ง 7 ก.ย. 2026: ของที่กรอกไว้ที่ข้อแล้ว ต้องไม่ให้พิมพ์ซ้ำ/ถ่ายซ้ำตรงนี้ -->
+      <div id="fxNoteSum" class="fx-note-sum hidden"></div>
+      <textarea id="fxNote" rows="2" placeholder="-"></textarea>
+      <!-- เขียนหมายเหตุแล้วต้องแนบรูป — กล้องโผล่เมื่อมีข้อความเท่านั้น (ดู syncNoteShot) -->
+      <div id="fxNoteShot" class="fx-note-shot hidden">
+        <div id="fxNoteHint" class="chk-shot-hint fx-shot-must">📷 เขียนบันทึกแล้วต้องแนบรูปด้วย</div>
+        <div id="fxNoteBar"></div>
+      </div>
+      <div id="fxErr" class="guide-err"></div>
+    </div>
+    <div class="modal-foot">
+      <!-- ปุ่มลบโผล่เฉพาะตอนเปิดใบที่บันทึกไว้แล้ว — ใบใหม่ยังไม่มีอะไรให้ลบ -->
+      <button class="btn-danger hidden" id="fxDelete">🗑 ลบใบนี้</button>
+      <div class="spacer"></div>
+      <button class="btn-ghost" id="fxCancel">ยกเลิก</button>
+
+      <button id="fxSave" class="btn-primary">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ตัวเลือกรูปของปุ่มกล้อง — ก๊อปโครงเดียวกับ index.html (ระบบรูปอยู่ใน shots.js ใช้ร่วมกัน) -->
+<input type="file" id="shotCam" accept="image/*" capture="environment" style="display:none" />
+
+<!-- ปุ่ม "เลือกจากไฟล์" + เมนู #shotMenu ถอดออกแล้ว 22 ก.ย. 2026 — กด 📷 ไปกล้องเลย (shotCamera() ใน shots.js) -->
+
+<div id="camModal" class="modal hidden">
+  <div class="modal-card cam-card">
+    <div class="modal-head">
+      <h3>ถ่ายรูป</h3>
+      <button class="modal-x" id="camClose">✕</button>
+    </div>
+    <div class="modal-body cam-body">
+      <div class="cam-stage">
+        <video id="camVideo" playsinline muted></video>
+        <img id="camShot" class="hidden" alt="" />
+      </div>
+      <div id="camErr" class="guide-err"></div>
+      <div id="camHint" class="cam-hint">เล็งให้ตรงจุดที่ต้องการ แล้วกด "ถ่าย"</div>
+    </div>
+    <div class="modal-foot cam-foot">
+      <!-- แอปกล้องของเครื่อง (<input capture>) — มือถือส่วนตัวที่ไม่ได้ตั้ง Chrome flag / ภาพสดเปิดไม่ได้ (5 ต.ค. 2026) -->
+      <button id="camNative" class="btn-ghost hidden" title="เปิดแอปกล้องของมือถือแทนกล้องในหน้าเว็บ">📱 แอปกล้องของมือถือ</button>
+      <button id="camSwitch" class="btn-ghost" title="สลับกล้องหน้า/หลัง">🔄 สลับกล้อง</button>
+      <button id="camRetake" class="btn-ghost hidden">ถ่ายใหม่</button>
+      <button id="camSnap" class="btn-primary">📷 ถ่าย</button>
+      <button id="camUse" class="btn-primary hidden">ใช้รูปนี้</button>
+    </div>
+  </div>
+</div>
+
+<!-- กล่องดูรูป — ตัวเดียวกับ index.html (openGallery/openLightbox ใน shots.js ใช้ id พวกนี้)
+     หน้าไหนมีจุด 📷 หรือรูปย่อให้กดดู ต้องมีก้อนนี้ด้วย ไม่งั้นกดแล้วเงียบ -->
+<div id="lightbox" class="lightbox hidden">
+  <button id="lightboxClose" class="lightbox-x">✕</button>
+  <button id="lightboxPrev" class="lightbox-nav lightbox-prev hidden">‹</button>
+  <img id="lightboxImg" src="" alt="" />
+  <button id="lightboxNext" class="lightbox-nav lightbox-next hidden">›</button>
+  <div id="lightboxCap" class="lightbox-cap"></div>
+</div>
+
+<script src="/nosave.js"></script>
+<!-- i18n ย้ายขึ้นไปอยู่ใน <head> แล้ว (ดูเหตุผลที่นั่น) -->
+<script src="/jsQR.min.js"></script>
+<script src="/ui.js"></script>
+<script src="appver.js"></script>
+<script src="shots.js"></script>
+<script src="setupbell.js"></script>
+<script src="fixture.js"></script>
+<!-- ปุ่มเข้า/ออกจากระบบมุมขวาบน ทุกหน้า (16 พ.ย. 2026) -->
+<script src="/userbar.js" defer></script>
+</body>
+</html>

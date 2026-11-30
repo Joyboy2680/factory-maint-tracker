@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Daily Check Machine - ตรวจเช็คเครื่องจักรประจำวัน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="admin.css" />
+<link rel="stylesheet" href="i18n.css" />
+<script src="nosave.js"></script>
+<!-- คำแปลอังกฤษ 300 KB โหลดเฉพาะตอนใช้ภาษาอังกฤษ (30 ก.ย. 2026) — เดิมโหลดทุกหน้าแม้ใช้ภาษาไทย
+     ⚠ ต้องเป็น document.write (ไม่ใช่ async) — i18n.js/I18N.auto() ข้างล่างต้องได้ I18N_DICT ก่อนเริ่มแปล
+     กติกาเลือกภาษาต้องตรงกับ pickLang() ใน i18n.js: ?lang= มาก่อน แล้วค่อย localStorage.dcm_lang -->
+<script>try{var _l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("dcm_lang");if(_l==="en")document.write("<script src=\"/i18n-dict.js\"><\/script>");}catch(e){}</script>
+<script src="i18n.js"></script>
+<script>I18N.auto();</script>
+</head>
+<body>
+
+<!-- ====== หน้า Login ====== -->
+<div id="loginScreen" class="login-screen dc-login">
+<div data-lang-switch class="login-lang"></div>
+  <div class="lg-decor dc-decor">
+    <span class="dcd-check">✓</span><span class="dcd-check">✓</span><span class="dcd-check">✓</span>
+    <span class="dcd-check">✓</span><span class="dcd-check">✓</span><span class="dcd-check">✓</span>
+    <span class="dcd-grid"></span>
+  </div>
+  <div class="login-card">
+    <div class="login-logo">🔧</div>
+    <h1>Daily Check Machine</h1>
+    <div id="loginBox">
+      <p class="login-sub">เข้าสู่ระบบเพื่อใช้งาน</p>
+      <label>ชื่อผู้ใช้งาน</label>
+      <input id="loginName" type="text" placeholder="ชื่อผู้ใช้" />
+      <label>รหัสผ่าน</label>
+      <input id="loginPass" type="password" placeholder="ใส่รหัสผ่าน" />
+      <button id="loginBtn">เข้าสู่ระบบ</button>
+      <div id="loginErr" class="login-err"></div>
+      <div class="login-links">
+        <button type="button" id="guestBtn" class="link-btn">👁️ เข้าดูแบบผู้เยี่ยมชม</button>
+        <button type="button" id="showRegister" class="link-btn">สมัครสมาชิกใหม่</button>
+        <button type="button" id="forgotBtn" class="link-btn">ลืมรหัสผ่าน?</button>
+      </div>
+    </div>
+    <div id="regBox" style="display:none">
+      <p class="login-sub">สมัครสมาชิกใหม่ (เริ่มเป็นผู้เยี่ยมชม รอผู้ดูแลอนุมัติ)</p>
+      <label>ตั้งชื่อผู้ใช้</label>
+      <input id="regName" type="text" placeholder="ชื่อผู้ใช้ / เลขพนักงาน" />
+      <!-- ชื่อจริง — เพิ่ม 11 ก.ย. 2026 เพราะเดิมสมัครได้โดยไม่ต้องบอกชื่อเลย
+           แล้วใบเช็คก็ขึ้นเป็นเลขพนักงาน ย้อนกลับไม่ถึงตัวคน
+           ⚠ ชื่อต้นอย่างเดียว ไม่เอานามสกุล — ช่อง "ผู้ตรวจ" ในใบจริงแคบ ใส่เต็มแล้วล้นกรอบ -->
+      <label>ชื่อจริง</label>
+      <input id="regReal" type="text" placeholder="ชื่อต้น ไม่ต้องใส่นามสกุล" maxlength="30" />
+      <label>ตั้งรหัสผ่าน</label>
+      <input id="regPass" type="password" placeholder="รหัสผ่าน" />
+      <button id="registerBtn">สมัครสมาชิก</button>
+      <div id="regErr" class="login-err"></div>
+      <div class="login-links">
+        <button type="button" id="showLogin" class="link-btn">← กลับไปเข้าสู่ระบบ</button>
+      </div>
+    </div>
+    <a href="index.html" class="back-home">← กลับหน้าหลัก</a>
+  </div>
+</div>
+
+<!-- ====== แอปหลัก ====== -->
+<div id="app" class="app hidden">
+  <!-- Sidebar ฝั่งซ้าย -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-icon">🔧</span>
+      <span class="brand-text">Daily Check<br/>Machine</span>
+      <!-- เลขแจ้งเตือนมุมปุ่ม ☰ — เห็นเฉพาะมือถือ (เมนูซ่อนอยู่ในลิ้นชัก) ดู #noteAlertPill ด้านล่าง -->
+      <button class="menu-toggle" id="menuToggle">☰<span id="noteAlertDot" class="menu-badge" hidden>0</span><span id="setupAlertDot" class="menu-badge menu-badge-setup" hidden>0</span></button>
+    </div>
+    <!-- ป้ายบอกโซนที่กำลังดูอยู่ — ขึ้นเฉพาะตอนล็อกโซน (เข้ามาทาง /automation?zone=...) -->
+    <div id="zoneChip" class="zone-chip hidden"></div>
+    <nav class="nav">
+      <button class="nav-close" id="navClose" type="button">✕</button>
+      <!-- จัดกลุ่มเมนู (30 ก.ย. 2026 — หน้างาน "แถบซ้ายมันดูเยอะ มันจะงงไหม")
+           งานประจำวัน 4 อัน อยู่บนสุด · ของหัวหน้าแยกหัวข้อ "จัดการ" (ซ่อนทั้งหัวข้อถ้าไม่ใช่หัวหน้า) · QR/กลับหน้าหลักอยู่ท้าย -->
+      <div class="nav-sec">งานประจำวัน</div>
+      <button class="nav-item active" data-view="dashboard">
+        <span class="nav-ic">📊</span> Dashboard
+      </button>
+      <button class="nav-item" data-view="calendar">
+        <span class="nav-ic">📅</span> ปฏิทิน
+      </button>
+      <button class="nav-item" data-view="records">
+        <span class="nav-ic">📋</span> รายการทั้งหมด
+      </button>
+      <!-- 📝 บันทึกเพิ่มเติมรอหัวหน้าอ่าน (14 ก.ย. 2026) — เป็น "เมนู" ไม่ใช่ปุ่มลอย/ปุ่มในแถวหัว
+           ⚠ เคยลองแล้วพังทั้งคู่: ลอยมุมจอ = ทับปุ่มบันทึกบนมือถือ · ยัดในแถวหัว = ล้นแถบข้าง 230px
+           ไม่มี data-view -> ตัวสลับหน้าใน bindUI ข้ามไป กดแล้วเปิดกล่องรายการ (ผูกใน app.js)
+           app.js (loadNoteAlerts) โชว์/ซ่อน เฉพาะหัวหน้า/ผู้ดูแลที่มีของค้าง -->
+      <button type="button" class="nav-item nav-note" id="noteAlertPill" hidden
+        title="บันทึกเพิ่มเติมที่ช่างเขียนมา รอหัวหน้าอ่าน">
+        <span class="nav-ic">📝</span> บันทึกใหม่ <b id="noteAlertN" class="nav-badge">0</b>
+      </button>
+      <!-- 🔔 Production ขอ Setup รอช่างรับงาน / เช็คหลังใช้งาน (22 ก.ย. 2026) — setupbell.js โชว์/ซ่อน
+           ลิงก์ไปหน้า /setup ของพื้นที่นั้น · ท่าเดียวกับ 📝 ข้างบน (เมนู ไม่ใช่ปุ่มลอย) -->
+      <a class="nav-item nav-note nav-setup" id="setupAlertPill" hidden href="setup.html">
+        <span class="nav-ic">🔔</span> ขอ Setup <b id="setupAlertN" class="nav-badge">0</b>
+      </a>
+      <!-- 🔧 ถึงเวลา PM (26 พ.ย. 2026 หน้างาน: "ให้มี NOTIFY แจ้งเตือนเมื่อถึงเวลา PM แล้ว") — pmbell.js โชว์/ซ่อน
+           = เครื่องที่ใบ PM เดือนนี้ยังไม่ครบ (GET /api/pm/due) · กดแล้วไปหน้า PM Preventive · ท่าเดียวกับ 📝 / 🔔 (เมนู ไม่ใช่ปุ่มลอย) -->
+      <button type="button" class="nav-item nav-note nav-pmdue" id="pmDuePill" hidden>
+        <span class="nav-ic">⏰</span> ถึงเวลา PM <b id="pmDueN" class="nav-badge">0</b>
+      </button>
+      <button class="nav-item" data-view="pm">
+        <span class="nav-ic">🔧</span> PM Preventive
+      </button>
+      <div class="nav-sec" id="navSecManage">จัดการ (หัวหน้า)</div>
+      <button class="nav-item" data-view="machines">
+        <span class="nav-ic">🛠️</span> เครื่อง &amp; รายการเช็ค
+      </button>
+      <!-- data-view="other" คงชื่อเดิมไว้ (โค้ดอ้างอยู่หลายที่) — ชื่อที่แสดงเปลี่ยนจาก "อื่นๆ" เป็น "ตั้งค่าพื้นที่" -->
+      <button class="nav-item" data-view="other">
+        <span class="nav-ic">🗂️</span> ตั้งค่าพื้นที่
+      </button>
+      <a class="nav-item admin-only" href="settings.html"><span class="nav-ic">🔐</span> ตั้งค่าระบบ</a>
+      <!-- Supervisor มอบสิทธิ์ได้ (14 ต.ค. 2026) — เปิด /settings เฉพาะหัวข้อผู้ใช้ · body.role-nosup ซ่อน (applyRoleUI) -->
+      <a class="nav-item sup-only" href="/settings#users"><span class="nav-ic">👥</span> มอบสิทธิ์ผู้ใช้</a>
+      <!-- ประวัติการใช้งาน (15 ต.ค. 2026) — ผู้ดูแลระบบ + Supervisor · body.role-nolog ซ่อน (applyRoleUI) -->
+      <a class="nav-item log-only" href="/settings#log"><span class="nav-ic">📜</span> ประวัติการใช้งาน</a>
+      <div class="nav-sec nav-sec-gap"></div>
+      <button class="nav-item" data-view="qr">
+        <span class="nav-ic">📱</span> เปิดบนมือถือ (QR)
+      </button>
+      <a class="nav-item" href="index.html"><span class="nav-ic">🏠</span> กลับหน้าหลัก</a>
+
+      <!-- ซ่อน/โชว์ด้วย SHOW_ONLINE_PANEL ใน app.js — อย่าลบ -->
+      <div class="online-panel" id="onlinePanel">
+        <div class="online-head">กำลังออนไลน์ (<span id="onlineCount">0</span>)</div>
+        <div id="onlineList" class="online-list"></div>
+      </div>
+    </nav>
+    <div class="sidebar-foot">
+      <div data-lang-switch></div>
+      <div class="user-chip">
+        <span class="user-dot"></span>
+        <div>
+          <div id="sideName" class="user-name">—</div>
+          <div id="sideIP" class="user-ip">—</div>
+        </div>
+        <button id="themeToggle" class="theme-toggle" title="สลับธีมสว่าง/มืด">🌙</button>
+      </div>
+      <div id="liveStatus" class="live-status">● เชื่อมต่อแล้ว</div>
+      <button id="logoutBtn" class="logout-btn">ออกจากระบบ</button>
+    </div>
+  </aside>
+
+  <!-- overlay มืดด้านหลังเมนูมือถือ -->
+  <div id="navOverlay" class="nav-overlay"></div>
+
+
+  <!-- เนื้อหา -->
+  <main class="content">
+    <!-- ===== Dashboard ===== -->
+    <section id="view-dashboard" class="view">
+      <div class="page-head">
+        <h2>ภาพรวมการตรวจเช็ค</h2>
+        <div class="filters">
+          <select id="dashYear"></select>
+          <select id="dashMonth">
+            <option value="">ทั้งปี</option>
+          </select>
+          <button id="dashExport" class="btn-export">⬇ Export Excel</button>
+          <button id="copyDayBtn" class="btn-copyday admin-only">📋 ก๊อปทั้งวัน</button>
+          <button id="addBtn" class="btn-primary">+ บันทึกการตรวจเช็ค</button>
+        </div>
+      </div>
+
+      <div id="statCards" class="stat-grid"></div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3 id="dashTblTitle">วันที่ยังไม่ได้เช็ค</h3>
+        </div>
+        <div id="barChart" class="bar-chart"></div>
+      </div>
+    </section>
+
+    <!-- ===== Calendar ===== -->
+    <section id="view-calendar" class="view hidden">
+      <div class="page-head">
+        <div class="cal-nav">
+          <button id="calPrev" class="cal-btn">‹</button>
+          <button id="calNext" class="cal-btn">›</button>
+          <button id="calToday" class="cal-btn cal-today">วันนี้</button>
+          <h2 id="calTitle">—</h2>
+          <div class="cal-mode-switch">
+            <button id="calModeDaily" class="cal-mode active" data-mode="daily">Daily</button>
+            <button id="calModePm" class="cal-mode" data-mode="pm">PM</button>
+          </div>
+        </div>
+        <div class="filters">
+          <button id="calExport" class="btn-export">⬇ Export เดือนนี้</button>
+          <button id="addBtn2" class="btn-primary">+ บันทึก</button>
+        </div>
+      </div>
+      <div class="legend" id="calLegend"></div>
+      <div class="calendar">
+        <div class="cal-weekdays">
+          <div class="wd sun">อาทิตย์</div><div class="wd">จันทร์</div><div class="wd">อังคาร</div>
+          <div class="wd">พุธ</div><div class="wd">พฤหัส</div><div class="wd">ศุกร์</div><div class="wd sat">เสาร์</div>
+        </div>
+        <div id="calGrid" class="cal-grid"></div>
+      </div>
+    </section>
+
+    <!-- ===== Records list ===== -->
+    <section id="view-records" class="view hidden">
+      <div class="page-head">
+        <h2>รายการทั้งหมด</h2>
+        <div class="filters">
+          <div class="rec-type-switch">
+            <button type="button" id="recTypeDaily" class="rec-type active" data-type="daily">Daily</button>
+            <button type="button" id="recTypePm" class="rec-type" data-type="pm">PM</button>
+          </div>
+          <select id="recZone"><option value="ALL">ทุกโซน</option></select>
+          <span class="mc-search mc-search-inline">
+            <input id="recMachineQ" type="search" inputmode="search" autocomplete="off" placeholder="🔍 ค้นหาเครื่อง" />
+            <span id="recMachineHint" class="mc-search-hint"></span>
+          </span>
+          <select id="recMachine"><option value="ALL">ทุกเครื่อง</option></select>
+          <select id="recYear"></select>
+          <select id="recMonth"><option value="">ทั้งปี</option></select>
+          <button id="recExport" class="btn-export">⬇ Export Excel</button>
+          <!-- 14 ต.ค. 2026 Approve All กลับมา (ข้างนอก = ทุกเครื่องของพื้นที่) — หน้างาน: "ข้างในก็ approve เฉพาะเครื่องจักร
+               ข้างนอกก่อนกดเข้าเครื่องจักรอยากให้มี Approve all ด้วย" · โผล่เฉพาะตอนเลือก "ทุกเครื่อง" + มีสิทธิ์อนุมัติ (syncApproveAllBtn)
+               ข้างในเครื่องยังเป็นแถบอนุมัติรายเครื่องเหมือนเดิม (apprStrip) · Supervisor รับรองทั้งเดือนยังทำรายเครื่องอย่างเดียว -->
+          <button id="approveAllBtn" class="btn-approve-all" type="button" hidden>✓ Approve All</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>วันที่</th><th>เครื่อง</th><th>ผลตรวจ</th><th>NG</th><th>ผู้บันทึก</th><th>Approve (หัวหน้า)</th><th></th></tr>
+          </thead>
+          <tbody id="recBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== PM รายเดือน ===== -->
+    <section id="view-pm" class="view hidden">
+      <div class="page-head">
+        <h2>🔧 PM Preventive Maintenance</h2>
+        <div class="filters">
+          <select id="pmMachine"></select>
+          <select id="pmYear"></select>
+          <button id="pmExport" class="btn-export">⬇ Export Excel</button>
+          <button id="pmExportBook" class="btn-export" title="กรอกผล PM ลงฟอร์มจริงของโรงงาน ครบทุกเครื่องในไฟล์เดียว">⬇ ฟอร์มจริง (ทั้งเล่ม)</button>
+          <!-- กดช่องในตารางนี้ = ไปดูตารางที่เช็คแล้ว · บันทึกใบ PM ใหม่ที่ปุ่มนี้ (เปิดหน้าต่างบันทึกโหมด PM) -->
+          <button id="pmAddBtn" class="btn-primary">+ บันทึกการตรวจเช็ค</button>
+        </div>
+      </div>
+      <div id="pmFormWarn" class="pm-form-warn hidden"></div>
+      <div id="pmSummary" class="pm-summary"></div>
+      <div class="pm-wrap"></div>
+    </section>
+
+    <!-- ===== QR ===== -->
+    <section id="view-qr" class="view hidden">
+      <div class="page-head"><h2>เข้าผ่านมือถือด้วย QR Code</h2></div>
+      <div class="qr-wrap">
+        <div class="qr-card">
+          <div id="qrBox" class="qr-box">กำลังสร้าง QR...</div>
+          <div class="qr-url" id="qrUrl">—</div>
+          <p class="qr-hint">เปิดกล้องมือถือ (ที่อยู่วง Wi-Fi เดียวกัน) สแกน QR นี้ แล้วเข้าเว็บได้เลย<br>ใช้ดูข้อมูลและบันทึกการตรวจได้เหมือนบนคอม</p>
+          <div id="qrOther" class="qr-other"></div>
+          <!-- ป้าย QR รายเครื่อง (เฉพาะผู้ดูแลระบบ — /api/qr-links กันไว้อีกชั้น) -->
+          <div class="qr-other bulk-panel" style="margin-top:14px;border-top:1px solid var(--line,#e2e8f0);padding-top:12px">
+            <!-- ไม่ใส่ rel="noopener" ตั้งใจ — Chrome ก๊อป sessionStorage (ที่เก็บ token) ให้แท็บใหม่
+                 เฉพาะตอนไม่มี noopener ถ้าไม่ก๊อปมา หน้านั้นมีช่องให้ล็อกอินเองอยู่แล้ว -->
+            <a href="/qr-print" target="_blank" class="mini-btn">🏷️ พิมพ์ป้าย QR หน้าเครื่อง (ทุกเครื่อง)</a>
+            <div class="qr-hint" style="margin-top:6px">QR ของแต่ละเครื่องฝังรหัสลับของระบบไว้ ไม่ใช่รหัสเครื่องที่ช่างพิมพ์ ส่องแล้วเข้าใบเช็คได้เลยโดยไม่เห็นรหัส</div>
+          </div>
+          <!-- โหลดป้าย QR หน้าเครื่อง — หัวหน้าขึ้นไป (16 พ.ย. 2026) · โหลดอย่างเดียว ไม่มีสุ่ม/ตั้งรหัส
+               ซ่อนด้วย body.role-noapprove (admin.css) · server: /api/qr-files* กันพื้นที่ด้วย canApproveZone() · loadQrDl() ใน app.js -->
+          <div class="qr-other qr-dl" style="margin-top:14px;border-top:1px solid var(--line,#e2e8f0);padding-top:12px">
+            <div style="font-weight:700;margin-bottom:8px">⬇️ โหลดป้าย QR หน้าเครื่อง (เอาไปพิมพ์แปะ)</div>
+            <button type="button" id="qrDlZip" class="mini-btn" onclick="qrDlZip()">⬇️ โหลดทั้งพื้นที่ (.zip)</button>
+            <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;justify-content:center">
+              <select id="qrDlMc" style="max-width:100%;min-width:0;flex:1 1 180px"></select>
+              <button type="button" id="qrDlOne" class="mini-btn" onclick="qrDlOne()">⬇️ โหลดรูปเครื่องนี้</button>
+            </div>
+            <div id="qrDlMsg" class="qr-hint" style="color:#dc2626"></div>
+            <div class="qr-hint">ไฟล์ .zip มีรูปทุกเครื่อง + แผ่นพิมพ์ขนาดปกติและ 20×20 มม. (เปิดไฟล์ .html แล้วสั่งพิมพ์ที่ 100%)<br>โหลดได้อย่างเดียว · เฉพาะเครื่องในพื้นที่ที่บัญชีนี้ดูแล</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== เครื่อง & รายการตรวจเช็ค (30 ก.ย. 2026) =====
+         หน้างาน: "อยากให้ใน Daily check เพิ่มเครื่องใหม่แล้วการเช็คได้ ถ้าจะแก้ต้องมาแก้โค้ด อยากให้ทำได้เลยในเว็บ ทำทั้ง PM DAILY"
+         ของมีตั้งแต่ 25 ก.ย. แต่อยู่ในกล่องที่พับไว้ใน อื่นๆ (กล่องที่ 3) ไม่มีใครเจอ — ย้ายมาเป็นเมนูของตัวเอง เปิดมาเห็นเลย
+         id ทุกตัวเหมือนเดิม (clInit/clNewOpen ผูกด้วย id) · เมนูนี้เฉพาะหัวหน้า/ผู้ดูแล (applyRoleUI) -->
+    <section id="view-machines" class="view hidden">
+      <div class="page-head"><h2>🛠️ เครื่อง &amp; รายการตรวจเช็ค</h2></div>
+      <ol class="cl-steps">
+        <li><b>➕ เพิ่มเครื่องใหม่</b> — ตั้งชื่อ เลือกไลน์ ก๊อปรายการจากเครื่องที่คล้ายกันได้ ติ๊ก "มีใบ PM ด้วย"</li>
+        <li><b>Daily</b> — เพิ่ม/แก้/ลบข้อ แล้วกด 💾 บันทึก</li>
+        <li><b>PM</b> — กดปุ่ม PM แล้วใส่ข้อของ PM กด 💾 บันทึก (เครื่องที่ยังไม่มีใบ PM เปิดเพิ่มทีหลังได้)</li>
+        <li>พิมพ์ป้าย QR ติดเครื่องที่เมนู <b>📱 QR เข้าผ่านมือถือ</b> — ช่างเริ่มเช็คได้เลย ไม่ต้องแก้โค้ด ไม่ต้องรีสตาร์ท</li>
+      </ol>
+      <div class="guide-panel cl-panel">
+        <div class="bulk-form">
+          <p class="bulk-warn">⚠ แก้แล้วมีผลกับการเช็คครั้งต่อไปทันที · หัวหน้าบันทึกได้เลยไม่ต้องใส่รหัสแอดมิน (ระบบจำว่าใครแก้)<br>
+            ลบข้อทิ้ง = ค่าเก่าของข้อนั้นไม่หาย แต่ไม่แสดงในตาราง/Excel อีก · ติ๊ก "ใบที่ระบบสร้าง" แล้ว Excel ขยับตามรายการนี้</p>
+          <!-- สร้างเครื่องใหม่ (25 ก.ย. 2026) — clNewOpen() วาดฟอร์มลงกล่องนี้ -->
+          <div class="mail-btns"><button type="button" id="clNewBtn" class="mini-btn mini-ok cl-new-btn">➕ เพิ่มเครื่องใหม่</button>
+            <!-- เรียงลำดับเครื่องของพื้นที่ (30 ก.ย. 2026) — clOrderOpen() วาดลงกล่อง #clOrder · server: POST /api/machines/order -->
+            <button type="button" id="clOrderBtn" class="mini-btn">🔀 เรียงลำดับเครื่อง</button>
+            <!-- เครื่องที่ซ่อน/ลบไว้ — เลิกซ่อนกลับมาได้ (8 ต.ค. 2026) · clHiddenOpen() · server: GET /api/machines/hidden -->
+            <button type="button" id="clHiddenBtn" class="mini-btn">👁️ เครื่องที่ซ่อนไว้</button></div>
+          <div id="clNew" class="cl-newbox" hidden></div>
+          <div id="clOrder" class="cl-newbox co-box" hidden></div>
+          <div id="clHidden" class="cl-newbox" hidden></div>
+          <div class="bulk-row"><span>เลือกระบบ</span>
+            <div class="bulk-type-switch">
+              <button type="button" id="clTypeDaily" class="bulk-type active" data-type="daily">Daily</button>
+              <button type="button" id="clTypePm" class="bulk-type" data-type="pm">PM</button>
+              <!-- ใบ Probe PIN F-EN-004 ต่อท้ายใบ Daily (24 พ.ย. 2026) — app.js probeEd* · server /api/probe-edit -->
+              <button type="button" id="clTypeProbe" class="bulk-type" data-type="probe">🔩 Probe PIN</button>
+            </div>
+          </div>
+          <label class="bulk-row"><span>เลือกเครื่อง</span><select id="clMachine"></select></label>
+          <div id="clEditor" class="cl-editor"></div>
+          <div class="mail-btns">
+            <button type="button" id="clAdd" class="mini-btn">+ เพิ่มข้อ</button>
+            <button type="button" id="clSave" class="mini-btn mini-ok">💾 บันทึก</button>
+            <button type="button" id="clReset" class="mini-btn">↺ คืนค่าเดิม</button>
+            <button type="button" id="clRemove" class="mini-btn cl-rm" hidden>🗑️ ลบเครื่องนี้</button>
+            <span id="clMsg" class="mail-msg"></span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===== ตั้งค่าพื้นที่ (เดิมชื่อ "อื่นๆ") — 30 ก.ย. 2026 =====
+         หน้างาน: "ในอื่นๆ เอาให้เห็นแค่ของ ZONE มัน · ทำไมเห็นตั้งค่าระบบ FIXTURE ในพื้นที่อื่น · ปรับให้ง่ายหน่อย"
+         - ทุกกล่องเป็นของพื้นที่ที่เปิดอยู่เท่านั้น (ช่องเลือกพื้นที่ในกล่องถูกล็อกเป็นพื้นที่นี้ — otherScope() ใน app.js)
+         - เลือกเรื่องจากการ์ดด้านบน เห็นทีละกล่อง (เดิมพับเป็นแถบหัวเรื่องเรียงกัน 6 อัน ไม่รู้ว่ากดได้)
+         - การ์ดสร้างจาก data-oth ของแต่ละกล่อง: กล่องที่ซ่อน (ไม่ใช่ admin / พื้นที่ไม่มี fixture / ไม่มีเล่ม PM) ไม่มีการ์ด -->
+    <section id="view-other" class="view hidden">
+      <div class="page-head"><h2>🗂️ ตั้งค่าพื้นที่ <span id="othZoneName" class="oth-zone"></span></h2></div>
+      <div id="othTiles" class="oth-tiles"></div>
+      <!-- มือถือ (≤560px) ใช้ dropdown แทนการ์ด — การ์ด 5 ใบกินจอ 3 แถวก่อนถึงเนื้อหา (30 ก.ย. 2026) · othRenderTiles() เติมตัวเลือกให้ -->
+      <label class="oth-pick-wrap"><span>เลือกเรื่อง</span><select id="othPick" class="oth-pick"></select></label>
+
+      <!-- ปุ่มลัดไปตั้งค่าของระบบ FIXTURE — ตั้งค่าจริงยังอยู่ในหน้า /fixture ที่เดียว
+           (ขอมา 8 ก.ย. 2026 "จะได้เปิดที่เดียว ไม่งั้นเปิดหลายที่")
+           โผล่เฉพาะหัวหน้าขึ้นไป ให้ตรงกับปุ่ม ⚙️ อื่นๆ ในหน้า fixture -->
+      <div id="fxLinkPanel" class="guide-panel hidden" data-oth="🧰|ตั้งค่า FIXTURE|รูป · รหัส · QR · ฟอร์มของ fixture">
+        <div class="guide-head"><span>🧰 ตั้งค่า FIXTURE ของพื้นที่นี้</span></div>
+        <p class="mail-hint" style="margin:0 0 12px">รูปคู่มือรายตัว · รหัสเข้าใช้ · QR · เปลี่ยนฟอร์มใบเช็ค · Export/เมล — ตั้งค่าจริงอยู่ในหน้า Fixture กดแล้วเปิดให้เลย</p>
+        <!-- ลิงก์ของพื้นที่ที่เปิดอยู่เท่านั้น (เดิมตายตัว BOSCH + FIXTURE โผล่ทุกพื้นที่) — setupOtherAccordion() เติม href/ข้อความ -->
+        <div class="fx-link-row">
+          <a id="fxLinkBtn" class="fx-link-btn" href="#" target="_blank" rel="noopener">🧰 FIXTURE</a>
+        </div>
+      </div>
+      <div id="guidePanel" class="guide-panel" data-oth="📷|รูปคู่มือ|รูปตัวอย่างวิธีตรวจของแต่ละข้อ">
+        <div class="guide-head">
+          <span>📷 รูปคู่มือ/ตัวอย่างการตรวจ</span>
+        </div>
+        <div class="guide-machine-row">
+          <div class="guide-type-switch">
+            <button type="button" id="guideTypeDaily" class="guide-type active" data-type="daily">Daily</button>
+            <button type="button" id="guideTypePm" class="guide-type" data-type="pm">PM</button>
+          </div>
+          <label>เลือกเครื่อง</label>
+          <select id="guideMachineSel"></select>
+          <button type="button" id="guideAdminBtn" class="mini-btn">+ เพิ่มรูป</button>
+          <button type="button" id="guideCopyBtn" class="mini-btn" style="display:none" title="ใส่รูปทั้งหมดของเครื่องนี้ให้เครื่องที่ใบเช็คเหมือนกัน">📋 ก๊อปรูปทั้งหมดไปเครื่องอื่น</button>
+        </div>
+        <div id="guideImages" class="guide-images"></div>
+      </div>
+
+      <div class="guide-panel" data-oth="🔒|รหัสเครื่อง &amp; QR|รหัสก่อนบันทึก · QR ติดเครื่อง · เปลี่ยนชื่อ">
+        <div class="guide-head"><span>🔒 รหัสเครื่อง (ต้องใส่ก่อนบันทึกผลตรวจ)</span></div>
+        <p class="mail-hint" style="margin:0 0 12px">ตั้งรหัสแต่ละเครื่อง ผู้ที่จะบันทึกผลตรวจต้องใส่รหัสให้ถูก · สร้าง QR ไปติดที่เครื่อง สแกนแล้วเข้าหน้าเช็คพร้อมใส่รหัสให้อัตโนมัติ</p>
+        <div class="pass-machine-row">
+          <label>เลือกเครื่อง</label>
+          <select id="passMachineSel"></select>
+        </div>
+        <!-- เปลี่ยนชื่อที่แสดงของเครื่องที่เลือกอยู่ (เฉพาะแอดมิน) — รหัส/QR/ข้อมูลเก่าไม่กระทบ
+             เพราะทุกอย่างอ้างด้วยรหัสเครื่อง (code) ไม่ใช่ชื่อ -->
+        <div class="bulk-panel pass-set-row" style="margin-bottom:6px">
+          <input type="text" id="mNameInput" maxlength="60" placeholder="ชื่อที่แสดงบนจอ (เว้นว่าง = กลับไปใช้ชื่อเดิมของระบบ)" />
+          <button type="button" id="mNameSave" class="mini-btn">🏷️ เปลี่ยนชื่อเครื่อง</button>
+        </div>
+        <div id="mNameMsg" class="mail-msg bulk-panel" style="margin:0 0 10px"></div>
+        <div class="pass-set-row">
+          <input type="text" id="passCode" placeholder="รหัสเครื่อง (เว้นว่าง = ไม่ต้องใช้รหัส)" />
+          <input type="password" id="passAdminPw" placeholder="รหัสแอดมิน" />
+          <button type="button" id="passSave" class="mini-btn mini-ok">บันทึกรหัส</button>
+        </div>
+        <div id="passMsg" class="mail-msg" style="margin-top:8px"></div>
+        <!-- สุ่มรหัสใหม่ทั้งพื้นที่ (เฉพาะแอดมิน) — รหัสชุดที่ตั้งตามชื่อเครื่องเดาข้ามเครื่องได้ -->
+        <div class="bulk-panel" style="margin-top:10px">
+          <div class="mail-btns">
+            <select id="passRndZone" style="max-width:180px" hidden></select>
+            <button type="button" id="passRandom" class="mini-btn">🎲 สุ่มรหัสที่ช่างพิมพ์ใหม่ (QR ไม่ต้องพิมพ์ใหม่)</button>
+            <span id="passRndMsg" class="mail-msg"></span>
+          </div>
+          <div id="passRndOut" class="pmf-result hidden"></div>
+        </div>
+        <div id="passQrWrap" class="pass-qr-wrap hidden">
+          <div id="passQrBox" class="pass-qr-box"></div>
+          <div class="pass-qr-info">
+            <div id="passQrLabel" class="pass-qr-label">—</div>
+            <p class="mail-hint">สแกน QR นี้ด้วยมือถือ (วง Wi-Fi เดียวกัน) → เข้าหน้าเช็คเครื่องนี้ พร้อมใส่รหัสให้อัตโนมัติ<br>พิมพ์ QR ไปติดที่เครื่องได้เลย</p>
+            <button type="button" id="passQrPrint" class="mini-btn">🖨️ พิมพ์ QR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- เปลี่ยนเล่มฟอร์ม PM (เฉพาะผู้ดูแลระบบ) -->
+      <!-- เปลี่ยนฟอร์มใบเช็ค Daily ทั้งใบ (เฉพาะผู้ดูแลระบบ — .bulk-panel ซ่อนจากหัวหน้า) -->
+      <div class="guide-panel bulk-panel" id="dfPanel" data-oth="📄|ฟอร์มใบเช็ค Daily|โรงงานส่งใบ .xls ฉบับใหม่มา">
+        <div class="guide-head"><span>📄 เปลี่ยนฟอร์มใบเช็ค (Template ใหม่)</span></div>
+        <div class="bulk-form">
+          <p class="mail-hint">โรงงานส่งใบเช็คฉบับแก้ใหม่มา (เพิ่มข้อ / ย้ายแถว) ให้เลือกไฟล์ <b>.xls</b> กด "ตรวจไฟล์ก่อน" —
+            ระบบจะให้ Excel อ่านโครงในใบเอง (แถววันที่ / เลขข้อ / แถวผู้ตรวจ / แถวหัวหน้า) แล้วบอกว่าเทียบใบเดิมแล้วอะไรเลื่อนบ้าง
+            <b>ยังไม่บันทึกอะไรจนกว่าจะกดยืนยัน</b> — ฟอร์มของเครื่องที่ยังไม่เคยมีในระบบ ให้เพิ่มที่ ตั้งค่า → ฟอร์มใบเช็ค</p>
+          <div id="dfNow" class="pmf-now">—</div>
+          <div class="bulk-row" hidden><span>พื้นที่</span><select id="dfZone"></select></div>
+          <div class="bulk-row"><span>ฟอร์มที่จะเปลี่ยน</span><select id="dfTpl"></select></div>
+          <div class="bulk-row"><span>ไฟล์ใบใหม่</span><input type="file" id="dfFile" accept=".xls,.xlsx" /></div>
+          <div class="mail-btns">
+            <button type="button" id="dfAnalyze" class="mini-btn">🔍 ตรวจไฟล์ก่อน</button>
+            <span id="dfMsg" class="mail-msg"></span>
+          </div>
+          <div id="dfResult" class="pmf-result hidden"></div>
+          <div id="dfSaveBar" class="mail-btns hidden">
+            <label class="pmf-chk"><input type="checkbox" id="dfAddItems" checked /> เพิ่มข้อใหม่ลงรายการตรวจเช็คให้ด้วย</label>
+            <label class="pmf-chk hidden" id="dfSyncWrap"><input type="checkbox" id="dfSyncItems" /> ลบข้อที่ใบใหม่ไม่มีออกด้วย (ให้ตรงกับใบใหม่เป๊ะ)</label>
+            <input type="password" id="dfPw" placeholder="รหัสแอดมิน" />
+            <button type="button" id="dfSave" class="mini-btn mini-ok">บันทึกใช้ใบใหม่</button>
+            <button type="button" id="dfCancel" class="mini-btn">ยกเลิก</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="guide-panel bulk-panel" id="pmfPanel" data-oth="📘|เล่มฟอร์ม PM|โรงงานส่งเล่ม PM .xlsx ใหม่มา">
+        <div class="guide-head"><span>📘 เปลี่ยนเล่มฟอร์ม PM (Template ใหม่)</span></div>
+        <div class="bulk-form">
+          <p class="mail-hint">โรงงานส่งเล่ม PM ใหม่มา (เพิ่มข้อ / ย้ายแถว) ให้เลือกไฟล์ <b>.xlsx</b> แล้วกด "ตรวจไฟล์ก่อน" —
+            ระบบจะอ่านโครงในใบให้เอง (แถว Date / Check by / ช่องกรอกค่า / แถวอนุมัติ) แล้วบอกว่าเครื่องไหนเปลี่ยนไปบ้าง
+            <b>ยังไม่บันทึกอะไรจนกว่าจะกดยืนยัน</b></p>
+          <div id="pmfNow" class="pmf-now">—</div>
+          <div class="bulk-row"><span>เล่มฟอร์ม</span><select id="pmfBook"></select></div>
+          <div class="bulk-row"><span>ไฟล์เล่มใหม่</span><input type="file" id="pmfFile" accept=".xlsx" /></div>
+          <div class="mail-btns">
+            <button type="button" id="pmfAnalyze" class="mini-btn">🔍 ตรวจไฟล์ก่อน</button>
+            <span id="pmfMsg" class="mail-msg"></span>
+          </div>
+          <div id="pmfResult" class="pmf-result hidden"></div>
+          <div id="pmfSaveBar" class="mail-btns hidden">
+            <label class="pmf-chk"><input type="checkbox" id="pmfAddItems" checked /> เพิ่มข้อใหม่ลงรายการตรวจเช็ค PM ให้ด้วย</label>
+            <input type="password" id="pmfPw" placeholder="รหัสแอดมิน" />
+            <button type="button" id="pmfSave" class="mini-btn mini-ok">บันทึกใช้เล่มใหม่</button>
+            <button type="button" id="pmfCancel" class="mini-btn">ยกเลิก</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- แก้ข้อมูลหลายรายการ (เฉพาะผู้ดูแลระบบ) — จำกัดพื้นที่ที่เปิดอยู่ (bulkBody ส่ง zone) -->
+      <div class="guide-panel bulk-panel" data-oth="🧹|แก้หลายใบพร้อมกัน|เปลี่ยนชื่อผู้ตรวจ · หมายเหตุ · อนุมัติทั้งช่วง">
+        <div class="guide-head"><span>🛠️ แก้ข้อมูลหลายรายการพร้อมกัน</span></div>
+        <div class="bulk-form">
+          <p class="bulk-warn">⚠ เครื่องมือนี้แก้ข้อมูลหลายรายการพร้อมกัน — ระบบจะให้ดูตัวอย่างก่อนเสมอ</p>
+
+          <div class="bulk-row"><span>0. แก้ข้อมูลของ</span>
+            <div class="bulk-type-switch">
+              <button type="button" id="bulkTypeDaily" class="bulk-type active" data-type="daily">Daily</button>
+              <button type="button" id="bulkTypePm" class="bulk-type" data-type="pm">PM</button>
+            </div>
+          </div>
+
+          <label class="bulk-row"><span>1. จะแก้อะไร</span>
+            <select id="bulkAction">
+              <option value="operator">เปลี่ยนชื่อผู้ตรวจ</option>
+              <option value="note">เปลี่ยนหมายเหตุ</option>
+              <option value="unapprove">ยกเลิกการอนุมัติ (กลับไปรออนุมัติ)</option>
+              <option value="approve">อนุมัติทั้งหมด</option>
+            </select>
+          </label>
+
+          <label class="bulk-row"><span>2. เลือกช่วง</span>
+            <select id="bulkScope">
+              <option value="month">ทั้งเดือน</option>
+              <option value="range">ช่วงวันที่</option>
+              <option value="day">วันเดียว</option>
+              <option value="operator">เฉพาะผู้ตรวจคนนี้ (ทุกวัน)</option>
+            </select>
+          </label>
+
+          <div id="bulkScopeMonth" class="bulk-row bulk-scope">
+            <span>เดือน/ปี</span>
+            <select id="bulkYear"></select>
+            <select id="bulkMonth"></select>
+          </div>
+          <div id="bulkScopeYear" class="bulk-row bulk-scope" style="display:none">
+            <span>ปี</span>
+            <select id="bulkYear2"></select>
+          </div>
+          <div id="bulkScopeRange" class="bulk-row bulk-scope" style="display:none">
+            <span>ตั้งแต่ / ถึง</span>
+            <input type="date" id="bulkFrom" /> <input type="date" id="bulkTo" />
+          </div>
+          <div id="bulkScopeDay" class="bulk-row bulk-scope" style="display:none">
+            <span>วันที่</span>
+            <input type="date" id="bulkDay" />
+          </div>
+          <div id="bulkScopeOp" class="bulk-row bulk-scope" style="display:none">
+            <span>ชื่อผู้ตรวจเดิม</span>
+            <input type="text" id="bulkOldOp" placeholder="ชื่อที่จะค้นหา" />
+          </div>
+
+          <label class="bulk-row"><span>3. เฉพาะเครื่อง</span>
+            <select id="bulkMachine"><option value="ALL">ทุกเครื่อง</option></select>
+          </label>
+
+          <label class="bulk-row" id="bulkValueRow"><span>4. ค่าใหม่</span>
+            <input type="text" id="bulkValue" placeholder="ใส่ค่าใหม่" />
+          </label>
+
+          <div class="mail-btns">
+            <button type="button" id="bulkPreview" class="mini-btn">🔍 ดูตัวอย่างก่อน</button>
+            <span id="bulkMsg" class="mail-msg"></span>
+          </div>
+          <p class="mail-hint">ระบบจะแสดงรายการที่จะถูกแก้ให้ดูก่อน แล้วค่อยให้ยืนยัน · แก้แล้วย้อนกลับไม่ได้ (สำรอง <b>db\data.db</b> ไว้ก่อนถ้าไม่มั่นใจ)</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ====== Modal: PM รายเดือน ====== -->
+<div id="pmModal" class="modal hidden">
+  <div class="modal-card modal-wide">
+    <div class="modal-head">
+      <h3 id="pmTitle">บันทึก PM</h3>
+      <button class="modal-x" onclick="document.getElementById('pmModal').classList.add('hidden')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="pmQuickBar" class="pm-quick-bar">
+        <span id="pmProgress" class="pm-progress">—</span>
+        <div class="spacer"></div>
+        <label class="pm-alldate">วันที่ทำ <input type="date" id="pmAllDate" title="ใส่วันที่นี้ให้ทุกข้อที่ติ๊กไว้ (ใส่ย้อนหลังได้)" /></label>
+        <button type="button" id="pmAllDateBtn" class="mini-btn">🗓 ใส่ทุกข้อ</button>
+        <button type="button" id="pmAllDone" class="mini-btn mini-ok">✓ ติ๊กทั้งหมด</button>
+        <button type="button" id="pmAllClear" class="mini-btn">ล้างทั้งหมด</button>
+      </div>
+      <div id="pmChecklist" class="pm-checklist"></div>
+      <div id="pmNoteSum" class="prob-sum hidden"></div>
+      <label style="margin-top:12px">บันทึกเพิ่มเติม</label>
+      <textarea id="pmNote" rows="2" maxlength="1000" placeholder="-"></textarea>
+      <div id="pmErr" class="guide-err"></div>
+    </div>
+    <div class="modal-foot">
+      <div class="spacer"></div>
+      <button class="btn-ghost" onclick="document.getElementById('pmModal').classList.add('hidden')">ยกเลิก</button>
+      <button id="pmSave" class="btn-primary">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== Modal: ก๊อปข้อมูลทั้งวัน (ปฏิทินเลือกวัน) ====== -->
+<div id="copyDayModal" class="modal hidden">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>📋 ก๊อปข้อมูลตรวจเช็คทั้งวัน</h3>
+      <button class="modal-x" onclick="document.getElementById('copyDayModal').classList.add('hidden')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="cd-hint">ก๊อปข้อมูลตรวจเช็คของ<b>ทุกเครื่อง</b>จากวันหนึ่ง ไปสร้างเป็นอีกวันหนึ่งทั้งหมด (เฉพาะผู้ดูแลระบบ)</p>
+      <div class="cd-picker">
+        <div class="cd-cal-head">
+          <button type="button" id="cdCalPrev" class="cd-cal-nav">‹</button>
+          <span id="cdCalTitle">—</span>
+          <button type="button" id="cdCalNext" class="cd-cal-nav">›</button>
+        </div>
+        <div class="cd-step-label"><span id="cdStepText">1️⃣ เลือก<b>วันต้นทาง</b> (วันที่มีข้อมูลอยู่แล้ว)</span></div>
+        <div id="cdCalGrid" class="cd-cal-grid"></div>
+        <div class="cd-legend">
+          <span><i class="cd-dot has"></i> มีข้อมูล</span>
+          <span><i class="cd-dot from"></i> วันต้นทาง</span>
+          <span><i class="cd-dot to"></i> วันปลายทาง</span>
+        </div>
+      </div>
+      <div class="cd-selected">
+        <div class="cd-sel-box"><span>ก๊อปจาก</span><b id="cdFromLabel">— ยังไม่เลือก —</b></div>
+        <div class="cd-sel-arrow">➡️</div>
+        <div class="cd-sel-box"><span>ไปวันที่</span><b id="cdToLabel">— ยังไม่เลือก —</b></div>
+      </div>
+      <input type="hidden" id="cdFrom" /><input type="hidden" id="cdTo" />
+      <label class="cd-check"><input type="checkbox" id="cdOverwrite" /> ถ้าวันปลายทางมีข้อมูลเครื่องนั้นอยู่แล้ว ให้เขียนทับ</label>
+      <button type="button" id="cdReset" class="cd-reset">↻ เลือกใหม่</button>
+      <div id="cdErr" class="guide-err"></div>
+    </div>
+    <div class="modal-foot">
+      <div class="spacer"></div>
+      <button class="btn-ghost" onclick="document.getElementById('copyDayModal').classList.add('hidden')">ยกเลิก</button>
+      <button id="cdSave" class="btn-primary">ก๊อปข้อมูล</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== Modal: เพิ่ม/แก้ไข ====== -->
+<div id="modal" class="modal hidden">
+  <div class="modal-card modal-wide">
+    <div class="modal-head">
+      <h3 id="modalTitle">บันทึกการตรวจเช็ค</h3>
+      <button id="modalClose" class="modal-x">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="fId" />
+
+      <!-- สเต็ป 1: เลือกเครื่อง + วันที่ -->
+      <div id="formStep1" class="form-step">
+        <!-- Daily / PM — เปิดใบ PM ได้จากหน้าต่างเดียวกัน (5 ต.ค. 2026 หน้างานสั่ง) ซ่อนตอนแก้ใบเดิม -->
+        <div id="fTypeSwitch" class="rec-type-switch fm-type">
+          <button type="button" id="fTypeDaily" class="rec-type active">Daily Check</button>
+          <button type="button" id="fTypePm" class="rec-type">PM</button>
+          <!-- 25 พ.ย. 2026 Probe PIN กะดึก — เฉพาะพื้นที่ที่มีเครื่องใบ Probe PIN (ไม่ใช่ AUTOMATION) · app.js nightOK() -->
+          <button type="button" id="fTypeNight" class="rec-type" hidden>🌙 Probe PIN กะดึก</button>
+        </div>
+        <div class="form-row">
+          <div class="form-col">
+            <label>เครื่อง *</label>
+            <!-- ช่องค้นหา: พื้นที่ FCT มี 287 เครื่อง เลื่อนหาใน dropdown ไม่ไหว (9 ก.ย. 2026) -->
+            <div class="mc-search">
+              <input id="fMachineQ" type="search" inputmode="search" autocomplete="off"
+                     placeholder="🔍 พิมพ์ชื่อ / รหัส / กลุ่มเครื่อง เพื่อค้นหา" />
+              <span id="fMachineHint" class="mc-search-hint"></span>
+            </div>
+            <select id="fMachine"></select>
+          </div>
+          <div class="form-col">
+            <label id="fDateLbl">วันที่ *</label>
+            <input id="fDate" type="date" />
+          </div>
+        </div>
+        <button type="button" id="gotoChecklist" class="btn-primary step-next-btn">เริ่มตรวจเช็ค →</button>
+        <!-- โหมด PM: สถานะใบ PM ของเดือนนั้น + ปุ่มเปิดใบ (ใบ PM เป็นรายเดือน วันที่ใช้บอกแค่ "เดือนไหน") -->
+        <div id="fPmInfo" class="fm-pm-info"></div>
+        <button type="button" id="gotoPm" class="btn-primary fm-pm-go">เปิดใบ PM →</button>
+      </div>
+
+      <!-- สเต็ป 2: รายการตรวจเช็ค -->
+      <div id="formStep2" class="form-step">
+        <button type="button" id="backToStep1" class="step-back-btn">← กลับไปเลือกเครื่อง/วันที่</button>
+        <div id="step2Head" class="step2-head"></div>
+
+        <!-- แถบหัวของรายการตรวจเช็ค — ติดอยู่ด้านบนตอนเลื่อนดูข้อท้าย ๆ
+             จะได้กด "ทั้งหมด O" กับเห็นความคืบหน้าได้ตลอด -->
+        <div class="chk-sticky">
+          <div class="checklist-head">
+            <span>รายการตรวจเช็ค <button type="button" id="legendToggle" class="legend-toggle" title="ความหมายสัญลักษณ์">?</button></span>
+            <div class="checklist-allbtns">
+              <button type="button" id="allDash" class="mini-btn">ทั้งหมด -</button>
+              <button type="button" id="allClear" class="mini-btn">ล้างทั้งหมด</button>
+            </div>
+          </div>
+          <div class="sym-legend" id="symLegend">O = ใช้งานได้ &nbsp; X = ผิดปกติ &nbsp; - = ไม่ได้ใช้ &nbsp; ⊗ = แก้ไขแล้ว &nbsp;·&nbsp; หรือพิมพ์ค่าในช่องได้</div>
+          <!-- ความคืบหน้า: กรอกไปกี่ข้อจากทั้งหมด + ปุ่มกระโดดไปข้อที่ยังว่าง -->
+          <div class="chk-prog">
+            <div class="cp-bar"><div class="cp-fill" id="cpFill"></div></div>
+            <div class="cp-row">
+              <span class="cp-text" id="cpText">—</span>
+              <button type="button" id="cpJump" class="cp-jump hidden">ไปข้อที่ยังว่าง ↓</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="checklistBox" class="checklist-box"></div>
+
+        <!-- สรุปข้อที่ผิดปกติของใบนี้ (อ่านอย่างเดียว ดึงจากที่กรอกไว้ที่แต่ละข้อ) -->
+        <div id="chkNoteSum" class="prob-sum hidden"></div>
+        <label style="margin-top:14px">บันทึกเพิ่มเติม (ทั้งใบ)</label>
+        <textarea id="fNote" rows="2" maxlength="1000" placeholder="หมายเหตุรวมของการตรวจครั้งนี้..."></textarea>
+
+        <label style="margin-top:12px">ผู้บันทึก (อัตโนมัติจากผู้ใช้งาน)</label>
+        <div id="recordedBy" class="recorded-by">—</div>
+        <div id="editInfoWrap" class="edit-info-wrap hidden">
+          <div id="editInfo" class="edit-info"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button id="modalDelete" class="btn-danger hidden">ลบ</button>
+      <div id="ngBadge" class="ng-badge hidden"></div>
+      <div class="spacer"></div>
+      <button id="modalCancel" class="btn-ghost">ยกเลิก</button>
+      <button id="modalSave" class="btn-primary">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== Modal: รายละเอียดวัน (ปฏิทิน) ====== -->
+<div id="dayModal" class="modal hidden">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="dayTitle">รายละเอียด</h3>
+      <button id="dayClose" class="modal-x">✕</button>
+    </div>
+    <div class="modal-body" id="dayBody"></div>
+    <div class="modal-foot">
+      <div class="spacer"></div>
+      <button id="dayAdd" class="btn-primary">+ เพิ่มในวันนี้</button>
+    </div>
+  </div>
+</div>
+
+<!-- Image lightbox -->
+<div id="lightbox" class="lightbox hidden">
+  <button id="lightboxClose" class="lightbox-x">✕</button>
+  <button id="lightboxPrev" class="lightbox-nav lightbox-prev hidden">‹</button>
+  <img id="lightboxImg" src="" alt="" />
+  <button id="lightboxNext" class="lightbox-nav lightbox-next hidden">›</button>
+  <div id="lightboxCap" class="lightbox-cap"></div>
+</div>
+<input type="file" id="guideFileInput" accept="image/*" multiple style="display:none" />
+<!-- ตัวเลือกรูปของปุ่มกล้องในใบเช็ค (Daily + PM ใช้ตัวเดียวกัน)
+     shotCam  = capture="environment" สั่งให้มือถือเปิดกล้องหลังเลย
+                (ใช้กับมือถือเท่านั้น บนคอมมันกลายเป็นกล่องเลือกไฟล์ธรรมดา) -->
+<input type="file" id="shotCam" accept="image/*" capture="environment" style="display:none" />
+
+<!-- ปุ่ม "เลือกจากไฟล์" + เมนู #shotMenu ถอดออกแล้ว 22 ก.ย. 2026 — กด 📷 ไปกล้องเลย (shotCamera() ใน shots.js) -->
+
+<!-- กล้องในแอป (ใช้เว็บแคม/กล้องหลัง ถ่ายแล้วเห็นรูปก่อนกดใช้) -->
+<div id="camModal" class="modal hidden">
+  <div class="modal-card cam-card">
+    <div class="modal-head">
+      <h3>ถ่ายรูป</h3>
+      <button class="modal-x" id="camClose">✕</button>
+    </div>
+    <div class="modal-body cam-body">
+      <div class="cam-stage">
+        <video id="camVideo" playsinline muted></video>
+        <img id="camShot" class="hidden" alt="" />
+      </div>
+      <div id="camErr" class="guide-err"></div>
+      <div id="camHint" class="cam-hint">เล็งให้ตรงจุดที่ต้องการ แล้วกด "ถ่าย"</div>
+    </div>
+    <div class="modal-foot cam-foot">
+      <!-- แอปกล้องของเครื่อง (<input capture>) — มือถือส่วนตัวที่ไม่ได้ตั้ง Chrome flag / ภาพสดเปิดไม่ได้ (5 ต.ค. 2026) -->
+      <button id="camNative" class="btn-ghost hidden" title="เปิดแอปกล้องของมือถือแทนกล้องในหน้าเว็บ">📱 แอปกล้องของมือถือ</button>
+      <button id="camSwitch" class="btn-ghost" title="สลับกล้องหน้า/หลัง">🔄 สลับกล้อง</button>
+      <button id="camRetake" class="btn-ghost hidden">ถ่ายใหม่</button>
+      <button id="camSnap" class="btn-primary">📷 ถ่าย</button>
+      <button id="camUse" class="btn-primary hidden">ใช้รูปนี้</button>
+    </div>
+  </div>
+</div>
+
+<!-- Guide upload modal -->
+<div id="guideModal" class="modal hidden">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>เพิ่มรูปคู่มือ — <span id="guideModalMachine">—</span></h3>
+      <button id="guideModalClose" class="modal-x">✕</button>
+    </div>
+    <div class="modal-body">
+      <!-- 16 ต.ค. 2026: ไม่ใช้รหัสแอดมินแล้ว — หัวหน้า/Supervisor ของพื้นที่ลงรูปได้เลย (server guideDeny) -->
+      <label>ผูกกับข้อเช็ค</label>
+      <select id="guideItemSelect"><option value="">— ไม่ผูกกับข้อใด —</option></select>
+
+      <label>เลือกรูปภาพ *</label>
+      <div id="guideDrop" class="guide-drop">
+        <div id="guideDropText">📷 แตะเพื่อเลือกรูป (เลือกได้หลายรูป) หรือถ่ายรูป</div>
+        <div id="guidePreviewWrap" class="guide-preview-wrap"></div>
+      </div>
+
+      <label>คำอธิบายรูป (ถ้ามี)</label>
+      <input id="guideCaption" type="text" placeholder="เช่น จุดตรวจ Sensor ด้านหลัง" />
+
+      <!-- ใส่ให้เครื่องที่ใบเช็คเหมือนกันด้วย (14 ก.ย. 2026) — app.js เติมให้ ไม่มีเครื่องเหมือนก็ซ่อน -->
+      <div id="guideAlso" class="guide-also" hidden></div>
+
+      <div id="guideErr" class="guide-err"></div>
+    </div>
+    <div class="modal-foot">
+      <div class="spacer"></div>
+      <button id="guideModalCancel" class="btn-ghost">ยกเลิก</button>
+      <button id="guideModalSave" class="btn-primary">อัปโหลด</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== Modal: ใส่รหัสแอดมิน (ใช้ซ้ำได้) ====== -->
+<div id="adminPwModal" class="modal hidden">
+  <div class="modal-card" style="max-width:360px">
+    <div class="modal-head">
+      <h3 id="adminPwTitle">🔑 ใส่รหัสแอดมิน</h3>
+      <button class="modal-x" id="adminPwX">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="adminPwDesc" style="margin:0 0 10px;color:#64748b;font-size:14px">กรุณาใส่รหัสแอดมิน</p>
+      <input type="password" id="adminPwInput" placeholder="รหัสแอดมิน" style="font-size:16px;text-align:center;letter-spacing:2px" />
+      <div id="adminPwErr" class="guide-err"></div>
+    </div>
+    <div class="modal-foot">
+      <div class="spacer"></div>
+      <button class="btn-ghost" id="adminPwCancel">ยกเลิก</button>
+      <button id="adminPwOk" class="btn-primary">ยืนยัน</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== Modal: ใส่รหัสเครื่องก่อนบันทึก ====== -->
+<!-- กล่องใส่รหัสเครื่องเดิม (#passPromptModal) ถูกลบทิ้ง 10 ก.ย. 2026
+     ด่านรหัสเครื่องย้ายไปใช้ askCode() ของ public/ui.js ตัวเดียวกับหน้า Fixture
+     (ถ่ายรูป QR เป็นทางหลัก ช่องกรอกรหัสซ่อนไว้เป็นทางสำรอง) — ดู askPasscode() ใน app.js -->
+
+<!-- ====== Modal: แก้ไขข้อมูลรูปคู่มือ ====== -->
+<div id="guideEditModal" class="modal hidden">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>แก้ไขข้อมูลรูป</h3>
+      <button class="modal-x" onclick="document.getElementById('guideEditModal').classList.add('hidden')">✕</button>
+    </div>
+    <div class="modal-body">
+      <label>เปลี่ยนรูป (เลือกรูปใหม่มาแทน)</label>
+      <div id="gEditDrop" class="guide-drop">
+        <div id="gEditDropText">📷 แตะเพื่อเลือกรูปใหม่ (ถ้าไม่เปลี่ยนเว้นไว้)</div>
+        <div id="gEditPreview" class="guide-preview-wrap"></div>
+      </div>
+      <label>ผูกกับข้อเช็ค</label>
+      <select id="gEditItem"></select>
+      <label>คำอธิบายรูป (ถ้ามี)</label>
+      <input type="text" id="gEditCaption" placeholder="คำอธิบายใต้รูป (ไม่บังคับ)" />
+      <!-- เปลี่ยนตามในเครื่องที่ใบเช็คเหมือนกัน (14 ก.ย. 2026) -->
+      <div id="gEditAlso" class="guide-also" hidden></div>
+      <div id="gEditErr" class="guide-err"></div>
+    </div>
+    <div class="modal-foot">
+      <div class="spacer"></div>
+      <button class="btn-ghost" onclick="document.getElementById('guideEditModal').classList.add('hidden')">ยกเลิก</button>
+      <button id="gEditSave" class="btn-primary">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+
+<script src="qrcode.min.js"></script>
+<script src="jsQR.min.js"></script>
+<script src="appver.js"></script>
+<script src="/ui.js"></script>
+<script src="shots.js"></script>
+<script src="prob.js"></script>
+<script src="setupbell.js"></script>
+<script src="pmbell.js"></script>
+<script src="app.js"></script>
+<!-- ถามข้อมูล V7 — วงกลมมุมขวาล่าง (askbot.js · ask_v7.js · docs/ask-v7.md) -->
+<script src="/askbot.js" defer></script>
+<!-- ปุ่มเข้า/ออกจากระบบมุมขวาบน ทุกหน้า (16 พ.ย. 2026) -->
+<!-- Pop up แจ้งเครื่องหยุด รอช่างรับงาน (24 พ.ย. 2026 · พื้นที่ที่เปิด alert เช่น SIS) -->
+<script src="lsalert.js" defer></script>
+<script src="userbar.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>รถหุ่นยนต์ส่งของ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="i18n.css" />
+<link rel="stylesheet" href="/oeeboard.css" />
+<link rel="stylesheet" href="/robot.css" />
+<script src="nosave.js"></script>
+<script>try{var _l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("dcm_lang");if(_l==="en")document.write("<script src=\"/i18n-dict.js\"><\/script>");}catch(e){}</script>
+<script src="i18n.js"></script>
+<script>I18N.auto();</script>
+<script>try{var _t=localStorage.getItem("dcm_theme");if(_t?_t==="dark":matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.classList.add("ob-dark-pre");}catch(e){}</script>
+</head>
+<body>
+<!-- รถหุ่นยนต์ส่งของวิ่งตามเส้น (20 พ.ย. 2026) — server = robot.js · บอร์ด = esp32/robot_car · ดู docs/robot.md
+     โครง/สี/ธีม = oeeboard.css แบบหน้า /iot · ของหน้านี้ขึ้นต้น rb- -->
+<div class="ob-app">
+  <header class="ob-head">
+    <div class="ob-brand">
+      <span class="ob-logo" aria-hidden="true">🤖</span>
+      <div><h1>รถหุ่นยนต์ <span>ส่งของ</span></h1><small>เรียกรถมาที่จุดของเรา · รถวิ่งตามเทปแม่เหล็กบนพื้น นับจุดจากแถบขวาง</small></div>
+    </div>
+    <nav class="ob-links">
+      <button type="button" class="ob-link" id="rbBlkBtn" hidden><span>🧩</span> ต่อบล็อก</button>
+      <button type="button" class="ob-link" id="rbEditBtn" hidden><span>✏️</span> แก้แผนที่</button>
+      <div data-lang-switch></div>
+      <button type="button" class="ob-icon" id="obTheme" title="สลับธีมสว่าง/มืด">🌙</button>
+      <a id="obHome" href="index.html" class="ob-icon" title="กลับหน้าหลัก">🏠</a>
+    </nav>
+  </header>
+
+  <main class="ob-main" id="rbMain">
+    <div class="ob-status" id="rbStatus"></div>
+    <div class="rb-wrap">
+      <section class="ob-panel rb-mapbox">
+        <div class="rb-tools" id="rbTools" hidden>
+          <div class="ob-chips" id="rbModes">
+            <button type="button" class="ob-chip on" data-m="move">✋ เลือก / ลาก</button>
+            <button type="button" class="ob-chip" data-m="add">➕ เพิ่มจุด</button>
+            <button type="button" class="ob-chip" data-m="link">〰️ ต่อเส้น</button>
+            <button type="button" class="ob-chip" data-m="del">🗑️ ลบ</button>
+          </div>
+          <label class="rb-in">กว้าง <input type="number" id="rbW" min="2" max="500" step="1" /> ม.</label>
+          <label class="rb-in">ยาว <input type="number" id="rbH" min="2" max="500" step="1" /> ม.</label>
+          <label class="rb-in">ความเร็วรถ <input type="number" id="rbSpeed" min="0.05" max="2" step="0.05" /> ม./วิ</label>
+          <span class="rb-gap"></span>
+          <button type="button" class="ob-btn" id="rbCancelEdit">ยกเลิก</button>
+          <button type="button" class="ob-btn ob-primary" id="rbSave">💾 บันทึกแผนที่</button>
+        </div>
+        <div class="rb-hint" id="rbHint"></div>
+        <div class="rb-svgbox"><svg id="rbSvg" xmlns="http://www.w3.org/2000/svg"></svg></div>
+        <div class="rb-legend">
+          <span><i class="rb-k home"></i>จุดเริ่มต้น</span><span><i class="rb-k st"></i>จุดรับ-ส่ง</span>
+          <span><i class="rb-k pt"></i>ทางแยก / หักมุม</span><span><i class="rb-k tag"></i>มีแถบขวาง / แท็ก</span>
+          <span><i class="rb-k route"></i>เส้นทางที่รถกำลังไป</span>
+        </div>
+      </section>
+      <aside class="rb-side">
+        <!-- ปุ่มบังคับรถ: อยู่นอก #rbSide เพราะ #rbSide ถูกวาดใหม่ทุก 3 วิ — วาดทับตอนกดค้าง = ปุ่มหายจากใต้นิ้ว -->
+        <section class="ob-panel rb-jog" id="rbJog" hidden>
+          <h2>🎮 บังคับรถด้วยมือ <small>ทดสอบมอเตอร์ / ย้ายรถ</small></h2>
+          <div class="rb-pad" id="rbPad">
+            <button type="button" data-j="FL" aria-label="เดินหน้าเลี้ยวซ้าย">↖</button>
+            <button type="button" data-j="F" aria-label="เดินหน้า">↑</button>
+            <button type="button" data-j="FR" aria-label="เดินหน้าเลี้ยวขวา">↗</button>
+            <button type="button" data-j="L" aria-label="หมุนซ้าย">⟲</button>
+            <button type="button" data-j="S" class="stop" aria-label="หยุด">■</button>
+            <button type="button" data-j="R" aria-label="หมุนขวา">⟳</button>
+            <button type="button" data-j="BL" aria-label="ถอยเลี้ยวซ้าย">↙</button>
+            <button type="button" data-j="B" aria-label="ถอยหลัง">↓</button>
+            <button type="button" data-j="BR" aria-label="ถอยเลี้ยวขวา">↘</button>
+          </div>
+          <label class="rb-in rb-speed">ความแรง <input type="range" id="rbJogPct" min="10" max="100" step="5" value="30" /> <b id="rbJogPctV">30%</b></label>
+          <div class="rb-jog-cm" id="rbJogCm"></div>
+          <div class="rb-note" id="rbJogNote">กดค้าง = วิ่ง · ปล่อย = หยุด · เน็ตหลุด รถหยุดเองใน 0.6 วิ · คอม: ปุ่มลูกศร / W A S D</div>
+        </section>
+        <!-- ขยับตามระยะ (24 พ.ย. 2026) — ใช้ตอนแก้แผนที่ได้ (ขับรถจริงคู่กับวาด) · อยู่นอก #rbSide เหตุผลเดียวกับปุ่มบังคับ -->
+        <section class="ob-panel rb-move" id="rbMove" hidden>
+          <h2>📏 ขยับตามระยะ <small>สั่งเป็น ซม. / เมตร / องศา</small></h2>
+          <div class="rb-mv-row"><span class="rb-mv-u">ความแรง</span><div class="ob-chips" id="rbMvPcts"></div></div>
+          <div class="rb-mv-row">
+            <input type="number" id="rbMvDist" min="1" step="1" value="50" aria-label="ระยะ" />
+            <select id="rbMvUnit" aria-label="หน่วย"><option value="1">ซม.</option><option value="100">เมตร</option></select>
+            <button type="button" class="ob-btn" data-mv="F">↑ เดินหน้า</button>
+            <button type="button" class="ob-btn" data-mv="B">↓ ถอย</button>
+          </div>
+          <div class="rb-mv-row">
+            <input type="number" id="rbMvDeg" min="1" step="1" value="90" aria-label="มุม" />
+            <span class="rb-mv-u">องศา</span>
+            <button type="button" class="ob-btn" data-mv="L">⟲ หมุนซ้าย</button>
+            <button type="button" class="ob-btn" data-mv="R">⟳ หมุนขวา</button>
+          </div>
+          <button type="button" class="ob-btn rb-mv-stop" id="rbMvStop">■ หยุด</button>
+          <div class="rb-note" id="rbMvNote"></div>
+          <!-- 🧲 ทดสอบวิ่งตามเทป (26 พ.ย. 2026) — ไม่ต้องมีแผนที่ · ■ หยุด ข้างบนหยุดได้ด้วย -->
+          <div class="rb-ft">
+            <b>🧲 ทดสอบวิ่งตามเทป</b>
+            <div class="rb-mv-row">
+              <span class="rb-mv-u">หยุดที่แถบขวางที่</span><input type="number" id="rbFtN" min="0" max="99" step="1" value="0" aria-label="หยุดที่แถบขวางที่" />
+              <span class="rb-mv-u">ไม่เกิน</span><input type="number" id="rbFtSec" min="3" max="120" step="1" value="30" aria-label="วินาที" /><span class="rb-mv-u">วิ</span>
+            </div>
+            <div class="rb-mv-row">
+              <span class="rb-mv-u">ถึงแถบแล้ววิ่งต่ออีก</span><input type="number" id="rbFtAfter" min="0" max="2000" step="10" value="0" aria-label="ซม." /><span class="rb-mv-u">ซม.</span>
+              <button type="button" class="ob-btn" id="rbFtGo">🧲 เริ่มวิ่งตามเทป</button>
+            </div>
+            <div class="rb-note" id="rbFtNote"></div>
+          </div>
+          <div class="rb-mv-ghost" id="rbMvGhost" hidden>
+            <b>🚗 รถบนแผนที่ (ประมาณจากที่สั่ง)</b>
+            <div class="rb-mv-row">
+              <select id="rbGhostH" aria-label="ทิศหัวรถ"><option value="0">หัวรถ → ขวา</option><option value="90">หัวรถ ↑ ขึ้น</option><option value="180">หัวรถ ← ซ้าย</option><option value="270">หัวรถ ↓ ลง</option></select>
+              <button type="button" class="ob-btn" id="rbGhostSet">📍 วางรถที่จุดที่เลือก</button>
+            </div>
+            <button type="button" class="ob-btn ob-primary" id="rbGhostAdd">➕ วางจุดตรงรถ (ต่อเส้นจากจุดที่เลือก)</button>
+            <div class="rb-note" id="rbGhostNote"></div>
+          </div>
+          <div class="rb-mv-cal" id="rbMvCal" hidden>
+            <b>เทียบระยะกับของจริง</b>
+            <div class="rb-note" id="rbCalNow"></div>
+            <div class="rb-mv-row">
+              <span>สั่งล่าสุด <b id="rbCalAsked">—</b> · วัดได้จริง</span>
+              <input type="number" id="rbCalGot" min="0.1" step="0.1" aria-label="วัดได้จริง" />
+              <button type="button" class="ob-btn" id="rbCalApply">ปรับ</button>
+              <button type="button" class="ob-btn" id="rbCalReset">ค่าเริ่มต้น</button>
+            </div>
+          </div>
+        </section>
+        <!-- ตั้งค่ารถ (25 พ.ย. 2026): ล้อ · กันชน · แบต — server ส่งให้รถทุกรอบ sync ไม่ต้องลงโปรแกรมใหม่ · คนที่บังคับรถได้ -->
+        <section class="ob-panel rb-set" id="rbSet" hidden>
+          <h2>⚙️ ตั้งค่ารถ <small>รถได้ค่าใหม่ในไม่กี่วินาที</small></h2>
+          <div class="rb-set-blk">
+            <b>ปรับล้อให้วิ่งตรง <small id="rbTrimNow"></small></b>
+            <div class="rb-mv-row">
+              <button type="button" class="ob-btn" data-trim="Rfast">↖ รถเอียงไปซ้าย</button>
+              <button type="button" class="ob-btn" data-trim="Lfast">รถเอียงไปขวา ↗</button>
+            </div>
+            <div class="rb-mv-row">
+              <label class="rb-in">ซ้าย <input type="number" id="rbTrimL" min="50" max="100" step="0.1" /> %</label>
+              <label class="rb-in">ขวา <input type="number" id="rbTrimR" min="50" max="100" step="0.1" /> %</label>
+              <button type="button" class="ob-btn" id="rbTrimSave">ตั้ง</button>
+              <button type="button" class="ob-btn" id="rbTrimReset">ค่าเริ่มต้น</button>
+            </div>
+            <div class="rb-note">กด ↑ ค้างดูว่ารถเอียงไปทางไหน แล้วกดปุ่มทางนั้น (ครั้งละ 0.5%) · ใกล้ตรงแล้วพิมพ์ทศนิยมเองได้ เช่น 98.7 · มีผลกับปุ่มบังคับและขยับตามระยะ (ตอนวิ่งตามเทป เซนเซอร์แก้ทางให้เอง) · ปรับแล้วควรเทียบระยะใหม่</div>
+          </div>
+          <div class="rb-set-blk">
+            <b>🧲 วิ่งตามเทป</b>
+            <div class="rb-mv-row">
+              <label class="rb-in">ความเร็ว <input type="number" id="rbLinePct" min="10" max="100" step="1" /> %</label>
+              <label class="rb-in">KP <input type="number" id="rbLineKp" min="0.1" max="200" step="0.5" /></label>
+              <label class="rb-in">KD <input type="number" id="rbLineKd" min="0" max="200" step="1" /></label>
+              <button type="button" class="ob-btn" id="rbLineSave">ตั้ง</button>
+              <button type="button" class="ob-btn" id="rbLineReset">ค่าเริ่มต้น</button>
+            </div>
+            <label class="rb-chk2"><input type="checkbox" id="rbTurn90" /> ↪️ เจอเทปเฉียง = หยุดแล้วหัน 90° ไปทางนั้น</label>
+            <div class="rb-note">ส่ายไปมา = ลด KP หรือเพิ่ม KD · เลี้ยวโค้งไม่ทัน = เพิ่ม KP · เริ่มต้น 58% / 22 / 40 · เทปเฉียง = เทปติดตั้งแต่กลางถึงขอบข้างเดียว (ทางแยกแบบครึ่งแถบ) — มุมหันใช้ค่าเทียบมุมที่ความแรง 50% เทียบก่อนจะหันแม่นขึ้น</div>
+          </div>
+          <div class="rb-set-blk">
+            <b>🛡️ กันชน <small id="rbBumpNow"></small></b>
+            <div class="rb-mv-row">
+              <label class="rb-in">หยุดเมื่อมีของใกล้กว่า <input type="number" id="rbBumpCm" min="0" max="200" step="5" /> ซม.</label>
+              <button type="button" class="ob-btn" id="rbBumpSave">ตั้ง</button>
+            </div>
+            <label class="rb-chk2"><input type="checkbox" id="rbPirOn" /> 🙋 เช็คคนก่อนออกตัว <small id="rbPirNow"></small></label>
+            <div class="rb-note">วิ่งตามเทปแล้วเจอของ = หยุดรอ ทางโล่ง 1.5 วิแล้วไปต่อเอง · ใกล้เข้ามา = ผ่อนความเร็ว · ปุ่มเดินหน้าก็ไม่ไปเมื่อมีของ · 0 = ปิดกันชน · เช็คคน = รถจอดอยู่แล้วโดมขาว (PIR) เห็นคนขยับใกล้รถ จะรอจนเงียบ 3 วิก่อนออกตัว (ตอนวิ่งไม่ใช้)</div>
+          </div>
+          <div class="rb-set-blk">
+            <b>🔋 แบตต่ำ → กลับจุดเริ่มต้น <small id="rbBattNow"></small></b>
+            <div class="rb-mv-row">
+              <label class="rb-in">กลับเมื่อเหลือ <input type="number" id="rbBattLow" min="0" max="80" step="5" /> %</label>
+              <label class="rb-in">แบตเต็ม <input type="number" id="rbBattFull" min="5" max="60" step="0.1" /> V</label>
+              <label class="rb-in">แบตหมด <input type="number" id="rbBattEmpty" min="5" max="60" step="0.1" /> V</label>
+              <button type="button" class="ob-btn" id="rbBattSave">ตั้ง</button>
+            </div>
+            <div class="rb-note">แบตต่ำค้าง 30 วิ = ส่งงานที่ทำอยู่ให้เสร็จ แล้วกลับจุดเริ่มต้น คิวเรียกรอไว้จนชาร์จถึง +10% · 0 = ไม่กลับเอง · ใส่โวลต์เต็ม/หมดให้ตรงชนิดแบต</div>
+          </div>
+        </section>
+        <!-- 🩺 ตรวจรถ (26 พ.ย. 2026) — อ่านจากค่าที่รถส่งมา ไม่สั่งรถทำอะไร -->
+        <section class="ob-panel rb-diag" id="rbDiag" hidden>
+          <h2>🩺 ตรวจรถ <small>อะไรใช้ได้ / อะไรไม่ทำงาน</small></h2>
+          <ul class="rb-diag-list" id="rbDiagList"></ul>
+          <div class="rb-note">มอเตอร์กับจอบนรถ ระบบวัดเองไม่ได้ — กด ↑ ค้างที่ 🎮 ดูว่าล้อหมุนทั้งสองข้าง</div>
+        </section>
+        <div class="rb-side-in" id="rbSide"></div>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<!-- ต่อบล็อกสั่งรถ แบบ micro:bit (25 พ.ย. 2026) — robotblocks.js · ob-modal = askbot หลบให้ (ไม่บังถังขยะมุมขวาล่าง) -->
+<div class="ob-modal rb-blk" id="rbBlk" hidden>
+  <div class="rb-blk-bar">
+    <b class="rb-blk-title">🧩 ต่อบล็อก</b>
+    <select id="rbBlkList" aria-label="โปรแกรมที่บันทึกไว้"></select>
+    <input id="rbBlkName" maxlength="40" placeholder="ชื่อโปรแกรม" aria-label="ชื่อโปรแกรม" />
+    <button type="button" class="ob-btn" id="rbBlkNew">ใหม่</button>
+    <button type="button" class="ob-btn" id="rbBlkSave">💾 บันทึก</button>
+    <button type="button" class="ob-btn rb-danger" id="rbBlkDel">🗑️ ลบ</button>
+    <span class="rb-gap"></span>
+    <button type="button" class="ob-btn ob-primary" id="rbBlkRun">▶ รันโปรแกรม</button>
+    <button type="button" class="ob-btn rb-danger" id="rbBlkStop">■ หยุดโปรแกรม</button>
+    <button type="button" class="ob-icon" id="rbBlkClose" title="ปิด">✕</button>
+  </div>
+  <div class="rb-blk-st" id="rbBlkSt"></div>
+  <div class="rb-blk-ws" id="rbBlkWs"></div>
+</div>
+
+<script src="appver.js"></script>
+<script src="/robot.js"></script>
+<script src="/robotblocks.js"></script>
+<script src="/askbot.js" defer></script>
+<script src="userbar.js" defer></script>
+</body>
+</html>

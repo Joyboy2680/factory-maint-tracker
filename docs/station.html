@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Machine OEE — จาก log เครื่อง</title>
+<style>
+  :root{
+    --bg:#0F1117; --bg2:#161B22; --card:#1E2A3A; --border:#30363D; --border2:#3B4756;
+    --accent:#58A6FF; --green:#3FB950; --red:#FF7B72; --amber:#E3B341;
+    /* สีประจำสายผลิต — ใช้ทั้งขอบแผง จุดหน้าปุ่มเลือกสาย และแท่งกราฟ
+       เพื่อให้กวาดตาแล้วรู้ทันทีว่ากำลังดูสายไหน ไม่ต้องอ่านหัวเรื่อง */
+    --t-process:#58A6FF; --t-auto1:#A78BFA; --t-eol:#2DD4BF;
+    /* text3 เดิม #6E7681 ได้ contrast แค่ 3.16:1 บนพื้นการ์ด — หัวตาราง ตัวเลข muted
+       และขีด "–" เลยจางจนอ่านยาก ขยับให้ผ่าน 4.5:1 แต่ยังจางกว่า text2 ตามลำดับเดิม */
+    --text:#E6EDF3; --text2:#8B949E; --text3:#8792A0;
+    --mono:"SF Mono",ui-monospace,"Roboto Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  .topbar{display:flex;align-items:center;gap:14px;padding:16px 24px;border-bottom:1px solid var(--border);background:var(--bg2);position:sticky;top:0;z-index:30}
+  .logo{font-size:26px;color:var(--accent);filter:drop-shadow(0 0 10px rgba(88,166,255,.5))}
+  .brand{font-weight:800;font-size:18px}
+  .brand small{display:block;font-size:11px;color:var(--text3);font-weight:500}
+  .topbar .sp{flex:1}
+  .home-link{color:var(--text2);text-decoration:none;font-size:13px;padding:8px 14px;border:1px solid var(--border);border-radius:8px}
+  .home-link:hover{border-color:var(--accent);color:var(--accent)}
+  .wrap{max-width:1320px;margin:0 auto;padding:22px 24px 48px}
+
+  /* ── แถบตัวกรอง ───────────────────────────────────────────────
+     เดิมทุกอย่างเรียงต่อกันเป็นแถวเดียว 10 ชิ้น ตาไม่รู้ว่าอันไหนคู่กับอันไหน
+     จัดเป็นกลุ่มที่มีป้ายกำกับ: ช่วงวันที่ / เลือกสาย / เกณฑ์หยุด / เจาะสถานี  */
+  .fbar{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:flex-start;
+    background:var(--bg2);border:1px solid var(--border);border-radius:14px;
+    padding:13px 16px;margin-bottom:16px}
+  .fgrp{display:flex;flex-direction:column;gap:7px}
+  /* ช่องเจาะสถานีเกาะขวาสุดตอนจอกว้าง แต่ถ้าแถวเต็มจนตกบรรทัดให้ไหลชิดซ้ายตามปกติ
+     ไม่งั้นจะลอยอยู่มุมขวาห่างจากตัวกรองอื่นจนดูไม่เกี่ยวกัน */
+  .fgrp.grow{}
+  .flab{font-size:10.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--text3)}
+  .frow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .fbar input,.fbar select{background:var(--bg);border:1px solid var(--border);border-radius:8px;
+    color:var(--text);padding:8px 10px;font-size:13px;font-family:var(--mono)}
+  .fbar select{font-family:"Segoe UI",system-ui,sans-serif}
+  .fbar input:focus,.fbar select:focus{outline:none;border-color:var(--accent)}
+  .fbar input:disabled,.fbar select:disabled{opacity:.42;cursor:not-allowed}
+  .fbar input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(1) brightness(1.6);cursor:pointer;opacity:.8}
+  .dash{color:var(--text3)}
+  .btn{background:var(--accent);border:none;color:#0b1220;font-weight:700;padding:8px 18px;border-radius:8px;cursor:pointer;font-size:13px}
+  .btn:hover{filter:brightness(1.1)}
+  .btn.ghost{background:transparent;border:1px solid var(--border);color:var(--text2);font-weight:600;padding:7px 13px}
+  .btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.ghost.on{border-color:var(--accent);color:var(--accent);background:rgba(88,166,255,.1)}
+  /* ปุ่มเลือกสายผลิตแบบ pill — จุดสีบอกว่าเป็นสายไหน ตรงกับขอบแผงด้านล่าง */
+  .tog{position:relative;display:inline-flex;align-items:center;gap:8px;padding:7px 14px;
+    border:1px solid var(--border);border-radius:999px;font-size:13px;color:var(--text2);
+    background:var(--bg);cursor:pointer;user-select:none;transition:border-color .15s,color .15s}
+  .tog input{position:absolute;opacity:0;width:0;height:0}
+  .tog .k{flex:none;width:8px;height:8px;border-radius:50%;background:var(--text3);transition:background .15s,box-shadow .15s}
+  .tog:hover{border-color:var(--border2)}
+  .tog.on{color:var(--text);border-color:var(--tone)}
+  .tog.on .k{background:var(--tone);box-shadow:0 0 0 3px rgba(255,255,255,.07)}
+  .tog.locked{cursor:default}
+  .tog input:focus-visible + .k{box-shadow:0 0 0 3px var(--accent)}
+  /* กำกับว่า "1 วัน" ของหน้านี้คือรอบกะ ไม่ใช่วันปฏิทิน */
+  .fnote{font-size:11px;color:var(--text3);letter-spacing:.2px}
+  .fnote b{color:var(--text2);font-weight:700;font-family:var(--mono)}
+  .stopsel{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text3)}
+  .stopsel select{padding:6px 8px;font-size:12.5px}
+
+  /* ── แผงต่อสายผลิต ────────────────────────────────────────────
+     เดิมทุกสายไหลต่อกันเป็นหน้าเดียว ไม่รู้ว่าตารางไหนของสายไหน
+     ใส่กรอบ + จุดสีประจำสายที่หัวแผง (จุดเดียวกับปุ่มเลือกสายด้านบน)
+     + หัวแผงที่บอกเกณฑ์ที่ใช้จริง                                        */
+  .panel{border:1px solid var(--border);border-radius:14px;background:var(--bg2);
+    margin-bottom:22px;overflow:hidden}
+  .panel-h{display:flex;align-items:center;gap:11px;padding:13px 17px;border-bottom:1px solid var(--border)}
+  .panel-h .k{flex:none;width:9px;height:9px;border-radius:50%;background:var(--tone,var(--accent));
+    box-shadow:0 0 0 3px rgba(255,255,255,.07)}
+  .panel-h h2{margin:0;font-size:16px;font-weight:800;letter-spacing:.01em}
+  .panel-h small{display:block;font-size:11.5px;color:var(--text3);font-weight:500;margin-top:2px}
+  .panel-h .sp{flex:1}
+  .pstat{font-size:12px;color:var(--text3);font-family:var(--mono);text-align:right;line-height:1.5}
+  .pstat b{color:var(--text2);font-weight:600}
+  .panel-b{padding:16px 17px 18px}
+  /* โหลดซ้ำแผงที่มีข้อมูลอยู่แล้ว — หรี่ลงเฉย ๆ ดีกว่าล้างเป็นโครงร่าง
+     เพราะตัวเลขเดิมยังอ่านได้ระหว่างรอ และหน้าไม่กระตุกเพราะความสูงไม่เปลี่ยน */
+  .panel-b.busy{opacity:.42;pointer-events:none;transition:opacity .15s}
+  h3{font-size:12.5px;margin:22px 0 9px;color:var(--text2);font-weight:700;
+    letter-spacing:.5px;text-transform:uppercase}
+  h3:first-child{margin-top:0}
+  h3 .sub{font-weight:500;font-size:11.5px;color:var(--text3);text-transform:none;letter-spacing:0}
+
+  /* ── การ์ดสรุป ────────────────────────────────────────────────
+     Availability คือตัวชี้สุขภาพสายผลิต ให้เด่นที่สุดและอยู่ซ้ายสุด
+     ตัวเลขรองที่เคยแยกเป็นการ์ดของตัวเอง (ครั้งที่ผ่านสถานี / จำนวนครั้งที่หยุด)
+     ย้ายไปเป็นบรรทัดล่างของการ์ดที่เกี่ยวกัน อ่านจบในสายตาเดียว          */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:11px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 15px}
+  .card .n{font-size:25px;font-weight:800;font-family:var(--mono);letter-spacing:-.02em;line-height:1.15}
+  .card .l{font-size:12px;color:var(--text2);margin-top:5px}
+  .card .x{font-size:11px;color:var(--text3);margin-top:3px}
+  .card.lead{background:linear-gradient(160deg,#223043,#1B2534);border-color:var(--border2)}
+  .card.lead .n{font-size:33px}
+  .card.lead .l{font-size:12.5px;color:var(--text)}
+  @media (max-width:640px){ .card.lead .n{font-size:29px} }
+
+  /* ── ตาราง ───────────────────────────────────────────────────── */
+  table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;font-variant-numeric:tabular-nums}
+  th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap}
+  th{color:var(--text3);font-weight:600;font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;
+     position:sticky;top:0;z-index:2;background:var(--bg2);box-shadow:inset 0 -1px 0 var(--border)}
+  /* ชื่อสถานีต้องเห็นตลอดแม้เลื่อนตารางไปทางขวา ไม่งั้นตัวเลขจะไม่รู้ว่าของใคร */
+  td:first-child,th:first-child{position:sticky;left:0;background:var(--card);text-align:left}
+  th:first-child{z-index:3;background:var(--bg2)}
+  td:nth-child(2),th:nth-child(2){text-align:left}
+  tbody tr:nth-child(even) td{background:rgba(255,255,255,.017)}
+  tbody tr:nth-child(even) td:first-child{background:#212D3E}
+  tbody tr:hover td{background:rgba(88,166,255,.07)}
+  tbody tr:hover td:first-child{background:#25344A}
+  tbody tr:last-child td{border-bottom:none}
+  .mono{font-family:var(--mono)}
+  .tblwrap{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:auto;max-height:520px}
+  .bar{height:5px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;
+    width:56px;display:inline-block;vertical-align:middle;margin-left:7px}
+  .bar > i{display:block;height:100%;border-radius:3px}
+  .good{color:var(--green)} .warn{color:var(--amber)} .bad{color:var(--red)}
+  .muted{color:var(--text3)}
+  .note{background:rgba(227,179,65,.08);border:1px solid rgba(227,179,65,.3);border-radius:10px;padding:12px 14px;font-size:12.5px;color:var(--text2);margin-bottom:16px;line-height:1.6}
+  .note b{color:var(--amber)}
+  /* คำอธิบายวิธีอ่านค่ายาว 4 ย่อหน้า เดิมกางค้างไว้ตลอดจนดันข้อมูลจริงตกจอ
+     เก็บเป็นแถบพับได้ ข้อความครบเหมือนเดิม กดอ่านเมื่อต้องการ */
+  .helpbox{border:1px solid var(--border);border-radius:10px;background:var(--bg2);margin-bottom:18px}
+  .helpbox summary{cursor:pointer;padding:10px 14px;font-size:12.5px;color:var(--text2);
+    list-style:none;display:flex;align-items:center;gap:8px;border-radius:10px}
+  .helpbox summary::-webkit-details-marker{display:none}
+  .helpbox summary::before{content:"?";flex:none;width:17px;height:17px;border-radius:50%;
+    border:1px solid var(--amber);color:var(--amber);font-size:11px;font-weight:700;
+    display:grid;place-items:center;line-height:1}
+  .helpbox summary::after{content:"▾";margin-left:auto;color:var(--text3);font-size:11px;transition:transform .18s ease}
+  .helpbox[open] summary::after{transform:rotate(180deg)}
+  .helpbox summary:hover{color:var(--text)}
+  .helpbox .helpbody{padding:2px 14px 13px;font-size:12.5px;color:var(--text2);line-height:1.65;
+    border-top:1px solid var(--border);margin-top:2px;padding-top:11px}
+  .helpbox .helpbody b{color:var(--amber)}
+  .empty{padding:34px;text-align:center;color:var(--text3);font-size:13px}
+  /* โครงร่างระหว่างรอ — Automation 1 ต้องอ่าน log ดิบจากเครื่องบนเครือข่าย
+     ครั้งแรกของแต่ละวันใช้เวลาหลายวินาที ต้องบอกให้รู้ว่ากำลังทำอะไรอยู่ */
+  .skel{height:88px;border-radius:12px;background:var(--card);
+    background-image:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.055) 50%,transparent 70%);
+    background-size:220% 100%;animation:sh 1.3s ease-in-out infinite}
+  @keyframes sh{from{background-position:120% 0}to{background-position:-120% 0}}
+  @media (prefers-reduced-motion:reduce){.skel{animation:none}}
+
+  .rsel{background:var(--bg2);border:1px solid var(--border);border-radius:6px;color:var(--text);
+    padding:4px 6px;font-size:12px;max-width:190px}
+  .rsel:focus{outline:none;border-color:var(--accent)}
+  .rsel.set{border-color:var(--green)}
+  .rsel.guess{border-color:var(--amber);color:var(--amber)}
+  .why{font-size:11px;color:var(--amber);margin-left:6px}
+  .pareto{display:flex;flex-direction:column;gap:6px;background:var(--card);
+    border:1px solid var(--border);border-radius:12px;padding:14px}
+  .prow{display:flex;align-items:center;gap:10px;font-size:13px}
+  .prow .nm{width:190px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .prow .track{flex:1;height:14px;background:var(--bg2);border-radius:7px;overflow:hidden}
+  .prow .track > i{display:block;height:100%}
+  .prow .val{width:126px;flex:none;text-align:right;font-family:var(--mono);font-size:12px}
+  .savebar{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+
+  /* ── กราฟแนวโน้มรายวัน ──────────────────────────────────────── */
+  .trendbox{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+  .tkey{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:11.5px;color:var(--text3);margin-bottom:10px}
+  .tkey i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+  .trend{display:flex;align-items:flex-end;gap:4px;height:112px}
+  .trend .col{flex:1;max-width:52px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;min-width:0;
+    border-radius:4px;transition:background .12s}
+  .trend .col:hover{background:rgba(255,255,255,.05)}
+  .trend .up{background:var(--tone,var(--accent));border-radius:2px 2px 0 0;min-height:2px}
+  .trend .dn{background:var(--red);border-radius:0 0 2px 2px}
+  .tlbs{display:flex;gap:4px;margin-top:5px}
+  .tlbs .lb{flex:1;max-width:52px;min-width:0;font-size:9.5px;color:var(--text3);text-align:center;
+    font-family:var(--mono);white-space:nowrap;overflow:hidden}
+
+  /* ส่วนที่เบราว์เซอร์วาดเองยังเป็นค่าเริ่มต้นสีอ่อน ตัดกับหน้าจอมืดทั้งหน้า
+     แถบเลื่อนของตารางเห็นชัดสุดเพราะตารางยาว 200+ แถว */
+  /* ── ชิ้นงานต่อ 1 รอบวัสดุ (เช่น 1 ถังกาว) ─────────────────── */
+  .rnd-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0 9px}
+  .rnd-head select{background:var(--bg2);border:1px solid var(--border);color:var(--text);
+    border-radius:8px;padding:6px 10px;font-size:12.5px;font-family:inherit}
+  .rnd-empty{background:var(--card);border:1px dashed var(--border2);border-radius:12px;
+    padding:16px 18px;font-size:12.5px;line-height:1.85;color:var(--text2)}
+  .rnd-empty b{color:var(--text)}
+  .rnd-empty ol{margin:8px 0 0;padding-left:20px}
+  .open-tag{display:inline-block;padding:1px 8px;border-radius:20px;font-size:10.5px;font-weight:700;
+    background:rgba(88,166,255,.15);color:var(--accent);border:1px solid rgba(88,166,255,.35)}
+
+  /* ── โหมดเทียบช่วง ─────────────────────────────────────────
+     ตัวเลข "ชิ้น" ดิบ ๆ เทียบกันตรง ๆ ไม่ได้ ถ้าสองช่วงยาวไม่เท่ากัน
+     (เช่น 15 วัน กับ 9 วัน) คอลัมน์ ชิ้น/วัน จึงเป็นตัวหลักที่ต้องอ่าน */
+  .cmpbox{display:none;gap:12px 26px;align-items:flex-start;flex-wrap:wrap;
+    background:rgba(88,166,255,.06);border:1px solid rgba(88,166,255,.3);
+    border-radius:14px;padding:13px 16px;margin:-6px 0 16px}
+  .cmpbox.on{display:flex}
+  .cmp-note{flex:1 1 240px;min-width:220px;font-size:11.5px;line-height:1.7;color:var(--text2);align-self:center}
+  .cmp-note b{color:var(--text)}
+  .cmp-ab{display:inline-flex;align-items:center;justify-content:center;
+    width:17px;height:17px;border-radius:5px;font-size:10.5px;font-weight:800;color:#0b1220}
+  .cmp-a{background:var(--text2)}
+  .cmp-b{background:var(--accent)}
+  th.cmp-hb,td.cmp-hb{background:rgba(88,166,255,.06)}
+  tbody tr:nth-child(even) td.cmp-hb{background:rgba(88,166,255,.085)}
+  .delta{font-weight:700}
+  .delta.up{color:var(--green)}
+  .delta.down{color:var(--red)}
+  .delta.flat{color:var(--text3)}
+  .cmp-sub{font-size:10px;color:var(--text3);font-weight:500;display:block;margin-top:1px}
+
+  .tblwrap{scrollbar-width:thin;scrollbar-color:#3C4756 var(--card)}
+  .tblwrap::-webkit-scrollbar{width:10px;height:10px}
+  .tblwrap::-webkit-scrollbar-track{background:var(--card)}
+  .tblwrap::-webkit-scrollbar-thumb{background:#3C4756;border-radius:6px;border:2px solid var(--card)}
+  .tblwrap::-webkit-scrollbar-thumb:hover{background:#4C5A6E}
+  ::selection{background:rgba(88,166,255,.32);color:var(--text)}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+</style>
+<link rel="stylesheet" href="i18n.css" />
+<script src="nosave.js"></script>
+<!-- คำแปลอังกฤษ 300 KB โหลดเฉพาะตอนใช้ภาษาอังกฤษ (30 ก.ย. 2026) — เดิมโหลดทุกหน้าแม้ใช้ภาษาไทย
+     ⚠ ต้องเป็น document.write (ไม่ใช่ async) — i18n.js/I18N.auto() ข้างล่างต้องได้ I18N_DICT ก่อนเริ่มแปล
+     กติกาเลือกภาษาต้องตรงกับ pickLang() ใน i18n.js: ?lang= มาก่อน แล้วค่อย localStorage.dcm_lang -->
+<script>try{var _l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("dcm_lang");if(_l==="en")document.write("<script src=\"/i18n-dict.js\"><\/script>");}catch(e){}</script>
+<script src="i18n.js"></script>
+<script>I18N.auto();</script>
+<style>
+/* ===== หน้าเดียวเต็มจอ + แถบหัวบนมือถือ (30 ก.ย. 2026) =====
+   เดิมหน้านี้เลื่อนทั้งหน้า (ข้อยกเว้นเดียวของกฎ "ทุกหน้าสูงเท่าจอ" ใน public/CLAUDE.md) และแถบหัวล้นจอมือถือ ปุ่มโดนตัด
+   ตอนนี้: แถบหัวอยู่กับที่ เลื่อนได้เฉพาะ .wrap · เนื้อหายังกว้างสุด 1272px เท่าเดิม (padding คำนวณแทน max-width
+   เพื่อให้แถบเลื่อนอยู่ขอบจอ ไม่ใช่ขอบคอลัมน์) · ⚠ window.scrollTo ไม่มีผลแล้ว ใช้ .wrap.scrollTo */
+html,body{height:100vh;height:100dvh;overflow:hidden}
+body{display:flex;flex-direction:column}
+.topbar{position:static;flex:none}
+.wrap{flex:1;min-height:0;overflow:auto;width:100%;max-width:none;margin:0;
+  padding-left:max(24px,calc((100% - 1272px) / 2));padding-right:max(24px,calc((100% - 1272px) / 2))}
+@media(max-width:640px){
+  .topbar{flex-wrap:wrap;padding:10px 12px;gap:8px}
+  .logo{font-size:20px}
+  .brand{font-size:15px}
+  .brand small{display:none}
+  .topbar .sp{display:none}
+  .home-link{padding:6px 10px;font-size:12px}
+  .wrap{padding-left:12px;padding-right:12px}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="logo">⚙️</span>
+  <div class="brand">Machine OEE<small>คำนวณจาก log เวลาจริงของเครื่อง</small></div>
+  <span class="sp"></span>
+  <div data-lang-switch></div>
+  <!-- ซ่อนลิงก์ OEE (กรอกมือ) ตามที่ขอ — ลิงก์เข้าสู่ระบบในแถบแจ้งเตือน "โหมดดูอย่างเดียว"
+       ยังอยู่ เพราะเป็นทางเดียวที่ล็อกอินเพื่อระบุสาเหตุการหยุดได้ -->
+  <!-- <a class="home-link" href="oee.html">OEE (กรอกมือ)</a> -->
+  <a class="home-link" href="oeeboard.html">📊 OEE Dashboard</a>
+  <a class="home-link" href="index.html">🏠 หน้าแรก</a>
+</div>
+
+<div class="wrap">
+  <div class="fbar">
+    <div class="fgrp">
+      <span class="flab">ช่วงวันที่</span>
+      <div class="frow">
+        <!-- ◀ ▶ = ดูทีละวัน (25 ก.ย. 2026 หน้างาน: "ปรับให้ดูวันต่อวันก็ไม่แย่") — ช่วงยาว ๆ ค่อยกด 7/30 วันเอง -->
+        <button class="btn ghost" id="dayPrev" title="วันก่อนหน้า">◀</button>
+        <input type="date" id="dFrom" />
+        <span class="dash">–</span>
+        <input type="date" id="dTo" />
+        <button class="btn ghost" id="dayNext" title="วันถัดไป">▶</button>
+        <button class="btn ghost" id="todayBtn">วันล่าสุด</button>
+        <button class="btn ghost" id="d7Btn">7 วัน</button>
+        <button class="btn ghost" id="d30Btn">30 วัน</button>
+      </div>
+      <div class="fnote">1 วัน = <b>07:00</b> ถึง <b>06:59</b> เช้าวันถัดไป — ตัดรอบตามกะ ไม่ใช่เที่ยงคืน</div>
+    </div>
+
+    <div class="fgrp">
+      <span class="flab">แสดงสายผลิต</span>
+      <div class="frow">
+        <span class="tog on locked" style="--tone:var(--t-process)" title="แสดงตลอด — เป็นสายหลักของหน้านี้">
+          <span class="k"></span>Process</span>
+        <label class="tog" id="togA1" style="--tone:var(--t-auto1)">
+          <input type="checkbox" id="a1Chk" /><span class="k"></span>Automation 1</label>
+        <label class="tog" id="togEol" style="--tone:var(--t-eol)">
+          <input type="checkbox" id="eolChk" /><span class="k"></span>EOL</label>
+      </div>
+    </div>
+
+    <div class="fgrp">
+      <span class="flab">เกณฑ์ “ถือว่าหยุด”</span>
+      <div class="frow">
+        <span class="stopsel">Process
+          <select id="stopSel">
+            <option value="60" selected>1 นาที</option>
+            <option value="120">2 นาที</option>
+            <option value="180">3 นาที</option>
+            <option value="300">5 นาที</option>
+            <option value="600">10 นาที</option>
+            <option value="1800">30 นาที</option>
+          </select></span>
+        <span class="stopsel">Auto 1
+          <select id="stopA1" disabled title="ICT ทดสอบทีละถาด รอบปกติจึงนานกว่าสายอื่นมาก — “อัตโนมัติ” จะคิดเกณฑ์จากจังหวะจริงของเครื่องให้">
+            <option value="" selected>อัตโนมัติ</option>
+            <option value="300">5 นาที</option>
+            <option value="600">10 นาที</option>
+            <option value="1200">20 นาที</option>
+            <option value="1800">30 นาที</option>
+          </select></span>
+        <span class="stopsel">EOL
+          <select id="stopEol" disabled>
+            <option value="60">1 นาที</option>
+            <option value="180" selected>3 นาที</option>
+            <option value="300">5 นาที</option>
+            <option value="600">10 นาที</option>
+            <option value="1800">30 นาที</option>
+          </select></span>
+      </div>
+    </div>
+
+    <div class="fgrp grow">
+      <span class="flab">เจาะสถานี (Process)</span>
+      <div class="frow">
+        <select id="stSel"><option value="">ทั้งหมด</option></select>
+        <button class="btn" id="goBtn">แสดง</button>
+      </div>
+    </div>
+
+    <div class="fgrp">
+      <span class="flab">เทียบสองช่วง</span>
+      <div class="frow">
+        <label class="tog" id="togCmp" style="--tone:var(--accent)">
+          <input type="checkbox" id="cmpChk" /><span class="k"></span>เทียบก่อน/หลัง</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- แถบนี้โผล่เฉพาะตอนเปิดโหมดเทียบ — ช่วงบนสุด (ช่วงวันที่) กลายเป็น "ช่วง B" -->
+  <div class="cmpbox" id="cmpBox">
+    <div class="fgrp">
+      <span class="flab"><span class="cmp-ab cmp-a">A</span> ก่อนเปลี่ยน</span>
+      <div class="frow">
+        <input type="date" id="aFrom" />
+        <span class="dash">–</span>
+        <input type="date" id="aTo" />
+      </div>
+    </div>
+    <div class="fgrp">
+      <span class="flab"><span class="cmp-ab cmp-b">B</span> หลังเปลี่ยน</span>
+      <div class="frow">
+        <input type="date" id="bFrom" />
+        <span class="dash">–</span>
+        <input type="date" id="bTo" />
+      </div>
+    </div>
+    <div class="fgrp">
+      <span class="flab">แบ่งอัตโนมัติ</span>
+      <div class="frow">
+        <input type="date" id="splitAt" title="วันที่ลงมือเปลี่ยน — วันนี้จะถูกนับเป็นวันแรกของช่วง B" />
+        <button class="btn ghost" id="splitBtn">แบ่งตรงนี้</button>
+      </div>
+    </div>
+    <div class="cmp-note">
+      ใส่วันที่ลงมือปรับปรุงเครื่อง (เช่น วันเปลี่ยนกาว) แล้วกด <b>แบ่งตรงนี้</b> —
+      ระบบตัดช่วงก่อน/หลังให้ยาวเท่ากันโดยอัตโนมัติ<br>
+      สองช่วงมักมีจำนวนวันทำงานไม่เท่ากัน จึงต้องอ่านที่ <b>ชิ้น/วัน</b> ไม่ใช่ยอดชิ้นรวม
+    </div>
+  </div>
+
+  <details class="helpbox">
+    <summary>อ่านค่ายังไง · เกณฑ์ “ถือว่าหยุด” · การนับชิ้น · การแยกกลุ่ม</summary>
+    <div class="helpbody">
+    <b>อ่านค่ายังไง</b> — Availability กับ Performance คำนวณจาก <b>เวลาจริงที่เครื่องทำแต่ละชิ้น</b> จึงแม่นยำ
+    ส่วน <b>Quality ขึ้น “–” เป็นเรื่องปกติ</b> เพราะ log ของหลายสถานี (เช่น DISPENSING, AOI, UV, CLEAN)
+    บันทึกแค่ว่า “ทำเสร็จ 1 ชิ้น” ไม่ได้บันทึกผลดี/เสีย → ดูของเสียได้จากหน้า Traceability แทน
+    <br><b>เกณฑ์ “ถือว่าหยุด”</b> ปรับได้ทุกเมื่อ เพราะระบบเก็บช่วงห่างดิบทุกช่วงที่เกิน 1 นาทีไว้
+    <br><b>เรื่องการนับชิ้น</b> — ชิ้นงาน 1 ชิ้นเดินผ่านหลายสถานี ตัวเลข “ชิ้น” ในตารางจึงเป็น
+    <b>จำนวนที่สถานีนั้นทำ</b> ไม่ใช่ชิ้นงานคนละชิ้น เอามาบวกกันข้ามสถานีไม่ได้
+    <br><b>แยกกลุ่มตามแหล่ง</b> — <b>Process</b> คือ 9 สถานีจาก Automation2 ที่อยู่บนสายพานเดียวกัน
+    (cycle ~24 วินาที หยุดพร้อมกัน) · <b>EOL</b> เป็นเครื่องแยกอิสระ เดินคนละจังหวะ
+    · <b>Automation 1</b> (ICT/FCT) อ่านจาก log ดิบบนเครื่องแบ็กอัพโดยตรงเหมือนสายอื่น (ตั้งแต่ 14 ต.ค. 2026 เว็บไม่อ่านฐานข้อมูลของ V7)
+    ทั้งสามสายจึงใช้เกณฑ์ “ถือว่าหยุด” คนละค่า · <b>COMMU ไม่รวมในหน้านี้</b> เพราะเดินเป็นชุด ๆ
+    ไม่ต่อเนื่อง เกณฑ์เวลาจึงใช้ไม่ตรง
+    </div>
+  </details>
+
+  <div id="content"></div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => (n == null ? "–" : Number(n).toLocaleString("th-TH"));
+// วินาที -> HH:MM:SS (ชั่วโมงไม่จำกัด 24 เช่น 13:07:00)
+const hms = (sec) => {
+  if (sec == null) return "–";
+  const s = Math.max(0, Math.round(sec));
+  const p = (n) => String(n).padStart(2, "0");
+  return `${p(Math.floor(s / 3600))}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}`;
+};
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g,
+  (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+// ชื่อสถานีในฐานข้อมูลใช้ _ คั่น (HEAT_STAKING) แต่แสดงผลเป็นช่องว่างจะอ่านง่ายกว่า
+const stName = (s) => esc(String(s == null ? "" : s).replace(/_/g, " "));
+// เกณฑ์เป็นวินาที -> ข้อความสั้นที่คนอ่านรู้เรื่อง
+const mins = (sec) => (sec >= 60 ? Math.round(sec / 60) + " นาที" : Math.round(sec) + " วิ");
+const median = (arr) => {
+  const a = arr.filter((x) => x != null).sort((x, y) => x - y);
+  return a.length ? a[Math.floor(a.length / 2)] : null;
+};
+// token เดียวกับหน้าอื่นในระบบ (หน้า OEE เก็บไว้ตอน login)
+let authToken = sessionStorage.getItem("dcm_token") || "";
+function authHeaders(extra) {
+  return Object.assign({}, extra || {}, authToken ? { "x-auth-token": authToken } : {});
+}
+async function api(u) {
+  try { return await (await fetch(u, { headers: authHeaders() })).json(); }
+  catch (e) { return { ok: false, error: "เชื่อมต่อไม่ได้" }; }
+}
+let CAN_EDIT = false;
+function cls(v, good, warn) {
+  if (v == null) return "muted";
+  return v >= good ? "good" : (v >= warn ? "warn" : "bad");
+}
+function pctBar(v, good, warn) {
+  if (v == null) return '<span class="muted">–</span>';
+  const c = cls(v, good, warn);
+  const col = c === "good" ? "var(--green)" : c === "warn" ? "var(--amber)" : "var(--red)";
+  return `<span class="mono ${c}">${v.toFixed(1)}%</span>
+          <span class="bar"><i style="width:${Math.min(100, v)}%;background:${col}"></i></span>`;
+}
+
+// ── สายผลิตที่หน้านี้แสดงได้ ──────────────────────────────────
+//   Process/EOL มาจาก db/machine_logs.db (เว็บดูด log เอง — machine_logs.js) ส่วน Automation 1 อ่าน log ดิบเอง (auto1_logs.js)
+const SECTIONS = [
+  { g: "PROCESS", key: "process", title: "Process — Automation 2",
+    sub: "9 สถานีบนสายพานเดียวกัน · cycle ~24 วินาที", tone: "var(--t-process)",
+    on: () => true, wait: "กำลังคำนวณ…" },
+  { g: "AUTO1", key: "auto1", title: "Automation 1",
+    sub: "ICT + FCT · อ่านจาก log ดิบบนเครื่องแบ็กอัพ", tone: "var(--t-auto1)",
+    on: () => $("a1Chk").checked, wait: "กำลังอ่าน log จากเครือข่าย…" },
+  { g: "EOL", key: "eol", title: "EOL",
+    sub: "เครื่องแยกอิสระ เดินคนละจังหวะกับสายพาน", tone: "var(--t-eol)",
+    on: () => $("eolChk").checked, wait: "กำลังคำนวณ…" },
+];
+
+// range = {from,to} ถ้าไม่ส่ง ใช้ช่วงวันที่บนแถบตัวกรอง (โหมดเทียบส่งช่วง A/B เข้ามาเอง)
+function qs(group, range) {
+  const g = group || "PROCESS";
+  // AUTO1 ปล่อยว่างได้ = ให้เซิร์ฟเวอร์เลือกเกณฑ์ "ถือว่าหยุด" จากจังหวะจริงของสถานี
+  // (ICT เดินทีละถาด ~6 นาที ถ้าใช้เกณฑ์ของ Automation2 การเดินปกติจะถูกนับเป็นหยุด)
+  const stop = g === "EOL" ? $("stopEol").value
+             : g === "AUTO1" ? $("stopA1").value
+             : $("stopSel").value;
+  const st = (g === "EOL" || g === "AUTO1") ? "" : $("stSel").value;
+  const r = range || { from: $("dFrom").value, to: $("dTo").value };
+  return `from=${r.from}&to=${r.to}` +
+         `&group=${g}&station=${encodeURIComponent(st)}&stop=${stop}`;
+}
+
+/* ── โหมดเทียบช่วง ────────────────────────────────────────────
+   ยิง /api/station/oee เดิมสองครั้ง (ช่วง A, ช่วง B) แล้วเอามาวางเทียบกัน
+   ไม่มี endpoint ใหม่ ไม่มีการคำนวณซ้ำที่ฝั่ง server */
+const cmpOn = () => $("cmpChk").checked;
+const rangeA = () => ({ from: $("aFrom").value, to: $("aTo").value });
+const rangeB = () => ({ from: $("bFrom").value, to: $("bTo").value });
+
+// ตัดช่วงก่อน/หลังให้ยาวเท่ากัน โดยยึด "วันที่ลงมือเปลี่ยน" เป็นวันแรกของช่วง B
+//   B = วันที่แบ่ง .. วันล่าสุดที่มีข้อมูล
+//   A = ช่วงยาวเท่ากันที่จบก่อนวันที่แบ่ง 1 วัน
+// ให้ยาวเท่ากันเพราะช่วงสั้นกับช่วงยาวเจอวันหยุด/วันซ่อมไม่เท่ากัน เทียบแล้วเอียง
+function applySplit() {
+  const at = $("splitAt").value;
+  if (!at) { toast("เลือกวันที่ลงมือเปลี่ยนก่อน"); return; }
+  const last = $("dTo").value || MAXDAY;
+  const day = 86400000;
+  const d = (s) => new Date(s + "T00:00:00Z").getTime();
+  const iso = (t) => new Date(t).toISOString().slice(0, 10);
+  if (d(at) > d(last)) { toast("วันที่แบ่งอยู่หลังวันล่าสุดที่มีข้อมูล"); return; }
+  const span = Math.round((d(last) - d(at)) / day) + 1;   // จำนวนวันของช่วง B
+  $("bFrom").value = at;
+  $("bTo").value = last;
+  $("aTo").value = iso(d(at) - day);
+  $("aFrom").value = iso(d(at) - span * day);
+  load();
+}
+
+let MAXDAY = "";
+async function boot() {
+  // เช็คว่า login แล้วหรือยัง — ถ้ายัง ระบุสาเหตุไม่ได้ (ดูได้อย่างเดียว)
+  if (authToken) {
+    const me = await api("/api/auth/me");
+    const role = me && me.user && me.user.role;
+    CAN_EDIT = role === "member" || role === "leader" || role === "admin";
+  }
+  if (!CAN_EDIT) {
+    const w = document.createElement("div");
+    w.className = "note";
+    w.style.cssText = "background:rgba(88,166,255,.08);border-color:rgba(88,166,255,.3)";
+    w.innerHTML = 'ℹ️ <b style="color:var(--accent)">โหมดดูอย่างเดียว</b> — ' +
+      'ระบุสาเหตุการหยุดไม่ได้จนกว่าจะเข้าสู่ระบบ ' +
+      '<a href="oee.html" style="color:var(--accent)">เข้าสู่ระบบที่หน้า OEE</a> แล้วกลับมาหน้านี้';
+    document.querySelector(".wrap").insertBefore(w, document.getElementById("content"));
+  }
+  const L = await api("/api/station/list");
+  if (!L || !L.ok || !L.stations || !L.stations.length) {
+    $("content").innerHTML = `<div class="empty">ยังไม่มีข้อมูล log เครื่องในฐานข้อมูล<br><br>
+      <span style="font-size:12px">เว็บดูด log จากเครื่องแบ็กอัพเองทุก ~10 นาที — เพิ่งเปิด server ใหม่ รอสักครู่แล้วกดรีเฟรช<br>
+      (ถ้านานแล้วยังว่าง = เข้าโฟลเดอร์ Backup_Automation บน \200.100.100.18 ไม่ได้)</span></div>`;
+    return;
+  }
+  MAXDAY = L.maxDay;
+  const seen = new Set();
+  L.stations.filter((s) => s.group === "PROCESS").forEach((s) => seen.add(s.station));
+  $("stSel").innerHTML = '<option value="">ทั้งหมด</option>' +
+    [...seen].sort().map((s) => `<option value="${esc(s)}">${stName(s)}</option>`).join("");
+  $("dTo").value = L.maxDay;
+  $("dFrom").value = L.maxDay;
+  load();
+}
+
+// จัดแผงให้ตรงกับสายที่เปิดอยู่ — คืนรายชื่อสายที่ "เพิ่งสร้างใหม่" (ยังไม่มีข้อมูล)
+//   แผงของสายที่เปิดค้างไว้ใช้ DOM เดิมต่อ ไม่สร้างใหม่ ข้อมูลเดิมจึงไม่หาย
+function syncPanels() {
+  const wrap = $("content");
+  const active = SECTIONS.filter((s) => s.on());
+  const fresh = [];
+  // เอาแผงของสายที่ปิดไปออก
+  [...wrap.children].forEach((el) => {
+    if (!active.some((s) => "sec-" + s.key === el.id)) el.remove();
+  });
+  // แทรกแผงที่ยังไม่มี และคงลำดับ Process → Automation 1 → EOL เสมอ
+  // ไม่ว่าผู้ใช้จะติ๊กเปิดสายไหนก่อน
+  active.forEach((s, i) => {
+    let el = $("sec-" + s.key);
+    if (!el) {
+      el = document.createElement("section");
+      el.className = "panel";
+      el.id = "sec-" + s.key;
+      el.style.setProperty("--tone", s.tone);
+      el.innerHTML = `
+        <header class="panel-h">
+          <span class="k"></span>
+          <div><h2>${esc(s.title)}</h2><small>${esc(s.sub)}</small></div>
+          <span class="sp"></span>
+          <span class="pstat" id="stat-${s.key}">${esc(s.wait)}</span>
+        </header>
+        <div class="panel-b" id="body-${s.key}"><div class="skel"></div></div>`;
+      fresh.push(s.key);
+    }
+    if (wrap.children[i] !== el) wrap.insertBefore(el, wrap.children[i] || null);
+  });
+  return fresh;
+}
+
+// keys = สายที่ต้องดึงข้อมูลใหม่ ("process"/"auto1"/"eol") ไม่ส่ง = ทุกสายที่เปิดอยู่
+//   ตัวกรองที่ใช้ร่วมกัน (ช่วงวันที่, เจาะสถานี) ต้องโหลดใหม่หมด
+//   แต่เกณฑ์ "ถือว่าหยุด" กับการติ๊กเปิด/ปิดสาย กระทบแค่สายเดียว
+//   เดิมเรียกโหลดใหม่ทั้งหน้าทุกครั้ง ติ๊กเปิด Automation 1 ทีเดียวก็ไปดึง Process
+//   ซ้ำอีก 4 request ทั้งที่ไม่มีอะไรเปลี่ยน (downtime ของ Process ต้องสแกน DB 7 GB)
+async function load(keys) {
+  const fresh = syncPanels();
+  const need = SECTIONS.filter((s) => s.on())
+    .filter((s) => !keys || keys.includes(s.key) || fresh.includes(s.key));
+  await Promise.all(need.map((s) => fillSection(s, fresh.includes(s.key))));
+}
+
+// นับรอบแยกรายสาย — แผงหนึ่งทิ้งได้เฉพาะผลของตัวเองที่ค้างมา
+// ถ้าใช้ตัวนับรวมตัวเดียว การโหลดสายหนึ่งจะไปล้มผลของอีกสายที่ยังบินอยู่
+const RUN = {};
+/* Automation 1: server อ่านแคชแล้วสแกน log ดิบ "เบื้องหลัง" (25 ก.ย. 2026 — เดิมสแกนใน thread หลัก ทั้ง server ค้าง)
+   ได้ oee.scanning=true = ตัวเลขยังไม่ครบ -> ขึ้นป้าย แล้วถามใหม่เองทุก 10 วิ จนสแกนครบ
+   ใช้ตัวนับ RUN เดียวกัน: ผู้ใช้เปลี่ยนตัวกรองระหว่างรอ = รอบเก่าเลิกเอง */
+const A1_POLL_MS = 10000;
+const SCAN_MSG = "⏳ กำลังอ่าน log จากเครื่องแบ็กอัพ — ตัวเลขยังไม่ครบ ขึ้นเองเมื่อเสร็จ (ประมาณวันละ 30 วินาที)";
+function a1Poll(sec, my) {
+  setTimeout(() => { if (my === RUN[sec.key] && sec.on()) fillSection(sec, false); }, A1_POLL_MS);
+}
+async function fillSection(sec, isFresh) {
+  const my = (RUN[sec.key] = (RUN[sec.key] || 0) + 1);
+  const body0 = $("body-" + sec.key), stat0 = $("stat-" + sec.key);
+  if (stat0) stat0.textContent = sec.wait;
+  // แผงที่มีข้อมูลเดิมอยู่ให้หรี่ไว้ ส่วนแผงที่เพิ่งเปิดยังเป็นโครงร่างอยู่แล้ว
+  if (body0 && !isFresh) body0.classList.add("busy");
+  // โหมดเทียบ: ดึงแค่ OEE ของสองช่วง (downtime/trend/pareto เป็นของช่วงเดียว เอามาเทียบไม่ได้)
+  if (cmpOn()) {
+    const [a, b] = await Promise.all([
+      api("/api/station/oee?" + qs(sec.g, rangeA())),
+      api("/api/station/oee?" + qs(sec.g, rangeB())),
+    ]);
+    if (my !== RUN[sec.key]) return;
+    const bodyC = $("body-" + sec.key), statC = $("stat-" + sec.key);
+    if (!bodyC || !statC) return;
+    bodyC.classList.remove("busy");
+    const bad = [a, b].find((x) => !x || !x.ok);
+    if (bad) {
+      statC.innerHTML = '<span class="bad">โหลดไม่สำเร็จ</span>';
+      bodyC.innerHTML = `<div class="empty">${esc((bad && bad.error) || "โหลดไม่สำเร็จ")}</div>`;
+      return;
+    }
+    const merged = mergeCompare(a.rows || [], b.rows || []);
+    const scanC = !!(a.scanning || b.scanning);
+    if (scanC) a1Poll(sec, my);
+    if (!merged.length) {
+      statC.textContent = "";
+      bodyC.innerHTML = `<div class="empty">${scanC ? esc(SCAN_MSG) : "ไม่มีข้อมูลในช่วงที่เลือก"}</div>`;
+      return;
+    }
+    statC.innerHTML = `<b>${merged.length}</b> สถานี · เทียบ 2 ช่วง` + (scanC ? ` <span class="muted">· ${esc(SCAN_MSG)}</span>` : "");
+    bodyC.innerHTML = compareHtml(merged);
+    return;
+  }
+
+  const [o, d, t, rs] = await Promise.all([
+    api("/api/station/oee?" + qs(sec.g)),
+    api("/api/station/downtime?" + qs(sec.g)),
+    api("/api/station/trend?" + qs(sec.g)),
+    api("/api/station/reason-summary?" + qs(sec.g)),
+  ]);
+  if (my !== RUN[sec.key]) return;           // ผู้ใช้เปลี่ยนตัวกรองระหว่างรอ — ทิ้งผลเก่า
+  const body = $("body-" + sec.key), stat = $("stat-" + sec.key);
+  if (!body || !stat) return;
+  body.classList.remove("busy");
+  if (!o || !o.ok) {
+    stat.innerHTML = '<span class="bad">โหลดไม่สำเร็จ</span>';
+    body.innerHTML = `<div class="empty">${esc((o && o.error) || "โหลดไม่สำเร็จ")}</div>`;
+    return;
+  }
+  const rows = o.rows || [];
+  if (o.scanning) a1Poll(sec, my);
+  if (!rows.length) {
+    stat.textContent = "";
+    body.innerHTML = `<div class="empty">${o.scanning ? esc(SCAN_MSG) : "ไม่มีข้อมูลในช่วงที่เลือก"}</div>`;
+    return;
+  }
+  // เกณฑ์ที่ใช้จริง — AUTO1 เลือกอัตโนมัติ ต้องบอกด้วยว่าได้เท่าไรและมาจากไหน
+  const auto = sec.g === "AUTO1" && !$("stopA1").value;
+  stat.innerHTML = `<b>${rows.length}</b> สถานี · เกณฑ์หยุด <b>${esc(mins(o.stopSec))}</b>` +
+    (auto ? ' <span class="muted">(อัตโนมัติ จากจังหวะเครื่อง)</span>' : "") +
+    (o.scanning ? ` <span class="muted">· ${esc(SCAN_MSG)}</span>` : "");
+  REASONS = (d && d.reasons) || REASONS;   // roundsHtml ต้องใช้ก่อน downHtml จะเซ็ตให้
+  body.innerHTML = cardsHtml(rows) + tableHtml(rows) + trendHtml(t)
+                 + paretoHtml(rs) + roundsHtml(sec) + downHtml(d);
+  loadRounds(sec);   // ตารางชิ้นงานต่อ 1 ถัง — ยิงทีหลัง ไม่ให้ถ่วงแผงหลัก
+}
+
+/* รวมผลสองช่วงเข้าด้วยกัน โดยจับคู่ที่ สถานี+เครื่อง
+   สถานีที่มีอยู่แค่ช่วงเดียว (เช่น เพิ่งติดตั้ง) ก็ยังแสดง แต่อีกฝั่งเป็นค่าว่าง */
+function mergeCompare(aRows, bRows) {
+  const key = (r) => r.station + "|" + (r.machine || "");
+  const map = new Map();
+  aRows.forEach((r) => map.set(key(r), { station: r.station, machine: r.machine, a: r, b: null }));
+  bRows.forEach((r) => {
+    const k = key(r);
+    if (map.has(k)) map.get(k).b = r;
+    else map.set(k, { station: r.station, machine: r.machine, a: null, b: r });
+  });
+  return [...map.values()];
+}
+
+// ชิ้นต่อวันที่มีการผลิตจริง (days = จำนวนวันที่มีข้อมูล ไม่ใช่จำนวนวันในปฏิทิน)
+//   ใช้ days เพราะวันหยุด/วันที่สายไม่เดิน ไม่ควรถูกนับเป็นตัวหาร
+const perDay = (r) => (r && r.days ? r.pcs / r.days : null);
+
+// ส่วนต่างเป็น % — ขึ้น/ลงเทียบกับช่วง A
+//   invert = ค่าที่ "น้อยกว่าดีกว่า" (เวลาหยุด, cycle time)
+function deltaCell(av, bv, invert, digits) {
+  if (av == null || bv == null || !av) return '<span class="delta flat">–</span>';
+  const pct = ((bv - av) / av) * 100;
+  const better = invert ? pct < 0 : pct > 0;
+  const cl = Math.abs(pct) < 1 ? "flat" : (better ? "up" : "down");
+  const sign = pct > 0 ? "+" : "";
+  return `<span class="delta ${cl}">${sign}${pct.toFixed(digits == null ? 1 : digits)}%</span>`;
+}
+
+function compareHtml(rows) {
+  const num = (v, d) => (v == null ? '<span class="muted">–</span>'
+    : `<span class="mono">${Number(v).toLocaleString("th-TH", { maximumFractionDigits: d == null ? 0 : d })}</span>`);
+  // ผลผลิตของสาย = สถานีที่ผลิตได้มากที่สุด (1 ชิ้นเดินผ่านหลายสถานี ห้ามบวกกัน)
+  // ต้องคิด "ชิ้น/วัน" ของแต่ละสถานีให้จบก่อน แล้วค่อยหยิบตัวสูงสุด
+  // ถ้าหยิบ pcs สูงสุดกับ days สูงสุดมาหารกัน สองค่านั้นอาจมาจากคนละสถานี แล้วอัตราที่ได้จะเพี้ยน
+  const best = (side) => rows.reduce((b, r) => {
+    const x = r[side];
+    if (!x || !x.days || !x.pcs) return b;
+    return (!b || x.pcs / x.days > b.pcs / b.days) ? x : b;
+  }, null);
+  const bA = best("a"), bB = best("b");
+  const lineA = bA ? bA.pcs : 0, lineB = bB ? bB.pcs : 0;
+  const dayA = bA ? bA.days : 0, dayB = bB ? bB.days : 0;
+  const rateA = dayA ? lineA / dayA : null, rateB = dayB ? lineB / dayB : null;
+
+  const head = `<div class="cards">
+    <div class="card"><div class="n mono">${fmt(Math.round(rateA || 0))}</div>
+      <div class="l"><span class="cmp-ab cmp-a">A</span> ชิ้น/วัน</div>
+      <div class="x">${fmt(lineA)} ชิ้น ใน ${dayA} วันที่เดินสาย</div></div>
+    <div class="card lead"><div class="n mono">${fmt(Math.round(rateB || 0))}</div>
+      <div class="l"><span class="cmp-ab cmp-b">B</span> ชิ้น/วัน</div>
+      <div class="x">${fmt(lineB)} ชิ้น ใน ${dayB} วันที่เดินสาย</div></div>
+    <div class="card"><div class="n">${deltaCell(rateA, rateB, false)}</div>
+      <div class="l">ผลผลิตต่อวัน</div>
+      <div class="x">B เทียบกับ A</div></div>
+  </div>`;
+
+  const body = rows.map((r) => {
+    const pa = perDay(r.a), pb = perDay(r.b);
+    return `<tr>
+      <td><b>${stName(r.station)}</b>${r.machine ? ` <span class="muted">${esc(r.machine)}</span>` : ""}</td>
+      <td>${num(r.a && r.a.pcs)}<span class="cmp-sub">${r.a ? r.a.days + " วัน" : "ไม่มีข้อมูล"}</span></td>
+      <td class="cmp-hb">${num(r.b && r.b.pcs)}<span class="cmp-sub">${r.b ? r.b.days + " วัน" : "ไม่มีข้อมูล"}</span></td>
+      <td>${num(pa)}</td>
+      <td class="cmp-hb">${num(pb)}</td>
+      <td>${deltaCell(pa, pb, false)}</td>
+      <td>${num(r.a && r.a.cycleSec, 1)}</td>
+      <td class="cmp-hb">${num(r.b && r.b.cycleSec, 1)}</td>
+      <td>${deltaCell(r.a && r.a.cycleSec, r.b && r.b.cycleSec, true)}</td>
+      <td>${num(r.a && r.a.days ? r.a.downMinutes / r.a.days : null)}</td>
+      <td class="cmp-hb">${num(r.b && r.b.days ? r.b.downMinutes / r.b.days : null)}</td>
+      <td>${deltaCell(r.a && r.a.days ? r.a.downMinutes / r.a.days : null,
+                      r.b && r.b.days ? r.b.downMinutes / r.b.days : null, true)}</td>
+      <td>${num(r.a && r.a.availability, 1)}</td>
+      <td class="cmp-hb">${num(r.b && r.b.availability, 1)}</td>
+    </tr>`;
+  }).join("");
+
+  return head + `<h3>เทียบรายสถานี — ช่วง A (ก่อน) กับ ช่วง B (หลัง)</h3>
+    <div class="tblwrap"><table>
+    <thead><tr>
+      <th>สถานี</th>
+      <th>ชิ้น A</th><th class="cmp-hb">ชิ้น B</th>
+      <th>ชิ้น/วัน A</th><th class="cmp-hb">ชิ้น/วัน B</th><th>ต่าง</th>
+      <th>cycle A</th><th class="cmp-hb">cycle B</th><th>ต่าง</th>
+      <th>หยุด/วัน A</th><th class="cmp-hb">หยุด/วัน B</th><th>ต่าง</th>
+      <th>Avail A</th><th class="cmp-hb">Avail B</th>
+    </tr></thead><tbody>${body}</tbody></table></div>
+    <p class="muted" style="font-size:11.5px;line-height:1.75;margin:10px 2px 0">
+      <b>ชิ้น/วัน</b> คือตัวที่ใช้ตัดสิน — ยอดชิ้นรวมเทียบกันตรง ๆ ไม่ได้ถ้าสองช่วงมีจำนวนวันเดินสายไม่เท่ากัน ·
+      หารด้วย <b>วันที่มีข้อมูลจริง</b> (วันหยุดไม่ถูกนับ) ·
+      <b>cycle</b> กับ <b>หยุด/วัน</b> น้อยลง = ดีขึ้น (แสดงเป็นสีเขียว) ·
+      ตัวเลขนี้บอกว่า "ต่างกันเท่าไร" ไม่ได้บอกว่า "เพราะการปรับปรุงนั้น" —
+      ต้องดูควบคู่กับแผนการผลิตและ Revision Log ของช่วงนั้นด้วย
+    </p>`;
+}
+
+function cardsHtml(rows) {
+  //   ชิ้นงาน 1 ชิ้นเดินผ่านหลายสถานี -> ห้ามเอา pcs ของทุกสถานีมาบวกกัน
+  //   (จะนับซ้ำ เช่น ผลิตจริง 1,875 แต่บวกกันได้ 19,527)
+  //   ผลผลิตจริงของสาย = ค่าสูงสุดของสถานีใดสถานีหนึ่ง
+  const passes = rows.reduce((a, r) => a + r.pcs, 0);            // ครั้งที่ผ่านสถานี
+  const lineOut = rows.reduce((a, r) => Math.max(a, r.pcs), 0);  // ผลผลิตจริง
+  const down = rows.reduce((a, r) => a + (r.downSeconds || 0), 0);
+  const stops = rows.reduce((a, r) => a + r.stops, 0);
+  const ng = rows.reduce((a, r) => a + (r.ng || 0), 0);
+  // ใช้มัธยฐาน ไม่ใช่ค่าเฉลี่ย — กันสถานีที่เดินไม่ต่อเนื่องดึงค่าทั้งสายลง
+  const medA = median(rows.map((r) => r.availability)) || 0;
+  const medP = median(rows.map((r) => r.performance));
+  return `<div class="cards">
+    <div class="card lead"><div class="n mono ${cls(medA, 90, 75)}">${medA.toFixed(1)}%</div>
+      <div class="l">Availability</div><div class="x">มัธยฐานของทุกสถานี</div></div>
+    <div class="card"><div class="n mono ${cls(medP, 85, 65)}">${medP == null ? "–" : medP.toFixed(1) + "%"}</div>
+      <div class="l">Performance</div><div class="x">มัธยฐานของทุกสถานี</div></div>
+    <div class="card"><div class="n mono">${fmt(lineOut)}</div>
+      <div class="l">ชิ้นงานผลิต</div>
+      <div class="x" title="ผลบวกทุกสถานี — 1 ชิ้นที่ผ่าน 9 สถานีนับเป็น 9">ผ่านสถานีรวม ${fmt(passes)} ครั้ง</div></div>
+    <div class="card"><div class="n mono">${hms(down)}</div>
+      <div class="l">เวลาหยุดรวม</div><div class="x">${fmt(stops)} ครั้ง</div></div>
+    <div class="card"><div class="n mono ${ng ? "bad" : "muted"}">${fmt(ng)}</div>
+      <div class="l">ของเสีย (NG)</div>
+      <div class="x">${ng ? "เฉพาะสถานีที่บันทึกผลได้" : "สถานีเหล่านี้ไม่บันทึกผลดี/เสีย"}</div></div>
+  </div>`;
+}
+
+function tableHtml(rows) {
+  return `<h3>OEE ต่อสถานี</h3><div class="tblwrap"><table>
+    <thead><tr>
+      <th>สถานี</th><th>เครื่อง</th><th>ชิ้น</th><th>cycle</th>
+      <th>เดิน</th><th>หยุด</th><th>ครั้ง</th>
+      <th>Availability</th><th>Performance</th><th>Quality</th>
+    </tr></thead><tbody>
+    ${rows.map((r) => `<tr>
+      <td><b>${stName(r.station)}</b></td>
+      <td class="muted">${esc(r.machine || "–")}</td>
+      <td class="mono">${fmt(r.pcs)}</td>
+      <td class="mono muted">${r.cycleSec}s</td>
+      <td class="mono">${hms(r.runSeconds)}</td>
+      <td class="mono ${r.downMinutes > 120 ? "bad" : ""}">${hms(r.downSeconds)}</td>
+      <td class="mono">${fmt(r.stops)}</td>
+      <td>${pctBar(r.availability, 90, 75)}</td>
+      <td>${pctBar(r.performance, 85, 65)}</td>
+      <td>${r.quality == null ? '<span class="muted">–</span>' : pctBar(r.quality, 99, 95)}</td>
+    </tr>`).join("")}
+    </tbody></table></div>`;
+}
+
+function trendHtml(t) {
+  const tr = (t && t.rows) || [];
+  if (tr.length < 2) return "";
+  const mp = Math.max(...tr.map((x) => x.pcs), 1);
+  const md = Math.max(...tr.map((x) => x.downMinutes), 1);
+  return `<h3>แนวโน้มรายวัน</h3>
+    <div class="trendbox">
+      <div class="tkey">
+        <span><i style="background:var(--tone,var(--accent))"></i>ครั้งที่ผ่านสถานี
+          <span class="muted">— สูงสุด ${fmt(mp)} ครั้ง/วัน</span></span>
+        <span><i style="background:var(--red)"></i>เวลาหยุด
+          <span class="muted">— สูงสุด ${fmt(md)} นาที/วัน</span></span>
+        <span class="muted">รวมทุกสถานีในสายนี้ ไม่ใช่จำนวนชิ้นที่ผลิต</span>
+      </div>
+      <div class="trend">${tr.map((x) => `<div class="col" title="${esc(x.day)}
+ผ่านสถานี ${fmt(x.pcs)} ครั้ง · หยุด ${hms(x.downSeconds)} (${x.stops} ครั้ง)">
+        <div class="up" style="height:${(x.pcs / mp) * 62}px"></div>
+        <div class="dn" style="height:${(x.downMinutes / md) * 34}px"></div>
+      </div>`).join("")}</div>
+      <div class="tlbs">${tr.map((x) => `<span class="lb">${esc(x.day.slice(5))}</span>`).join("")}</div>
+    </div>`;
+}
+
+function paretoHtml(rs) {
+  if (!rs || !rs.ok || !(rs.rows || []).length) return "";
+  const mx = Math.max(...rs.rows.map((r) => r.seconds), 1);
+  const tot = rs.rows.reduce((a, r) => a + r.seconds, 0);
+  return `<h3>เวลาหยุดแยกตามสาเหตุ</h3><div class="pareto">
+    ${rs.rows.map((r) => `<div class="prow">
+      <span class="nm" title="${esc(r.name)}">${esc(r.name)}${r.planned ? ' <span class="muted">(ตามแผน)</span>' : ""}</span>
+      <span class="track"><i style="width:${(r.seconds / mx) * 100}%;background:${esc(r.color)}"></i></span>
+      <span class="val">${hms(r.seconds)} · ${r.count} ครั้ง</span>
+    </div>`).join("")}
+    <div class="prow" style="border-top:1px solid var(--border);padding-top:8px;margin-top:4px">
+      <span class="nm"><b>รวม</b></span><span class="track"></span>
+      <span class="val"><b>${hms(tot)}</b></span></div>
+  </div>`;
+}
+
+/* ── ชิ้นงานต่อ 1 รอบวัสดุ ────────────────────────────────────
+   ใช้ช่วงหยุดที่หน้างานติ๊กสาเหตุไว้เป็นหมุดแบ่งรอบ (เหตุผลที่ตั้งธง cycle)
+   เครื่องไม่ได้บอกเองว่าเปลี่ยนกาวตอนไหน ตัวเลขจึงแม่นเท่าที่คนติ๊ก */
+const cycleReasons = () => REASONS.filter((r) => r.cycle);
+// สถานีที่จะดู — ถ้าเจาะสถานีไว้ใช้อันนั้น ไม่งั้นเดาเป็น DISPENSING (สถานีกาว)
+const roundStation = () => $("stSel").value || "DISPENSING";
+
+function roundsHtml(sec) {
+  if (sec.g !== "PROCESS" || !cycleReasons().length) return "";
+  return `<div id="rnd-${sec.key}"></div>`;
+}
+
+async function loadRounds(sec) {
+  const box = $("rnd-" + sec.key);
+  if (!box) return;
+  const cr = cycleReasons();
+  const code = box.dataset.reason || cr[0].code;
+  const st = roundStation();
+  const r = await api(`/api/station/rounds?station=${encodeURIComponent(st)}&reason=${encodeURIComponent(code)}`);
+  const sel = `<select id="rndSel-${sec.key}">${cr.map((x) =>
+    `<option value="${esc(x.code)}"${x.code === code ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select>`;
+  const head = `<div class="rnd-head"><h3 style="margin:0">ชิ้นงานต่อ 1 รอบ — ${stName(st)}</h3>${sel}</div>`;
+
+  if (!r || !r.ok) { box.innerHTML = head + `<div class="rnd-empty">โหลดไม่สำเร็จ</div>`; bindRnd(sec); return; }
+  const rows = r.rows || [];
+  // ยังไม่มีใครติ๊ก -> บอกวิธีทำ ไม่ใช่ขึ้น "ไม่มีข้อมูล" เฉย ๆ
+  if (!rows.length) {
+    box.innerHTML = head + `<div class="rnd-empty">
+      <b>ยังไม่มีการปักหมุด</b> — log ของเครื่องไม่ได้บอกว่าเปลี่ยนกาวตอนไหน ต้องให้หน้างานติ๊กเอง<br>
+      <ol>
+        <li>เลื่อนลงไปที่ตาราง <b>“ช่วงที่เครื่องหยุด”</b> ข้างล่าง</li>
+        <li>หาช่วงที่หยุดเพราะเปลี่ยนกาว แล้วเลือกสาเหตุเป็น <b>เปลี่ยนกาว</b></li>
+        <li>ติ๊กครบ 2 ครั้งขึ้นไป ระบบจะนับชิ้นระหว่างสองครั้งให้เอง</li>
+      </ol></div>`;
+    bindRnd(sec); return;
+  }
+  const avg = r.avgPcs;
+  const card = avg != null ? `<div class="cards"><div class="card lead">
+      <div class="n mono">${fmt(avg)}</div><div class="l">ชิ้น / 1 รอบ (เฉลี่ย)</div>
+      <div class="x">จาก ${r.closed} รอบที่จบแล้ว</div></div></div>` : "";
+  box.innerHTML = head + card + `<div class="tblwrap"><table>
+    <thead><tr><th style="text-align:left">เริ่มรอบ</th><th style="text-align:left">จบรอบ</th>
+      <th>ชิ้น</th><th>ชั่วโมง</th><th>ชิ้น/ชม.</th><th style="text-align:left">หมายเหตุ</th></tr></thead>
+    <tbody>${rows.map((x) => `<tr>
+      <td class="mono" style="text-align:left">${esc(x.from.slice(0, 16))}</td>
+      <td class="mono" style="text-align:left">${x.open
+        ? '<span class="open-tag">กำลังใช้อยู่</span>' : esc(x.to.slice(0, 16))}</td>
+      <td class="mono${x.open ? " muted" : ""}">${fmt(x.pcs)}</td>
+      <td class="mono muted">${x.hours}</td>
+      <td class="mono muted">${x.pcsPerHour == null ? "–" : x.pcsPerHour}</td>
+      <td class="muted" style="text-align:left;font-size:11.5px">${esc(x.note || "")}${
+        x.by ? `<span style="margin-left:6px">· ${esc(x.by)}</span>` : ""}</td>
+    </tr>`).join("")}</tbody></table></div>
+    <p class="muted" style="font-size:11.5px;line-height:1.75;margin:10px 2px 0">
+      1 รอบ = ตั้งแต่ติ๊ก “${esc((cr.find((x) => x.code === code) || {}).name || code)}” ครั้งหนึ่ง ถึงครั้งถัดไป ·
+      รอบล่าสุดยังไม่จบ จึงไม่ถูกเอาไปเฉลี่ย ·
+      ชิ้นงานเก็บเป็นราย<b>ชั่วโมง</b> ชั่วโมงหัวท้ายจึงเฉลี่ยตามสัดส่วนนาที คลาดได้ราว ๆ ไม่ถึงชั่วโมงของงาน ·
+      <b>ตัวเลขนี้แม่นเท่าที่หน้างานติ๊ก</b> — ถ้าลืมติ๊กไปครั้งหนึ่ง รอบนั้นจะกลายเป็นสองถังรวมกัน
+    </p>`;
+  bindRnd(sec);
+}
+
+function bindRnd(sec) {
+  const sel = $("rndSel-" + sec.key), box = $("rnd-" + sec.key);
+  if (sel && box) sel.onchange = () => { box.dataset.reason = sel.value; loadRounds(sec); };
+}
+
+function downHtml(d) {
+  const dr = (d && d.rows) || [];
+  REASONS = (d && d.reasons) || REASONS;
+  if (!dr.length) return "";
+  const nUnset = dr.filter((x) => !x.reason).length;
+  const nGuess = dr.filter((x) => !x.reason && x.guess).length;
+  const opts = (sel) => '<option value="">— เลือกสาเหตุ —</option>' +
+    REASONS.map((r) => `<option value="${esc(r.code)}"${r.code === sel ? " selected" : ""}>${esc(r.name)}</option>`).join("");
+  return `<h3>ช่วงที่เครื่องหยุด — ระบุสาเหตุได้เลย
+      <span class="sub">${dr.length} ช่วง · ยังไม่ระบุ ${nUnset}</span></h3>
+    ${nGuess && CAN_EDIT ? `<div class="savebar">
+      <button class="btn" data-act="acceptall">✓ รับคำเดาทั้งหมด (${nGuess} ช่วง)</button>
+      <span class="muted" style="font-size:12px">ระบบเดาให้จากรูปแบบการหยุด — กดแล้วแก้ทีหลังได้</span>
+    </div>` : ""}
+    <div class="tblwrap"><table>
+    <thead><tr><th title="วันของกะ — หยุดตอนตี 2 นับเป็นงานของเมื่อวาน">วันที่ (กะ)</th><th>สถานี</th><th>เครื่อง</th><th>ตั้งแต่</th><th>ถึง</th>
+      <th>นานเท่าไหร่</th><th style="text-align:left">สาเหตุ</th></tr></thead>
+    <tbody>${dr.slice(0, 200).map((x) => `<tr>
+      <td class="mono">${esc(x.day)}</td>
+      <td><b>${stName(x.station)}</b></td>
+      <td class="muted">${esc(x.machine || "–")}</td>
+      <td class="mono">${esc(x.gap_start.slice(11, 19))}</td>
+      <td class="mono">${esc(x.gap_end.slice(11, 19))}</td>
+      <td class="mono ${x.seconds > 1800 ? "bad" : x.seconds > 600 ? "warn" : ""}">${hms(x.seconds)}</td>
+      <td style="text-align:left">
+        <select class="rsel ${x.reason ? "set" : (x.guess ? "guess" : "")}" ${CAN_EDIT ? "" : "disabled"}
+          data-st="${esc(x.station)}" data-mc="${esc(x.machine || "")}" data-gs="${esc(x.gap_start)}">
+          ${opts(x.reason || x.guess)}
+        </select>
+        ${!x.reason && x.guessWhy ? `<span class="why" title="ระบบเดาให้ ยังไม่ได้บันทึก">เดา: ${esc(x.guessWhy)}</span>` : ""}
+        ${x.by_user ? `<span class="muted" style="font-size:11px;margin-left:6px">โดย ${esc(x.by_user)}</span>` : ""}
+      </td>
+    </tr>`).join("")}</tbody></table></div>`;
+}
+
+// ── บันทึกสาเหตุ ────────────────────────────────────────────────
+let REASONS = [];
+async function saveReason(items) {
+  const r = await fetch("/api/station/reason", {
+    method: "POST", headers: authHeaders({ "Content-Type": "application/json" }),
+    body: JSON.stringify({ items }),
+  }).then((x) => x.json()).catch(() => ({ ok: false, error: "เชื่อมต่อไม่ได้" }));
+  if (!r.ok) {
+    toast("⚠ " + (r.error || "บันทึกไม่สำเร็จ") +
+          (CAN_EDIT ? "" : " — ต้องเข้าสู่ระบบที่หน้า OEE ก่อน"));
+  }
+  return r.ok;
+}
+function toast(msg) {
+  let t = document.getElementById("stToast");
+  if (!t) {
+    t = document.createElement("div"); t.id = "stToast";
+    t.style.cssText = "position:fixed;bottom:24px;left:50%;transform:translateX(-50%);" +
+      "background:var(--card);border:1px solid var(--border2);color:var(--text);" +
+      "padding:10px 18px;border-radius:10px;z-index:99;font-size:13px;box-shadow:0 6px 24px rgba(0,0,0,.5)";
+    document.body.appendChild(t);
+  }
+  t.textContent = msg; t.style.display = "block";
+  clearTimeout(t._h); t._h = setTimeout(() => { t.style.display = "none"; }, 2600);
+}
+
+// เปลี่ยน dropdown -> บันทึกทันที
+document.addEventListener("change", async (e) => {
+  const el = e.target;
+  if (!el.classList || !el.classList.contains("rsel")) return;
+  const ok = await saveReason([{ station: el.dataset.st, machine: el.dataset.mc,
+                                 gap_start: el.dataset.gs, reason: el.value }]);
+  if (ok) {
+    el.classList.remove("guess");
+    el.classList.toggle("set", !!el.value);
+    const why = el.parentElement.querySelector(".why");
+    if (why) why.remove();
+    toast(el.value ? "บันทึกสาเหตุแล้ว" : "ล้างสาเหตุแล้ว");
+    load(panelKeys(el));   // กราฟสาเหตุกับตัวนับ "ยังไม่ระบุ" ของแผงนั้นเปลี่ยน
+  }
+});
+
+// รับคำเดาทั้งหมด — เฉพาะแผงที่กดปุ่ม
+//   ถ้าเปิดหลายสายพร้อมกันแล้วเก็บทั้งหน้า จะไปบันทึกคำเดาของสายอื่นที่ยังไม่ได้ดูด้วย
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest && e.target.closest('[data-act="acceptall"]');
+  if (!b) return;
+  const scope = b.closest(".panel") || document;
+  const items = [...scope.querySelectorAll(".rsel.guess")].map((el) => ({
+    station: el.dataset.st, machine: el.dataset.mc,
+    gap_start: el.dataset.gs, reason: el.value,
+  })).filter((x) => x.reason);
+  if (!items.length) return;
+  b.disabled = true; b.textContent = "กำลังบันทึก…";
+  const ok = await saveReason(items);
+  if (ok) { toast(`บันทึก ${items.length} ช่วงแล้ว`); load(panelKeys(b)); }
+  else { b.disabled = false; }
+});
+
+// ── ตัวกรอง ────────────────────────────────────────────────────
+// หาว่า element ที่ผู้ใช้กดอยู่ในแผงของสายไหน
+const panelKeys = (el) => {
+  const p = el.closest && el.closest(".panel");
+  return p ? [p.id.replace("sec-", "")] : undefined;
+};
+function markRange(btn) {
+  ["todayBtn", "d7Btn", "d30Btn"].forEach((id) => $(id).classList.toggle("on", id === btn));
+}
+function setRange(days, btn) {
+  const to = MAXDAY ? new Date(MAXDAY + "T00:00:00Z") : new Date();
+  const from = new Date(to.getTime() - (days - 1) * 86400000);
+  $("dTo").value = to.toISOString().slice(0, 10);
+  $("dFrom").value = from.toISOString().slice(0, 10);
+  markRange(btn); load();
+}
+$("goBtn").onclick = () => load();
+$("todayBtn").onclick = () => { $("dFrom").value = MAXDAY; $("dTo").value = MAXDAY; markRange("todayBtn"); load(); };
+$("d7Btn").onclick = () => setRange(7, "d7Btn");
+// ทีละวัน — ดูช่วงอยู่ก็ยุบเหลือวันสุดท้ายของช่วงก่อน แล้วเลื่อน ±1 (ไม่เลยวันล่าสุดที่มีข้อมูล)
+function stepDay(n) {
+  const base = $("dTo").value || MAXDAY;
+  if (!base) return;
+  let d = new Date(new Date(base + "T00:00:00Z").getTime() + (($("dFrom").value === base) ? n : 0) * 86400000)
+    .toISOString().slice(0, 10);
+  if (MAXDAY && d > MAXDAY) d = MAXDAY;
+  $("dFrom").value = d; $("dTo").value = d;
+  markRange(d === MAXDAY ? "todayBtn" : null); load();
+}
+$("dayPrev").onclick = () => stepDay(-1);
+$("dayNext").onclick = () => stepDay(1);
+$("d30Btn").onclick = () => setRange(30, "d30Btn");
+$("dFrom").onchange = () => markRange(null);
+$("dTo").onchange = () => markRange(null);
+$("stSel").onchange = () => load();                 // เจาะสถานีเป็นตัวกรองร่วม
+$("splitBtn").onclick = applySplit;
+["aFrom", "aTo", "bFrom", "bTo"].forEach((id) => { $(id).onchange = () => { if (cmpOn()) load(); }; });
+$("cmpChk").onchange = () => {
+  const on = cmpOn();
+  $("cmpBox").classList.toggle("on", on);
+  $("togCmp").classList.toggle("on", on);
+  // เปิดครั้งแรกยังไม่ได้ตั้งช่วง -> เดาให้: B = 7 วันล่าสุด, A = 7 วันก่อนหน้า
+  if (on && !$("bFrom").value) {
+    const day = 86400000, last = $("dTo").value || MAXDAY;
+    const t = new Date(last + "T00:00:00Z").getTime();
+    const iso = (x) => new Date(x).toISOString().slice(0, 10);
+    $("bTo").value = last;      $("bFrom").value = iso(t - 6 * day);
+    $("aTo").value = iso(t - 7 * day); $("aFrom").value = iso(t - 13 * day);
+    $("splitAt").value = $("bFrom").value;
+  }
+  load();
+};
+$("stopSel").onchange = () => load(["process"]);   // เกณฑ์หยุดกระทบแค่สายตัวเอง
+$("stopEol").onchange = () => { if ($("eolChk").checked) load(["eol"]); };
+$("stopA1").onchange = () => { if ($("a1Chk").checked) load(["auto1"]); };
+// ปุ่ม pill เลือกสาย: อัปเดตสถานะเปิด/ปิด + ปลดล็อกช่องเกณฑ์ของสายนั้น
+function bindLine(chkId, togId, stopId, key) {
+  $(chkId).onchange = () => {
+    const on = $(chkId).checked;
+    $(togId).classList.toggle("on", on);
+    $(stopId).disabled = !on;
+    // ปิดสาย = แค่เอาแผงออก ไม่ต้องยิง API อะไรเลย
+    load([key]);
+  };
+}
+bindLine("a1Chk", "togA1", "stopA1", "auto1");
+bindLine("eolChk", "togEol", "stopEol", "eol");
+markRange("todayBtn");
+boot();
+</script>
+<!-- แถบ "มีเวอร์ชันใหม่" (30 ก.ย. 2026 — เดิมหน้านี้ไม่มี เปิดค้างไว้แล้วรันโค้ดเก่าไปเรื่อย ๆ) · ดู livesync.js -->
+<script src="appver.js"></script>
+<script src="livesync.js"></script>
+<script>liveSync({ page: "station" });</script>
+<!-- ปุ่มเข้า/ออกจากระบบมุมขวาบน ทุกหน้า (16 พ.ย. 2026) -->
+<script src="userbar.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>พิมพ์ QR เครื่อง — Daily Check</title>
+<link rel="stylesheet" href="i18n.css" />
+<!-- คำแปลอังกฤษ 300 KB โหลดเฉพาะตอนใช้ภาษาอังกฤษ (30 ก.ย. 2026) — เดิมโหลดทุกหน้าแม้ใช้ภาษาไทย
+     ⚠ ต้องเป็น document.write (ไม่ใช่ async) — i18n.js/I18N.auto() ข้างล่างต้องได้ I18N_DICT ก่อนเริ่มแปล
+     กติกาเลือกภาษาต้องตรงกับ pickLang() ใน i18n.js: ?lang= มาก่อน แล้วค่อย localStorage.dcm_lang -->
+<script>try{var _l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("dcm_lang");if(_l==="en")document.write("<script src=\"/i18n-dict.js\"><\/script>");}catch(e){}</script>
+<script src="i18n.js"></script>
+<script>I18N.auto();</script>
+<!-- หน้าพิมพ์ป้าย QR แปะหน้าเครื่อง (เฉพาะผู้ดูแลระบบ)
+     ลิงก์ใน QR ฝัง "โทเคน" ไม่ใช่รหัสเครื่องตัวจริง (ดู qrTokenOf ใน server.js)
+     บนกระดาษจึงไม่มีรหัสเครื่องโผล่ที่ไหนเลย -->
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f1f5f9;color:#0f172a;
+       font-family:"Segoe UI",system-ui,-apple-system,"Sarabun","Noto Sans Thai",sans-serif}
+  .bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #e2e8f0;
+       padding:12px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .bar h1{font-size:18px;margin:0 12px 0 0;font-weight:800}
+  .bar label{font-size:14px;color:#475569;display:flex;gap:6px;align-items:center}
+  select,button{font:inherit;font-size:14px;padding:7px 12px;border:1px solid #cbd5e1;
+                border-radius:9px;background:#fff;color:#0f172a}
+  button{cursor:pointer;font-weight:600}
+  button.go{background:#2563eb;border-color:#2563eb;color:#fff}
+  button.warn{background:#fff7ed;border-color:#fdba74;color:#9a3412}
+  .msg{font-size:11px;color:#64748b}
+  .hint{padding:10px 18px;font-size:11px;color:#475569;background:#eff6ff;border-bottom:1px solid #dbeafe}
+  .hidden{display:none!important}
+  .gate{max-width:420px;margin:48px auto;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:22px}
+  .gate h2{font-size:18px;margin:0 0 6px}
+  .gate p{font-size:11px;color:#64748b;margin:0 0 14px}
+  .gate-row{display:flex;flex-direction:column;gap:9px}
+  .gate-row input{font:inherit;font-size:14px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:9px}
+  .gate-msg{font-size:11px;color:#dc2626;margin-top:9px;min-height:16px}
+  .sheet{padding:16px;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+  .card{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:14px 12px;text-align:center;
+        break-inside:avoid;page-break-inside:avoid}
+  .card h2{font-size:14px;margin:0 0 2px;font-weight:800;line-height:1.35}
+  .card .code{font-size:11px;color:#64748b;letter-spacing:.5px;margin-bottom:9px}
+  .card .qr{display:flex;justify-content:center}
+  .card .qr img,.card .qr canvas{width:170px;height:170px}
+  .card .foot{margin-top:8px;font-size:11px;color:#94a3b8;line-height:1.5}
+  .card .lock{font-size:11px;color:#b45309;margin-top:3px}
+  @media print{
+    .bar,.hint,.lock{display:none}   /* .lock เป็นข้อความเตือนแอดมิน ไม่ต้องติดไปบนป้าย */
+    body{background:#fff}
+    .sheet{padding:0;gap:8px;grid-template-columns:repeat(3,1fr)}
+    .card{border-color:#94a3b8}
+  }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <h1>🏷️ ป้าย QR <span id="hTitle">หน้าเครื่อง</span></h1>
+    <label>พื้นที่ <select id="zone"></select></label>
+    <label>ที่อยู่เว็บ <select id="base"></select></label>
+    <button class="go" id="print">🖨️ พิมพ์</button>
+    <button id="save" title="เขียนไฟล์ .png 600x600 ของทุกเครื่องในพื้นที่นี้ลงโฟลเดอร์ ALL_QR/machine/png ที่เครื่องเซิร์ฟเวอร์">💾 บันทึกรูปลงโฟลเดอร์</button>
+    <button class="warn" id="regen" title="ใช้เฉพาะตอนป้าย QR หลุดออกไปข้างนอก — ป้ายที่แปะไว้ทุกใบจะใช้ไม่ได้ทันที">♻️ ออกรหัส QR ใหม่ (ต้องพิมพ์ป้ายใหม่ทุกใบ)</button>
+    <span class="msg" id="msg">กำลังโหลด…</span>
+  </div>
+  <div class="hint">
+    QR ฝังรหัสลับของระบบไว้ ไม่ใช่รหัสเครื่องที่ช่างพิมพ์ — ส่องแล้วเข้าใบเช็คได้เลยโดยไม่เห็นรหัสเครื่อง ·
+    ตัดตามกรอบแล้วแปะหน้าเครื่องได้เลย · ถ้า IP ของเครื่องเซิร์ฟเวอร์เปลี่ยน ต้องพิมพ์ใหม่
+  </div>
+  <!-- เปิดหน้านี้ในแท็บใหม่/พิมพ์ URL ตรง ๆ จะไม่มี token ติดมา (sessionStorage เป็นของใครของมันต่อแท็บ)
+       จึงมีช่องเข้าสู่ระบบของตัวเองไว้ตรงนี้ เหมือนหน้า /settings -->
+  <div class="gate hidden" id="gate">
+    <h2>เข้าสู่ระบบผู้ดูแล</h2>
+    <p>หน้านี้เปิดในแท็บใหม่ จึงต้องเข้าสู่ระบบอีกครั้ง</p>
+    <div class="gate-row">
+      <input type="text" id="gateUser" placeholder="ชื่อผู้ใช้" autocomplete="username" />
+      <input type="password" id="gatePass" placeholder="รหัสผ่าน" autocomplete="current-password" />
+      <button class="go" id="gateBtn">เข้าสู่ระบบ</button>
+    </div>
+    <div class="gate-msg" id="gateMsg"></div>
+  </div>
+  <div class="sheet" id="sheet"></div>
+
+<script src="qrcode.min.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+let token = sessionStorage.getItem("dcm_token") || "";
+let lastList = [];          // เครื่องที่โชว์อยู่ตอนนี้ (ปุ่มบันทึกรูปใช้)
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+async function api(url) {
+  const r = await fetch(url, { headers: token ? { "x-auth-token": token } : {} });
+  try { return await r.json(); } catch { return {}; }
+}
+
+function showGate(msg) {
+  $("gate").classList.remove("hidden");
+  $("sheet").innerHTML = "";
+  $("gateMsg").textContent = msg || "";
+  $("msg").textContent = "";
+  setTimeout(() => $("gateUser").focus(), 50);
+}
+async function doGateLogin() {
+  const u = $("gateUser").value.trim(), p = $("gatePass").value;
+  if (!u || !p) { $("gateMsg").textContent = "ใส่ชื่อผู้ใช้และรหัสผ่าน"; return; }
+  $("gateMsg").textContent = "กำลังเข้าสู่ระบบ…";
+  const r = await fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username: u, password: p }) }).then((x) => x.json()).catch(() => ({}));
+  if (!r.token) { $("gateMsg").textContent = r.error || "เข้าสู่ระบบไม่สำเร็จ"; return; }
+  token = r.token;
+  sessionStorage.setItem("dcm_token", r.token);
+  $("gate").classList.add("hidden");
+  await boot();
+}
+
+async function load() {
+  const zone = $("zone").value || "ALL";
+  const base = $("base").value || "";
+  $("msg").textContent = "กำลังโหลด…";
+  const r = await api(`/api/qr-links?zone=${encodeURIComponent(zone)}&base=${encodeURIComponent(base)}`);
+  if (r.error) { showGate(r.error); return; }
+  if (!$("base").options.length) {
+    $("base").innerHTML = (r.urls || []).map((u) => `<option value="${esc(u)}">${esc(u)}</option>`).join("");
+    $("base").value = r.base;
+  }
+  const list = r.machines || [];
+  $("sheet").innerHTML = list.map((m) => `<div class="card">
+      <h2>${esc(m.name)}</h2>
+      <div class="code">${esc(m.code)}${m.group ? " · " + esc(m.group) : ""}</div>
+      <div class="qr" data-url="${esc(m.url)}"></div>
+      <div class="foot">สแกนเพื่อเปิดใบเช็ค${m.fixture ? "ของ fixture ตัวนี้" : "เครื่องนี้"}</div>
+      ${m.hasPass ? "" : `<div class="lock">${m.fixture ? "fixture" : "เครื่อง"}นี้ยังไม่ได้ตั้งรหัส</div>`}
+    </div>`).join("");
+  document.querySelectorAll(".qr").forEach((el) => {
+    try { new QRCode(el, { text: el.dataset.url, width: 170, height: 170, correctLevel: QRCode.CorrectLevel.M }); }
+    catch { el.textContent = "(สร้าง QR ไม่ได้)"; }
+  });
+  lastList = list;
+  /* พื้นที่ fixture ไม่มี "เครื่อง" — เปลี่ยนคำเรียกให้ตรง ไม่งั้นหน้าพิมพ์ป้ายของ FIXTURE/BOSCH
+   * จะเขียนว่า "814 เครื่อง" ทั้งที่มันคือ fixture */
+  const unit = list.length && list.every((m) => m.fixture) ? "fixture" : "เครื่อง";
+  $("hTitle").textContent = unit === "fixture" ? "หน้า fixture" : "หน้าเครื่อง";
+  $("msg").textContent = `${list.length} ${unit}`;
+}
+
+async function boot() {
+  const z = await api("/api/zones");
+  const zones = (z && z.zones) || z || [];
+  if (!$("zone").options.length) {
+    $("zone").innerHTML = `<option value="ALL">ทุกพื้นที่</option>` +
+      (Array.isArray(zones) ? zones : []).map((x) => `<option value="${esc(x.code)}">${esc(x.name || x.code)}</option>`).join("");
+    const q = new URLSearchParams(location.search).get("zone");
+    if (q && [...$("zone").options].some((o) => o.value === q)) $("zone").value = q;
+  }
+  $("zone").onchange = () => load();
+  $("base").onchange = () => load();
+  $("print").onclick = () => window.print();
+  /* วาด QR ใหม่ที่ 600x600 (ที่โชว์บนจอ 170 เล็กไปสำหรับพิมพ์) แล้วส่ง PNG ไปให้ server เขียนไฟล์ */
+  $("save").onclick = async () => {
+    const list = lastList;
+    if (!list.length) return;
+    $("msg").textContent = `กำลังสร้างรูป… (${list.length} รายการ)`;
+    const images = [];
+    for (const m of list) {
+      const box = document.createElement("div");
+      box.style.cssText = "position:absolute;left:-9999px;top:0";
+      document.body.appendChild(box);
+      try {
+        new QRCode(box, { text: m.url, width: 600, height: 600, correctLevel: QRCode.CorrectLevel.M });
+        await new Promise((r) => setTimeout(r, 60));
+        const img = box.querySelector("img"), cv = box.querySelector("canvas");
+        const data = (img && img.src && img.src.indexOf("data:") === 0) ? img.src : (cv ? cv.toDataURL("image/png") : "");
+        if (data) images.push({ code: m.code, data });
+      } catch {}
+      box.remove();
+    }
+    $("msg").textContent = "กำลังบันทึก…";
+    const r = await fetch("/api/qr-images", {
+      method: "POST",
+      headers: Object.assign({ "Content-Type": "application/json" }, token ? { "x-auth-token": token } : {}),
+      body: JSON.stringify({ images }),
+    }).then((x) => x.json()).catch(() => ({ error: "ส่งไฟล์ไม่สำเร็จ" }));
+    $("msg").textContent = r.error ? r.error
+      : `สั่งทำป้ายแล้ว — รูป + แผ่นพิมพ์ (ปกติ / 20x20 มม.) ลงโฟลเดอร์ ALL_QR/machine/<พื้นที่>/ ของเครื่องเซิร์ฟเวอร์ภายในไม่กี่วินาที (ระบบทำให้เองทุกครั้งที่มีเครื่องใหม่)`;
+  };
+  /* ปุ่มนี้ทำให้ป้ายที่แปะไว้ทั้งพื้นที่ใช้ไม่ได้ทันที — ต้องพิมพ์ชื่อพื้นที่ยืนยัน + ใส่รหัสแอดมิน
+     กันเผลอกดบนเครื่องหน้างานที่ล็อกอินค้างไว้ */
+  $("regen").onclick = async () => {
+    const zone = $("zone").value || "ALL";
+    const typed = prompt(`⚠ ป้าย QR ที่แปะไว้ทุกใบในพื้นที่ "${zone}" จะใช้ไม่ได้ทันที และต้องพิมพ์ใหม่ทั้งหมด\n\nถ้าแน่ใจ พิมพ์คำว่า ${zone} เพื่อยืนยัน`);
+    if (typed === null) return;
+    if (typed.trim().toUpperCase() !== zone) { $("msg").textContent = "พิมพ์ชื่อพื้นที่ไม่ตรง — ยกเลิกแล้ว"; return; }
+    const pw = prompt("ใส่รหัสแอดมินเพื่อยืนยัน");
+    if (pw === null) return;
+    $("msg").textContent = "กำลังออกรหัสใหม่…";
+    const r = await fetch("/api/qr-links/regen", {
+      method: "POST",
+      headers: Object.assign({ "Content-Type": "application/json" }, token ? { "x-auth-token": token } : {}),
+      body: JSON.stringify({ password: pw, zone }),
+    }).then((x) => x.json()).catch(() => ({ error: "ส่งคำสั่งไม่สำเร็จ" }));
+    if (r.error) { $("msg").textContent = r.error; return; }
+    await load();
+    $("msg").textContent = `ออกรหัสใหม่แล้ว ${r.count} รายการ — QR เดิมใช้ไม่ได้อีก ต้องพิมพ์ใหม่`;
+  };
+  await load();
+}
+
+$("gateBtn").onclick = doGateLogin;
+$("gatePass").addEventListener("keydown", (e) => { if (e.key === "Enter") doGateLogin(); });
+if (!token) showGate("ยังไม่ได้เข้าสู่ระบบในแท็บนี้");
+else boot();
+</script>
+<!-- แถบ "มีเวอร์ชันใหม่" (30 ก.ย. 2026 — เดิมหน้านี้ไม่มี เปิดค้างไว้แล้วรันโค้ดเก่าไปเรื่อย ๆ) · ดู livesync.js -->
+<script src="appver.js"></script>
+<script src="livesync.js"></script>
+<script>liveSync({ page: "qrprint" });</script>
+<!-- ปุ่มเข้า/ออกจากระบบมุมขวาบน ทุกหน้า (16 พ.ย. 2026) -->
+<script src="userbar.js" defer></script>
+</body>
+</html>

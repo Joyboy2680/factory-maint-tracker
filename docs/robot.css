@@ -1,0 +1,194 @@
+/* ===== รถหุ่นยนต์ส่งของ (20 พ.ย. 2026) — โครง/สี/ธีมมาจาก oeeboard.css (โหลดก่อนไฟล์นี้) ของหน้านี้ขึ้นต้น rb- =====
+   ธีมมืดใช้สีทึบ (กฎของ public/CLAUDE.md) */
+body{ --rb-floor:#f8fafc; --rb-grid:#e2e8f0; --rb-grid2:#cbd5e1; --rb-edge:#64748b; --rb-route:#0ea5e9; --rb-st:#0e7490; --rb-home:#15803d;
+  --rb-pt:#94a3b8; --rb-tag:#f59e0b; --rb-call:#dc2626; --rb-car:#7c3aed; }
+body.dark,html.ob-dark-pre body{ --rb-floor:#0f1722; --rb-grid:#1c2734; --rb-grid2:#2a3a4d; --rb-edge:#7b8ba0; --rb-route:#38bdf8; --rb-st:#22d3ee; --rb-home:#4ade80;
+  --rb-pt:#64748b; --rb-tag:#fbbf24; --rb-call:#f87171; --rb-car:#a78bfa; }
+
+.rb-wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start;}
+.rb-mapbox{gap:8px;position:sticky;top:0;}   /* 25 พ.ย.: แผงข้างยาว เลื่อนลงไปตั้งค่าแล้วแผนที่ยังค้างอยู่ให้เห็นรถ */
+.rb-svgbox{width:100%;max-height:calc(100dvh - 230px);min-height:220px;display:flex;justify-content:center;}
+.rb-svgbox svg{width:100%;height:100%;max-height:inherit;touch-action:none;user-select:none;display:block;}
+.rb-floor{fill:var(--rb-floor);stroke:var(--rb-grid2);stroke-width:.06;}
+.rb-grid line{stroke:var(--rb-grid);stroke-width:.03;}
+.rb-grid line.maj{stroke:var(--rb-grid2);stroke-width:.05;}
+.rb-edge{stroke:var(--rb-edge);stroke-linecap:round;}
+.rb-edge.route{stroke:var(--rb-route);}
+.rb-edge.sel{stroke:var(--brand);stroke-dasharray:.4 .25;}
+.rb-ehit{stroke:transparent;cursor:pointer;}
+.rb-arrow{fill:var(--rb-edge);pointer-events:none;}
+.rb-node{cursor:pointer;}
+.rb-node circle:not(.rb-tagdot):not(.rb-callring),.rb-node rect{fill:var(--panel);stroke:var(--rb-pt);}
+.rb-node.st rect{stroke:var(--rb-st);}
+.rb-node.home rect{stroke:var(--rb-home);fill:var(--rb-home);}
+.rb-node.sel circle:not(.rb-tagdot):not(.rb-callring),.rb-node.sel rect,.rb-node.link circle,.rb-node.link rect{stroke:var(--brand);fill:var(--brand);}
+.rb-tagdot{fill:var(--rb-tag);stroke:var(--panel);}
+.rb-callring{fill:none;stroke:var(--rb-call);animation:rb-pulse 1.4s ease-in-out infinite;}
+@keyframes rb-pulse{50%{opacity:.25;}}
+.rb-hmi{text-anchor:middle;font-weight:800;fill:var(--ink);pointer-events:none;}
+.rb-node.home .rb-hmi,.rb-node.sel .rb-hmi{fill:#fff;}
+.rb-label{text-anchor:middle;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--rb-floor);stroke-width:.25;pointer-events:none;}
+.rb-car{pointer-events:none;transition:transform .45s linear;}
+.rb-car rect{fill:var(--rb-car);stroke:#fff;}
+.rb-car.st-off rect{fill:var(--muted);}
+.rb-car.st-L rect,.rb-car.st-E rect,.rb-car.st-W rect{fill:var(--rb-call);}
+.rb-carnose{fill:#fff;}
+.rb-carico{text-anchor:middle;}
+@media (prefers-reduced-motion:reduce){ .rb-callring{animation:none;} .rb-car{transition:none;} }
+svg[data-mode="add"]{cursor:crosshair;}
+svg[data-mode="del"] .rb-node,svg[data-mode="del"] .rb-ehit{cursor:not-allowed;}
+
+.rb-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);font-weight:600;}
+.rb-legend span{display:inline-flex;align-items:center;gap:6px;}
+.rb-k{width:12px;height:12px;border-radius:3px;border:2px solid var(--rb-st);display:inline-block;}
+.rb-k.home{background:var(--rb-home);border-color:var(--rb-home);}
+.rb-k.pt{border-radius:99px;border-color:var(--rb-pt);}
+.rb-k.tag{border:0;border-radius:99px;background:var(--rb-tag);width:9px;height:9px;}
+.rb-k.route{border:0;height:4px;width:18px;border-radius:2px;background:var(--rb-route);}
+
+.rb-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;}
+.rb-tools[hidden],#rbEditBtn[hidden]{display:none;}
+.rb-in{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--muted);}
+.rb-in input{width:64px;height:32px;padding:0 6px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--ink);font:inherit;}
+.rb-gap{flex:1 1 auto;}
+.rb-hint{min-height:20px;font-size:13px;font-weight:600;color:var(--muted);}
+.rb-hint.ok{color:var(--good);} .rb-hint.bad{color:var(--bad);}
+
+.rb-side{display:flex;flex-direction:column;gap:12px;min-width:0;}
+.rb-side h2{margin:0;font-size:15px;}
+.rb-car-card{border-left:5px solid var(--muted);}
+.rb-car-card.on{border-left-color:var(--good);}
+.rb-car-card.bad{border-left-color:var(--bad);}
+body.dark .rb-car-card{border-left-color:var(--muted);} body.dark .rb-car-card.on{border-left-color:var(--good);} body.dark .rb-car-card.bad{border-left-color:var(--bad);}
+.rb-state{font-size:21px;font-weight:800;line-height:1.2;}
+.rb-kv{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:14px;}
+.rb-kv span{color:var(--muted);font-weight:600;min-width:56px;}
+.rb-kv small{color:var(--muted);font-weight:600;flex-basis:100%;padding-left:64px;}
+.rb-warn{padding:8px 10px;border-radius:9px;background:#fee2e2;color:#7f1d1d;font-weight:700;font-size:13px;}
+body.dark .rb-warn{background:#3d151a;color:#fecaca;}
+.rb-btns{display:flex;flex-wrap:wrap;gap:8px;}
+.rb-btns .ob-btn{height:auto;min-height:40px;padding:6px 14px;}
+.rb-btns .ob-primary{flex:1 1 100%;font-size:15px;}
+.rb-btns .ob-primary small{display:block;font-weight:600;font-size:11.5px;opacity:.85;}
+.rb-danger{color:var(--bad);}
+.rb-note{font-size:12.5px;color:var(--muted);font-weight:600;margin:0;}
+.rb-note ol{margin:6px 0 0;padding-left:18px;line-height:1.6;}
+.rb-note b{color:var(--ink);}
+.rb-tagline{font-size:12.5px;color:var(--muted);font-weight:600;}
+.rb-tagline code{background:var(--panel3);color:var(--ink);padding:1px 6px;border-radius:5px;}
+.rb-bad{color:var(--bad);font-weight:700;}
+.rb-dot{width:8px;height:8px;border-radius:99px;background:var(--muted);display:inline-block;}
+.rb-dot.on{background:var(--good);}
+
+.rb-calls,.rb-sts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;}
+.rb-calls li{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;}
+.rb-calls small{color:var(--muted);flex:1 1 auto;}
+.rb-x{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:14px;padding:4px 6px;border-radius:6px;}
+.rb-x:hover{color:var(--bad);background:var(--panel3);}
+.rb-none{color:var(--muted);font-size:13px;}
+.rb-sts li{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);}
+.rb-sts li.sel{border-color:var(--brand);}
+.rb-sts .ob-btn{height:32px;padding:0 10px;font-size:12.5px;}
+.rb-sno{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;background:var(--panel3);font-weight:800;font-size:13px;}
+.rb-sname{flex:1 1 auto;min-width:0;font-weight:700;font-size:14px;overflow-wrap:anywhere;}
+.rb-selbox .rb-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;font-weight:600;}
+.rb-selbox select,.rb-form input:not([type=checkbox]):not([type=radio]){height:34px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--ink);font:inherit;max-width:100%;}
+.rb-selbox small{color:var(--muted);font-size:12px;}
+.rb-form{display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:600;}
+.rb-form label{display:flex;flex-direction:column;gap:3px;color:var(--muted);}
+.rb-form label.rb-chk{flex-direction:row;align-items:center;gap:7px;color:var(--ink);}
+.rb-form small{color:var(--muted);}
+.rb-xy{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.rb-move{display:flex;flex-direction:column;gap:8px;}
+.rb-mv-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;}
+.rb-mv-row input,.rb-mv-row select{height:34px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--ink);font:inherit;}
+.rb-mv-row input{width:76px;}
+.rb-mv-row .ob-btn{flex:1 1 auto;}
+.rb-mv-u{color:var(--muted);font-weight:600;}
+.rb-mv-stop{font-weight:700;}
+.rb-mv-ghost{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:8px;font-size:13px;}
+.rb-mv-ghost[hidden],.rb-mv-cal[hidden],.rb-move[hidden],.rb-set[hidden]{display:none;}   /* display:flex ชนะ [hidden] — 25 พ.ย.: เดิมคนไม่ล็อกอินเห็นแผงขยับตามระยะที่กดไม่ได้ */
+.rb-mv-cal{border-top:1px solid var(--line);padding-top:8px;font-size:13px;}
+.rb-mv-cal{display:flex;flex-direction:column;gap:6px;}
+.rb-ghost{pointer-events:none;}
+.rb-ghost rect{fill:none;stroke:var(--rb-car);stroke-dasharray:.2 .15;}
+.rb-ghost path{fill:var(--rb-car);}
+.rb-xy input{width:100%;min-width:0;}
+
+@media (max-width:1000px){ .rb-wrap{grid-template-columns:minmax(0,1fr);} .rb-svgbox{max-height:60dvh;} }
+@media (max-width:560px){
+  .rb-tools .ob-chips{flex-wrap:wrap;}
+  .rb-in input{width:56px;}
+  .rb-sts li{flex-wrap:wrap;}
+  .rb-sts .ob-btn{flex:1 1 40%;}
+}
+
+/* ปุ่มบังคับรถ (20 พ.ย. 2026) — #rbSide เป็น display:contents ลูกของมันเรียงในคอลัมน์เดียวกับ #rbJog (order จัดที่นี่) */
+.rb-side-in{display:contents;}
+.rb-side-in>.rb-car-card{order:0;} .rb-jog{order:1;} .rb-move{order:2;} .rb-set{order:3;} .rb-side-in>section:not(.rb-car-card){order:4;}
+.rb-jog[hidden]{display:none;}
+.rb-jog h2 small{font-size:12px;color:var(--muted);font-weight:600;}
+.rb-pad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,56px);gap:8px;justify-content:center;
+  touch-action:none;user-select:none;-webkit-user-select:none;}
+.rb-pad button{border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--ink);font-size:24px;font-weight:800;cursor:pointer;
+  -webkit-touch-callout:none;}
+.rb-pad button:hover{border-color:var(--brand);}
+.rb-pad button.on{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);}
+.rb-pad button.stop{color:var(--bad);}
+.rb-pad button:disabled{opacity:.4;cursor:not-allowed;}
+.rb-speed{justify-content:center;}
+.rb-speed input{width:150px;height:auto;padding:0;border:0;background:none;}
+#rbJogNote.bad{color:var(--bad);}
+
+/* 25 พ.ย. 2026: ตั้งค่ารถ (ล้อ · กันชน · แบต) + ระยะข้างหน้า + เซนเซอร์เส้น */
+.rb-set{display:flex;flex-direction:column;gap:10px;}
+/* 🧲 ทดสอบวิ่งตามเทป + 🩺 ตรวจรถ (26 พ.ย. 2026) */
+.rb-ft{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;}
+#rbFtNote.bad{color:var(--bad);}
+.rb-diag{order:3;display:flex;flex-direction:column;gap:8px;} .rb-diag[hidden]{display:none;}
+.rb-diag h2 small{font-size:12px;color:var(--muted);font-weight:600;}
+.rb-diag-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:13px;}
+.rb-diag-list li{display:grid;grid-template-columns:22px 1fr;gap:6px;align-items:start;padding:5px 8px;border-radius:8px;background:var(--panel2);border-left:3px solid var(--line);}
+.rb-diag-list li.ok{border-left-color:var(--good);} .rb-diag-list li.warn{border-left-color:var(--mid);} .rb-diag-list li.bad{border-left-color:var(--bad);}
+.rb-diag-list li span{min-width:0;} .rb-diag-list li small{display:block;color:var(--muted);font-weight:600;}
+.rb-move .ob-chips{flex-wrap:wrap;min-width:0;}   /* ปุ่มความแรง 7 อันเดิมล้นแผงข้างออกนอกจอ */
+.rb-set h2 small,.rb-move h2 small{font-size:12px;color:var(--muted);font-weight:600;}
+.rb-set-blk{display:flex;flex-direction:column;gap:6px;font-size:13px;}
+.rb-set-blk+.rb-set-blk{border-top:1px solid var(--line);padding-top:10px;}
+.rb-set-blk>b small{font-weight:600;color:var(--muted);}
+.rb-set .rb-in input{width:70px;}
+.rb-warn.amber{background:#fef3c7;color:#78350f;}
+body.dark .rb-warn.amber{background:#3a2a0c;color:#fde68a;}
+.rb-low{color:var(--bad);font-weight:700;}
+.ob-status small{color:var(--muted);font-weight:600;}
+.rb-jog-cm{text-align:center;font-size:13px;font-weight:700;color:var(--muted);min-height:18px;}
+.rb-jog-cm b{color:var(--ink);}
+.rb-jog-cm.warn,.rb-jog-cm.warn b{color:var(--bad);}
+.rb-ldots{display:inline-flex;gap:3px;vertical-align:middle;margin-left:4px;}
+.rb-ldots i{width:10px;height:10px;border-radius:3px;background:var(--panel3);border:1px solid var(--line);}
+.rb-ldots i.on{background:var(--rb-tag);border-color:var(--rb-tag);}
+.rb-car.st-O rect{fill:var(--rb-tag);}
+/* ต่อบล็อก (25 พ.ย. 2026) — เต็มจอ ทับ .ob-modal (ที่ใส่ไว้ให้ askbot หลบ) */
+.ob-modal.rb-blk{display:flex;flex-direction:column;place-items:stretch;padding:0;background:var(--bg);z-index:60;height:100vh;height:100dvh;}
+.ob-modal.rb-blk[hidden]{display:none;}
+.rb-blk-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line);}
+.rb-blk-title{font-size:16px;}
+.rb-blk-bar select,.rb-blk-bar input{height:36px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--ink);font:inherit;min-width:0;}
+.rb-blk-bar input{width:190px;}
+.rb-blk-bar .ob-btn{height:36px;}
+.rb-blk-st{padding:6px 14px;font-size:13px;font-weight:700;color:var(--muted);min-height:30px;}
+.rb-blk-st.bad{color:var(--bad);}
+.rb-blk-ws{flex:1 1 auto;min-height:0;position:relative;}
+.rb-prog{padding:8px 10px;border-radius:9px;background:#e0f2fe;color:#0c4a6e;font-weight:700;font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
+.rb-prog .ob-btn{height:30px;padding:0 10px;font-size:12.5px;margin-left:auto;}
+.rb-prog.done{background:var(--panel2);color:var(--muted);}
+body.dark .rb-prog{background:#0c2a3d;color:#bae6fd;}
+body.dark .rb-prog.done{background:var(--panel2);color:var(--muted);}
+@media (max-width:700px){
+  .rb-blk-bar{gap:6px;padding:8px;}
+  .rb-blk-bar select,.rb-blk-bar input{flex:1 1 40%;}
+  .rb-blk-bar .rb-gap{display:none;}
+  .rb-blk-title{display:none;}
+}
+.rb-chk2{display:flex;align-items:center;gap:7px;font-weight:700;font-size:13px;cursor:pointer;}
+.rb-chk2 small{color:var(--muted);font-weight:600;}

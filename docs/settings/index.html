@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark" />
+<title>ตั้งค่าระบบ — โรงงาน</title>
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="admin.css" />
+<!-- adm.css = หน้าตาหลังบ้าน (ธีมดำ + เมนูซ้าย) ต้องโหลดหลัง admin.css เพื่อทับสีของ body.dark เดิม -->
+<link rel="stylesheet" href="adm.css" />
+<!--
+  หน้าตั้งค่าระบบ (เฉพาะผู้ดูแลระบบ)
+  แยกออกมาจากหน้า Daily Check ตอนที่ระบบมีหลายพื้นที่ (ZONE) — ของที่ "ใช้ร่วมกันทุกพื้นที่"
+  ย้ายมาอยู่ที่นี่ที่เดียว จะได้ไม่ต้องเข้าไปแก้ในพื้นที่ใดพื้นที่หนึ่ง
+  ส่วนของที่เป็นรายเครื่อง/รายพื้นที่ (รูปคู่มือ, รหัสเครื่อง, ใบตรวจเช็ค, แก้ข้อมูลหลายรายการ)
+  ยังอยู่ที่ Daily Check → อื่นๆ ของพื้นที่นั้น ๆ เหมือนเดิม
+
+  จัดใหม่ 28 ก.ย. 2026 — หน้างาน: "ปรับหน้าตา UX/UI ระบบหลังบ้าน ตอนนี้มันเริ่มรก และขอสีดำด้วย"
+  เดิม 7 หัวข้อต่อกันเป็นพืดยาวหน้าเดียว → เมนูซ้าย เปิดดูทีละหัวข้อ (มือถือ = แถบเลื่อนด้านบน)
+  · ธีมดำตลอด (body.dark + body.adm) ไม่ขึ้นกับปุ่มสลับธีมของหน้าอื่น
+  · หน้าสูงหนึ่งจอพอดี เลื่อนเฉพาะ .adm-main (กติกาของทุกหน้า ดู public/CLAUDE.md)
+  ⚠ id ทุกตัวที่ settings.js ผูกไว้ต้องอยู่ครบ — ย้ายที่ได้ ห้ามเปลี่ยนชื่อ
+-->
+<link rel="stylesheet" href="/i18n.css" />
+<script src="/nosave.js"></script>
+<!-- คำแปลอังกฤษ 300 KB โหลดเฉพาะตอนใช้ภาษาอังกฤษ (30 ก.ย. 2026) — เดิมโหลดทุกหน้าแม้ใช้ภาษาไทย
+     ⚠ ต้องเป็น document.write (ไม่ใช่ async) — i18n.js/I18N.auto() ข้างล่างต้องได้ I18N_DICT ก่อนเริ่มแปล
+     กติกาเลือกภาษาต้องตรงกับ pickLang() ใน i18n.js: ?lang= มาก่อน แล้วค่อย localStorage.dcm_lang -->
+<script>try{var _l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("dcm_lang");if(_l==="en")document.write("<script src=\"/i18n-dict.js\"><\/script>");}catch(e){}</script>
+<script src="/i18n.js"></script>
+<script>I18N.auto();</script>
+</head>
+<body class="dark adm">
+
+<!-- ไอคอนชุดเดียวของหน้านี้ (เส้น 1.75 ขนาดเดียวกันหมด) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.2 14.2c2.4.2 4.2 1.8 4.8 4.8"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="m4 7.5 8 6 8-6"/></symbol>
+    <symbol id="i-export" viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M12 11v5m-2.5-2.5L12 16l2.5-2.5"/></symbol>
+    <symbol id="i-fixture" viewBox="0 0 24 24"><rect x="4" y="15" width="16" height="4" rx="1"/><path d="M8 15V9h8v6M12 9V4M9 4h6"/></symbol>
+    <symbol id="i-sheet" viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M4 9h16M4 14.5h16M10 9v11.5"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 8.5-8.5M16.5 6.5l2.5 2.5M14 9l2 2"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 7.5l2.1 1.2M17.7 15.3l2.1 1.2M4.2 16.5l2.1-1.2M17.7 8.7l2.1-1.2"/><circle cx="12" cy="12" r="7"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v3.6h3.6"/><path d="M12 8v4.2l2.8 1.8"/></symbol>
+    <symbol id="i-ready" viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="m8 12 2.5 2.5L16 9"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2"/></symbol>
+  </defs>
+</svg>
+
+<!-- ยังไม่ได้เข้าสู่ระบบ / ไม่ใช่แอดมิน -->
+<div id="gate" class="gate hidden">
+  <div data-lang-switch class="gate-lang"></div>
+  <div class="gate-card">
+    <svg class="gate-ic" aria-hidden="true"><use href="#i-gear"/></svg>
+    <h2>ตั้งค่าระบบ</h2>
+    <p>หน้านี้สำหรับผู้ดูแลระบบ (Supervisor เข้าได้เฉพาะหัวข้อผู้ใช้)</p>
+    <input type="text" id="gateUser" placeholder="ชื่อผู้ใช้" autocomplete="off" />
+    <input type="password" id="gatePass" placeholder="รหัสผ่าน" />
+    <button type="button" id="gateBtn">เข้าสู่ระบบ</button>
+    <div class="err" id="gateMsg"></div>
+    <a class="home" href="/">← กลับหน้าหลัก</a>
+  </div>
+</div>
+
+<div id="panel" class="adm-app hidden">
+  <header class="adm-top">
+    <a class="adm-brand" href="/" title="กลับหน้าหลัก">
+      <svg aria-hidden="true"><use href="#i-back"/></svg>
+      <span>ตั้งค่าระบบ</span>
+    </a>
+    <span class="adm-spacer"></span>
+    <span class="adm-who"><span id="whoRole">ผู้ดูแลระบบ</span> <b id="whoami">—</b></span>
+    <div data-lang-switch></div>
+  </header>
+
+  <!-- เมนูหัวข้อ — กดแล้วโชว์หัวข้อนั้นหัวข้อเดียว (showSec ใน settings.js) · จำหัวข้อล่าสุดไว้ใน #hash -->
+  <nav class="adm-nav" id="admNav" aria-label="หัวข้อการตั้งค่า">
+    <!-- มือถือ (≤760px) ใช้ dropdown แทนแถบเลื่อนข้าง — เดิมเห็นแค่ 2 หัวข้อครึ่ง ที่เหลือต้องปัดหา (30 ก.ย. 2026) · initNav() เติมตัวเลือก -->
+    <select id="admPick" class="adm-pick" aria-label="เลือกหัวข้อ"></select>
+    <a href="#users" data-sec="users"><svg aria-hidden="true"><use href="#i-users"/></svg><span>ผู้ใช้</span><em class="adm-badge hidden" id="navPending"></em></a>
+    <a href="#ready" data-sec="ready"><svg aria-hidden="true"><use href="#i-ready"/></svg><span>ความพร้อมพื้นที่</span></a>
+    <a href="#log" data-sec="log"><svg aria-hidden="true"><use href="#i-history"/></svg><span>ประวัติการใช้งาน</span></a>
+    <a href="#mail" data-sec="mail"><svg aria-hidden="true"><use href="#i-mail"/></svg><span>อีเมลแจ้งเตือน</span><em class="adm-dot hidden" id="navMailOff" title="ปิดอยู่"></em></a>
+    <a href="#export" data-sec="export"><svg aria-hidden="true"><use href="#i-export"/></svg><span>Auto-Export · รายงาน</span></a>
+    <a href="#fixture" data-sec="fixture"><svg aria-hidden="true"><use href="#i-fixture"/></svg><span>FIXTURE</span></a>
+    <a href="#xlsform" data-sec="xlsform"><svg aria-hidden="true"><use href="#i-sheet"/></svg><span>ฟอร์มใบเช็ค</span></a>
+    <a href="#backup" data-sec="backup"><svg aria-hidden="true"><use href="#i-db"/></svg><span>สำรองข้อมูล</span></a>
+    <a href="#adminpw" data-sec="adminpw"><svg aria-hidden="true"><use href="#i-key"/></svg><span>รหัสแอดมิน</span><em class="adm-dot warn hidden" id="navPwWarn" title="ยังใช้รหัสเริ่มต้น"></em></a>
+    <p class="adm-nav-note">ของรายเครื่อง — รูปคู่มือ, รหัสเครื่อง, รายการตรวจเช็ค — อยู่ที่ <b>พื้นที่ → DAILY CHECK → ตั้งค่าพื้นที่</b></p>
+  </nav>
+
+  <main class="adm-main" id="admMain">
+
+  <!-- ================= จัดการผู้ใช้ ================= -->
+  <!-- id="view-users" ต้องคงไว้ — renderUsers() ใช้ selector นี้ผูกปุ่มในการ์ด -->
+  <section class="adm-sec" id="view-users" data-sec="users">
+    <div class="adm-head">
+      <div>
+        <h1>ผู้ใช้</h1>
+        <p class="adm-only-txt">สิทธิ์ · พื้นที่ · ชื่อที่ลงในใบเช็ค · อีเมลรายคน (ใช้ส่งเมลหัวหน้า / Supervisor)</p>
+        <!-- Supervisor มอบสิทธิ์ได้ (14 ต.ค. 2026) — body.sup-mode สลับข้อความ/ซ่อนของที่เป็นของผู้ดูแลระบบ -->
+        <p class="sup-only-txt">ตั้งยศ ผู้เยี่ยมชม / สมาชิก / หัวหน้า · ติ๊กพื้นที่ที่ทำงานได้ · ใส่อีเมลรับเมลหัวหน้า / สรุปรายเดือน · รีเซ็ตรหัส / ลบ / ชื่อ / ตั้ง Supervisor ให้ผู้ดูแลระบบทำ</p>
+      </div>
+      <button id="cleanGuestBtn" class="mini-btn" title="ลบบัญชีผู้เยี่ยมชมที่ไม่ได้ใช้งานแล้ว">ล้างผู้เยี่ยมชม</button>
+    </div>
+    <div id="sec-users"></div>
+    <div id="usersStats" class="users-stats"></div>
+    <label class="adm-find">
+      <svg aria-hidden="true"><use href="#i-search"/></svg>
+      <input type="search" id="userFind" placeholder="ค้นหาชื่อ / เลขพนักงาน / พื้นที่ / อีเมล" autocomplete="off" name="dcmUserFind" />
+    </label>
+    <!-- เตือนว่ายังมีคนที่ระบบไม่รู้ชื่อ (เพิ่ม 11 ก.ย. 2026) — คนพวกนี้เข้าระบบ
+         กรอกใบเช็คได้ตามปกติ แล้วใบจะเซ็นด้วยชื่อผู้ใช้/เลขพนักงาน ย้อนกลับไม่ถึงตัวคน -->
+    <div id="usersNoName"></div>
+    <div id="usersPending" class="users-section"></div>
+    <div id="usersActive" class="users-section"></div>
+    <p class="adm-empty hidden" id="userFindNone">ไม่พบผู้ใช้ที่ตรงกับคำค้น</p>
+  </section>
+
+  <!-- ================= ความพร้อมพื้นที่ (17 พ.ย. 2026) =================
+       หน้างาน: "จะเตรียมข้อมูลของแต่ละโซนเอาไว้" — GET /api/zones/ready (ผู้ดูแลระบบ) · loadReady() ใน settings.js
+       โชว์ทุกพื้นที่เต็ม ไม่พับ · อ่านอย่างเดียว ไม่มีปุ่มแก้อะไรในหัวข้อนี้ -->
+  <section class="adm-sec" id="sec-ready" data-sec="ready">
+    <div class="adm-head">
+      <div>
+        <h1>ความพร้อมพื้นที่</h1>
+        <p>แต่ละพื้นที่ยังขาดอะไรก่อนใช้งานจริง — คนอนุมัติ · ผู้รับเมล · รหัสเครื่อง / ป้าย QR · ใบ PM · การใช้จริง 30 วันล่าสุด ·
+          ป้ายแปะหน้าเครื่องแล้วหรือยัง ระบบรู้ไม่ได้ ต้องเดินดูเอง</p>
+      </div>
+      <button type="button" id="readyReload" class="mini-btn">โหลดใหม่</button>
+    </div>
+    <div id="readySum" class="users-stats"></div>
+    <div id="readyList" class="rdy-list">กำลังโหลด…</div>
+  </section>
+
+  <!-- ================= ประวัติการใช้งาน (15 ต.ค. 2026) =================
+       หน้างาน: "ทำให้มีหน้า LOG ด้วยว่าใครทำอะไร" — ข้อมูลจาก audit.js (db/audit.db) ผ่าน GET /api/audit
+       ผู้ดูแลระบบ + Supervisor เปิดได้ · /log พามาที่นี่ -->
+  <section class="adm-sec" id="sec-log" data-sec="log">
+    <div class="adm-head">
+      <div>
+        <h1>ประวัติการใช้งาน</h1>
+        <p>ใครทำอะไร เมื่อไร — บันทึก / แก้ / ลบ / Approve ใบเช็ค · เข้า-ออกระบบ · ตั้งสิทธิ์ · ตั้งค่าระบบ ·
+          แก้ใบ Daily บอก <b>ก่อน → หลัง</b> รายข้อ · เก็บย้อนหลัง 1 ปี · ไม่จดรหัสผ่านและรหัสเครื่อง</p>
+      </div>
+      <button type="button" id="logCsv" class="mini-btn">ดาวน์โหลด Excel</button>
+    </div>
+    <div class="log-filters">
+      <label class="log-f"><span>ตั้งแต่</span><input type="date" id="logFrom" /></label>
+      <label class="log-f"><span>ถึง</span><input type="date" id="logTo" /></label>
+      <label class="log-f"><span>คน</span><select id="logUser"><option value="">ทุกคน</option></select></label>
+      <label class="log-f"><span>หมวด</span><select id="logCat"><option value="">ทุกหมวด</option></select></label>
+      <label class="log-f"><span>พื้นที่</span><select id="logZone"><option value="">ทุกพื้นที่</option></select></label>
+      <label class="log-fail"><input type="checkbox" id="logFail" /> เฉพาะที่ไม่สำเร็จ</label>
+    </div>
+    <label class="adm-find">
+      <svg aria-hidden="true"><use href="#i-search"/></svg>
+      <input type="search" id="logQ" placeholder="ค้นหา รหัสเครื่อง / ชื่อคน / ข้อความ" autocomplete="off" name="dcmLogFind" />
+    </label>
+    <div id="logSum" class="log-sum"></div>
+    <div id="logList" class="log-list"></div>
+    <div class="log-more-wrap"><button type="button" id="logMore" class="mini-btn hidden">ดูเก่ากว่านี้</button></div>
+  </section>
+
+  <!-- ================= อีเมลแจ้งเตือน ================= -->
+  <section class="adm-sec" id="sec-mail" data-sec="mail">
+    <div class="adm-head">
+      <div>
+        <h1>อีเมลแจ้งเตือน</h1>
+        <p>บัญชีผู้ส่งใช้ร่วมกันทุกพื้นที่ · ผู้รับแยกตามพื้นที่ได้</p>
+      </div>
+      <label class="adm-switch"><input type="checkbox" id="mailEnabled" /><span>เปิดใช้งาน</span></label>
+    </div>
+
+    <div class="adm-group">
+      <div class="adm-gl"><h2>บัญชีผู้ส่ง</h2>
+        <p id="mailHint">Gmail ต้องเปิด 2-Step แล้วสร้าง <b>App Password</b> มาใส่ — รหัสเข้า Gmail ปกติใช้ไม่ได้</p></div>
+      <div class="adm-gc mail-form">
+        <label class="mail-row"><span>ผู้ให้บริการ</span>
+          <select id="mailProvider">
+            <option value="gmail">Gmail</option>
+            <option value="outlook">Outlook / Office365</option>
+            <option value="custom">กำหนดเอง (SMTP)</option>
+          </select></label>
+        <label class="mail-row"><span>อีเมลผู้ส่ง</span>
+          <input type="text" id="mailUser" autocomplete="off" spellcheck="false" placeholder="you@gmail.com" /></label>
+        <label class="mail-row"><span>App Password</span>
+          <input type="password" id="mailPass" placeholder="รหัส App Password 16 หลัก" /></label>
+        <div id="mailCustomRows">
+          <label class="mail-row"><span>SMTP Host</span>
+            <input type="text" id="mailHost" placeholder="smtp.example.com" /></label>
+          <label class="mail-row"><span>Port</span>
+            <input type="number" id="mailPort" value="587" /></label>
+          <label class="mail-row"><span>SSL/TLS (port 465)</span>
+            <input type="checkbox" id="mailSecure" /></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- ผู้รับ — ตารางเดียวทั้งสองยศ (จัดใหม่ 28 ก.ย. 2026)
+         หน้างานทัก: "ผู้รับของพื้นที่ทำมาทำไม มันควรทำด้วยกันไม่ใช่หรอ · ทำไมตารางไม่แสดงเต็ม ๆ จะได้ไม่ต้องเลือก"
+         แถวบนสุด (#mailTo / #mailSupTo) = ทุกพื้นที่ · แถวพื้นที่ (renderMailZoneRows) เว้นว่าง = ใช้แถวบนสุด
+         ช่อง Supervisor ว่างทั้งแถว = ส่งไปผู้รับช่องหัวหน้าแทน (mailToSup ใน server.js) · อีเมลรายคนต่อท้ายให้เอง -->
+    <div class="adm-block">
+      <div class="adm-bh">
+        <h2>ผู้รับ</h2>
+        <p>ช่องของพื้นที่ที่เว้นว่าง = ใช้แถว <b>ทุกพื้นที่</b> · ช่อง Supervisor ว่าง = ส่งไปผู้รับช่องหัวหน้า ·
+          อีเมลรายคน (ใส่ที่หน้า <a href="#users" data-go="users">ผู้ใช้</a>) ส่งเพิ่มให้เองตามยศและพื้นที่ ·
+          หลายพื้นที่ผู้รับเดียวกัน = รวมเป็นเมลฉบับเดียว</p>
+      </div>
+      <div class="adm-tbl-wrap">
+        <table class="adm-rcpt">
+          <thead><tr>
+            <th>พื้นที่</th>
+            <th><span class="tier-tag tier-leader">หัวหน้า</span> รายอาทิตย์ · Approve · PM</th>
+            <th>cc</th>
+            <th><span class="tier-tag tier-sup">Supervisor</span> สรุปรายเดือน</th>
+          </tr></thead>
+          <tbody>
+            <tr class="rc-all">
+              <td><b>ทุกพื้นที่</b></td>
+              <td data-l="หัวหน้า · รายอาทิตย์"><input type="text" id="mailTo" autocomplete="off" spellcheck="false" name="dcmMailTo" placeholder="boss@factory.com, qa@factory.com" /></td>
+              <td class="rc-na" data-l="cc">—</td>
+              <td data-l="Supervisor · รายเดือน"><input type="text" id="mailSupTo" autocomplete="off" spellcheck="false" name="dcmMailSupTo" placeholder="ว่าง = ใช้ช่องหัวหน้า" /></td>
+            </tr>
+          </tbody>
+          <tbody id="mailZoneRows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 28 ก.ย. 2026 — แบ่งรอบเมลตามยศ: หัวหน้า (Leader) = รายอาทิตย์ + เตือน PM · Supervisor = สรุปรายเดือน
+         อีเมลรายคนกรอกที่หัวข้อ ผู้ใช้ — ส่งต่อท้ายผู้รับของพื้นที่ (ดู staffEmails / mailToLeaders ใน server.js) -->
+    <div class="adm-group">
+      <div class="adm-gl"><h2>ส่งอัตโนมัติ</h2>
+        <p>ทุกฉบับส่ง 8:00 น. · ไฟดับหรือปิดเครื่องไป ระบบส่งตามให้เมื่อเปิดกลับมาในวันเดียวกัน</p></div>
+      <div class="adm-gc">
+        <div class="adm-tier">
+          <div class="adm-tier-h"><span class="tier-tag tier-leader">หัวหน้า · Leader</span><em>ส่งถึงช่องหัวหน้าในตารางผู้รับ</em></div>
+          <label class="mail-check"><input type="checkbox" id="mailAutoSend" />
+            <span>ลิงก์เข้ามา Approve<em>วันที่ 1, 8, 15, 22 และสิ้นเดือน</em></span></label>
+          <label class="mail-check sub"><input type="checkbox" id="rptAttach" />
+            <span>แนบรายงานสรุป Daily + PM (PDF)<em>ไปกับเมล Approve · ไฟล์ละพื้นที่</em></span></label>
+          <label class="mail-check"><input type="checkbox" id="mailWeekly" />
+            <span>สรุปอะไหล่ใกล้หมด + งานค้างในกะ<em>ทุกวันจันทร์</em></span></label>
+          <label class="mail-check"><input type="checkbox" id="mailPmRemind" />
+            <span>เตือน PM ที่ยังทำไม่ครบ<em>ทุกวันที่ 25</em></span></label>
+        </div>
+        <div class="adm-tier">
+          <div class="adm-tier-h"><span class="tier-tag tier-sup">Supervisor</span><em>ส่งถึงช่อง Supervisor ในตารางผู้รับ</em></div>
+          <label class="mail-check"><input type="checkbox" id="supMonthly" />
+            <span>สรุปประจำเดือน Daily + PM พร้อม PDF<em>วันที่ 1 ของทุกเดือน · สรุปเดือนก่อนทั้งเดือน</em></span></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- ส่งเอง / ดูตัวอย่าง — โชว์เต็มตลอด ไม่พับ (หน้างาน: "ไม่มีกดส่งสรุปให้ดูหรอ") -->
+    <div class="adm-block">
+      <div class="adm-bh">
+        <h2>ส่งเอง / ดูตัวอย่าง</h2>
+        <p><b>ดู</b> = เปิดตัวอย่างในแท็บใหม่ ไม่ส่งจริง · <b>ส่ง</b> = ส่งจริงถึงผู้รับที่เขียนไว้ใต้ชื่อพื้นที่ (กดส่งแล้วระบบบันทึกค่าในตารางให้ก่อนเอง)</p>
+      </div>
+      <!-- ส่งตัวอย่างไปดูก่อน — ไปที่อีเมลที่พิมพ์ที่เดียว ไม่ถึงผู้รับจริง (POST /api/mail-send-sup {to}) -->
+      <div class="adm-try">
+        <label for="mailTryTo">ส่งสรุปประจำเดือนไปดูก่อน</label>
+        <input type="email" id="mailTryTo" name="dcmMailTryTo" autocomplete="off" spellcheck="false" placeholder="อีเมลของคุณ — ส่งที่นี่ที่เดียว ไม่ถึงผู้รับจริง" />
+        <button type="button" id="mailTrySend" class="mini-btn mini-ok">ส่งตัวอย่าง</button>
+      </div>
+      <div id="mailSendGrid" class="mail-send-grid"></div>
+    </div>
+
+    <div class="adm-foot">
+      <span id="mailMsg" class="mail-msg"></span>
+      <button type="button" id="mailSave" class="mini-btn mini-ok">บันทึกการตั้งค่าอีเมล</button>
+    </div>
+  </section>
+
+  <!-- ================= Auto-Export + รายงาน PDF ================= -->
+  <section class="adm-sec" id="sec-export" data-sec="export">
+    <div class="adm-head">
+      <div>
+        <h1>Auto-Export · รายงาน</h1>
+        <p>Export ไฟล์ Excel ไปเก็บที่ Network อัตโนมัติ วันสุดท้ายของเดือน 22:00 น.</p>
+      </div>
+      <label class="adm-switch"><input type="checkbox" id="netEnabled" /><span>เปิดใช้งาน</span></label>
+    </div>
+
+    <div class="adm-group">
+      <div class="adm-gl"><h2>ปลายทาง</h2>
+        <p>พื้นที่ → ปี → เดือน → เครื่อง → ไฟล์.xls · PM ทั้งเล่มไปที่ พื้นที่ → ปี → PM (ทับไฟล์เดิม)</p></div>
+      <div class="adm-gc mail-form">
+        <label class="mail-row"><span>ที่อยู่ปลายทาง</span>
+          <input type="text" id="netPath" autocomplete="off" spellcheck="false" placeholder="\\200.100.100.18\Engineer\...\Check Machine" /></label>
+        <div class="mail-btns">
+          <button type="button" id="netSave" class="mini-btn mini-ok">บันทึก</button>
+          <button type="button" id="netExportNow" class="mini-btn">Export เดือนนี้เดี๋ยวนี้</button>
+          <span id="netMsg" class="mail-msg"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- รายงานสรุป Daily + PM (PDF) — 25 ก.ย. 2026 · สวิตช์เก็บใน store.mail (ส่งผ่าน /api/mail-settings) -->
+    <div class="adm-group">
+      <div class="adm-gl"><h2>รายงานสรุป Daily + PM (PDF)</h2>
+        <p>% เช็คครบรายวัน · ขาดเช็ค · ข้อ NG · ใบรออนุมัติ · PM ทั้งปี · ไฟล์ละพื้นที่ · วันที่ 1 = สรุปเดือนก่อนทั้งเดือน</p></div>
+      <div class="adm-gc">
+        <label class="mail-check"><input type="checkbox" id="rptSave" />
+          <span>เก็บรายงานลงที่อยู่ปลายทางอัตโนมัติ<em>วันที่ 1, 8, 15, 22, สิ้นเดือน · → พื้นที่ → ปี → Summary · ต้องเปิด Auto-Export ด้วย</em></span></label>
+        <div class="rpt-row">
+          <select id="rptZone" class="rpt-sel"></select>
+          <input type="month" id="rptMonth" class="rpt-sel" title="เว้นว่าง = ต้นเดือนนี้ถึงเมื่อวาน (วันที่ 1 = เดือนก่อน)" />
+          <button type="button" id="rptView" class="mini-btn">ดูรายงาน</button>
+          <button type="button" id="rptPdf" class="mini-btn">ดาวน์โหลด PDF</button>
+          <button type="button" id="rptSaveNow" class="mini-btn">เก็บลงปลายทางทุกพื้นที่เดี๋ยวนี้</button>
+        </div>
+        <span id="rptMsg" class="mail-msg"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FIXTURE: Auto-Export + เมลสรุปเดือน =================
+       ย้ายมาจากแท็บ "Export / เมล" ในหน้า /fixture (ขอมา 8 ก.ย. 2026)
+       ⚠ ตัวตั้งค่าจริงยังเป็น API เดิม (/api/fixture/settings?zone=) ไม่ได้ย้ายข้อมูลไปไหน -->
+  <section class="adm-sec" id="sec-fixture" data-sec="fixture">
+    <div class="adm-head">
+      <div>
+        <h1>FIXTURE</h1>
+        <p>Auto-Export และเมลสรุปวันสุดท้ายของเดือน แยกทีละพื้นที่ · ต้องเปิด
+          <a href="#mail" data-go="mail">อีเมล</a> และ <a href="#export" data-go="export">Auto-Export</a> ของทั้งระบบก่อน</p>
+      </div>
+    </div>
+    <div id="fxMailRows" class="fxm-rows">กำลังโหลด…</div>
+    <div class="adm-foot">
+      <span id="fxMailMsg" class="mail-msg"></span>
+      <button type="button" id="fxMailSave" class="mini-btn mini-ok">บันทึกการตั้งค่า FIXTURE</button>
+    </div>
+  </section>
+
+  <!-- ================= ฟอร์มใบเช็ค (Excel) ================= -->
+  <section class="adm-sec" id="sec-xlsform" data-sec="xlsform">
+    <div class="adm-head">
+      <div>
+        <h1>ฟอร์มใบเช็ค Excel</h1>
+        <p>เพิ่มฟอร์มของเครื่องใหม่ หรือย้ายเครื่องไปใช้อีกฟอร์ม — ใบเดิมฉบับแก้ใหม่ให้ใช้
+          พื้นที่ → DAILY CHECK → อื่นๆ → เปลี่ยนฟอร์มใบเช็ค (จับคู่ให้เอง)</p>
+      </div>
+    </div>
+    <div class="bulk-form adm-steps">
+      <label>1. เลือกไฟล์ฟอร์ม .xls ที่ใช้จริง</label>
+      <div class="mail-btns">
+        <input type="file" id="xfFile" accept=".xls,.xlsx" />
+        <button type="button" id="xfAnalyze" class="mini-btn mini-ok">อ่านฟอร์ม</button>
+        <span id="xfMsg" class="mail-msg"></span>
+      </div>
+
+      <div id="xfResult" class="hidden">
+        <label>2. ตรวจทานสิ่งที่ระบบอ่านได้ — เลขแถว/คอลัมน์แบบใน Excel (เริ่มที่ 1)</label>
+        <div id="xfSheets"></div>
+
+        <label>3. ฟอร์มนี้ของเครื่องไหน (เลือกได้หลายเครื่อง)</label>
+        <div id="xfMachines" class="bulk-chips"></div>
+
+        <label>4. รหัสฟอร์ม (ใช้เป็นชื่อไฟล์ใน templates_xls)</label>
+        <input type="text" id="xfTpl" placeholder="เช่น sisnew" autocomplete="off" name="xfTpl" />
+
+        <div class="mail-btns">
+          <button type="button" id="xfSave" class="mini-btn mini-ok">บันทึกฟอร์มนี้</button>
+          <button type="button" id="xfCancel" class="mini-btn">ยกเลิก</button>
+          <span id="xfSaveMsg" class="mail-msg"></span>
+        </div>
+      </div>
+
+      <label>ฟอร์มที่ใช้อยู่ตอนนี้</label>
+      <div id="xfList" class="mail-note">กำลังโหลด…</div>
+    </div>
+  </section>
+
+  <!-- ================= สำรองข้อมูล ================= -->
+  <section class="adm-sec" id="sec-backup" data-sec="backup">
+    <div class="adm-head">
+      <div>
+        <h1>สำรองข้อมูล</h1>
+        <p>ก๊อปฐานข้อมูลวันละครั้งไว้ที่ <b>db\backup\</b> เก็บรายวัน 14 ชุด + ชุดสิ้นเดือนย้อนหลัง 24 เดือน · ตั้ง Network path ไว้ = ก๊อปไป <b>&lt;path&gt;\_backup_db\</b> อีกชุด เก็บ 7 วัน</p>
+      </div>
+      <button type="button" id="backupNow" class="mini-btn mini-ok">สำรองตอนนี้</button>
+    </div>
+    <div class="bulk-form">
+      <span id="backupMsg" class="mail-msg"></span>
+      <div id="backupInfo" class="mail-note">กำลังโหลด…</div>
+      <p class="adm-callout">กู้คืน: ปิดโปรแกรม → ก๊อปไฟล์สำรองมาทับ <b>db\data.db</b> → เปิดใหม่</p>
+    </div>
+  </section>
+
+  <!-- ================= รหัสแอดมิน ================= -->
+  <section class="adm-sec" id="sec-adminpw" data-sec="adminpw">
+    <div class="adm-head">
+      <div>
+        <h1>รหัสแอดมิน</h1>
+        <p>ใช้ตอนเพิ่ม/ลบรูปคู่มือ ตั้งรหัสเครื่อง และงานของผู้ดูแลระบบ · เก็บใน <b>config.local.json</b> บนเครื่อง server เท่านั้น</p>
+      </div>
+    </div>
+    <div class="bulk-form adm-narrow">
+      <p id="adminPwWarn" class="bulk-warn hidden">ตอนนี้ยังใช้รหัสเริ่มต้นอยู่ (admin1234) ซึ่งคนอื่นเดาได้ — แนะนำให้เปลี่ยน</p>
+      <label class="bulk-row"><span>รหัสเดิม</span><input type="password" id="apwCur" placeholder="รหัสแอดมินปัจจุบัน" /></label>
+      <label class="bulk-row"><span>รหัสใหม่</span><input type="password" id="apwNew" placeholder="อย่างน้อย 6 ตัว" /></label>
+      <label class="bulk-row"><span>ยืนยันรหัสใหม่</span><input type="password" id="apwNew2" placeholder="พิมพ์รหัสใหม่อีกครั้ง" /></label>
+      <div class="mail-btns">
+        <button type="button" id="apwSave" class="mini-btn mini-ok">บันทึกรหัสใหม่</button>
+        <span id="apwMsg" class="mail-msg"></span>
+      </div>
+    </div>
+  </section>
+
+  </main>
+</div>
+
+<script src="/appver.js"></script>
+<script src="/livesync.js"></script>
+<script src="settings.js"></script>
+<!-- ปุ่มเข้า/ออกจากระบบมุมขวาบน ทุกหน้า (16 พ.ย. 2026) -->
+<script src="/userbar.js" defer></script>
+</body>
+</html>

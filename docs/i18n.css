@@ -1,0 +1,87 @@
+/* ===== ปุ่มสลับภาษา ไทย | EN — ใช้ร่วมกันทุกหน้า =====
+ * หน้าแรก (home.html) มีสไตล์ของตัวเองอยู่ในหน้าอยู่แล้ว (แบบลอยมุมขวาบน)
+ * ไฟล์นี้เป็นแบบ "วางในแถบ" สำหรับหน้าที่เหลือ
+ *
+ * ในโปรเจกต์นี้มีชุดตัวแปรสี 2 แบบ จึงเขียน fallback ซ้อนกัน:
+ *   style.css (Daily/Spare/OEE/Revision/Shift) -> --panel --line --ink --muted --brand
+ *   station/traceability (ธีมมืดของตัวเอง)     -> --bg2  --border --text --text3 --accent
+ */
+
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  flex: none;
+  background: var(--panel3, var(--bg2, rgba(127, 127, 127, .12)));
+  border: 1px solid var(--line, var(--border, rgba(127, 127, 127, .26)));
+}
+
+/* หมายเหตุ: ต้องเขียนเจาะจงเป็น .lang-switch button.lang-btn เพราะบางหน้ามีกฎ
+ * แบบเหมารวมอยู่ก่อนแล้ว (เช่น ".gate button" ใน settings.html ที่ใส่พื้นสีน้ำเงิน
+ * + width:100% ให้ทุกปุ่มในกล่อง) ถ้าเขียนแค่ .lang-btn จะโดนทับจนดูเหมือนเลือกทั้งคู่ */
+.lang-switch button.lang-btn {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  box-shadow: none;
+  background: transparent;
+  color: var(--muted, var(--text3, #94a3b8));
+  font: 700 12px/1 inherit;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  transition: background .15s, color .15s;
+}
+
+.lang-switch button.lang-btn:hover { color: var(--ink, var(--text, #e5eaf2)); background: rgba(127, 127, 127, .16); }
+.lang-switch button.lang-btn.on { background: var(--brand, var(--accent, #2563eb)); color: #fff; }
+
+.lang-flag {
+  width: 19px;
+  height: 13px;
+  border-radius: 2px;
+  display: block;
+  flex: none;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .22);
+}
+
+/* ในแถบเมนูซ้าย พื้นเป็นสีเข้มเสมอ ไม่ว่าธีมสว่างหรือมืด — ต้องใช้ชุดสีของตัวเอง */
+.sidebar .lang-switch {
+  background: rgba(255, 255, 255, .07);
+  border-color: rgba(255, 255, 255, .12);
+  width: 100%;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+.sidebar .lang-switch button.lang-btn        { color: var(--sidebar-ink, #cbd5e1); }
+.sidebar .lang-switch button.lang-btn:hover  { color: #fff; background: rgba(255, 255, 255, .12); }
+.sidebar .lang-switch button.lang-btn.on     { color: #0b1220; background: #e2e8f0; }
+
+/* เมนูซ้ายแบบย่อ (ไอคอนอย่างเดียว) — ซ่อนตัวหนังสือ เหลือแต่ธง */
+.sidebar.collapsed .lang-switch { flex-direction: column; gap: 4px; padding: 4px; border-radius: 14px; }
+.sidebar.collapsed .lang-switch button.lang-btn span { display: none; }
+.sidebar.collapsed .lang-switch button.lang-btn { padding: 6px; }
+
+@media (max-width: 720px) {
+  .lang-switch button.lang-btn { padding: 7px 11px; font-size: 12.5px; }
+  .lang-flag { width: 17px; height: 12px; }
+}
+
+/* หน้า login — แถบเมนูซ้ายยังซ่อนอยู่ ปุ่มจึงต้องลอยมุมขวาบนแทน */
+.login-lang{position:absolute;top:18px;right:18px;z-index:3;
+  background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.24);}
+.login-lang button.lang-btn{color:#e8eefc;}
+.login-lang button.lang-btn:hover{color:#fff;background:rgba(255,255,255,.18);}
+.login-lang button.lang-btn.on{color:#0b1220;background:#e2e8f0;}
+@media (max-width:720px){ .login-lang{top:10px;right:10px;} }
+
+/* หน้า /settings ตอนยังไม่ได้เข้าสู่ระบบ (กล่อง #gate) */
+.gate-lang{position:fixed;top:16px;right:16px;z-index:4;}

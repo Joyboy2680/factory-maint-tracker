@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Monitor AUTOMATION LINE 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/i18n.css" />
+<link rel="stylesheet" href="/monitor.css" />
+<script src="/nosave.js"></script>
+<!-- คำแปลอังกฤษโหลดเฉพาะตอนใช้ EN — ก๊อปจาก oeeboard.html -->
+<script>try{var _l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("dcm_lang");if(_l==="en")document.write("<script src=\"/i18n-dict.js\"><\/script>");}catch(e){}</script>
+<script src="/i18n.js"></script>
+<script>I18N.auto();</script>
+</head>
+<body>
+<!-- ผังไลน์สด AUTOMATION LINE 1 (2 พ.ย. 2026) — ผังตามรูปที่หน้างานวาด · เครื่องจักร pixel วาดใหม่ (public/monitor_img/v2/) · ตัวละครจากชีตที่หน้างานให้มา
+     หน้างาน: "จะได้ดูเหมือนว่าใครทำอะไร" · ธีม Modern พื้นสว่าง · server = monitor.js · ดู docs/monitor.md -->
+<div class="mo-app">
+  <header class="mo-head">
+    <h1>Monitor <span>AUTOMATION LINE 1</span></h1>
+    <nav class="mo-links">
+      <a id="moLnkSetup" href="/setup?zone=AUTOMATION">Setup</a>
+      <a id="moLnkDaily" href="/automation?zone=AUTOMATION">Daily · PM</a>
+      <a id="moLnkLs" href="/linestop?zone=AUTOMATION">Line Stop</a>
+      <a id="moLnkOee" href="/oee-board">OEE</a>
+      <!-- Fixture ที่ใช้อยู่ (28 พ.ย. 2026 หน้างาน: "เอา fixture in use ออกจาก ALL AREA ไปใส่ใน MONITOR … AUTOMATION ไว้ข้างบน ปุ่มจะได้เล็กๆ") -->
+      <a id="moLnkFx" href="/fixture-inuse?zone=AUTOMATION">🧩 Fixture</a>
+      <div data-lang-switch></div>
+      <a id="moHome" href="/?zone=AUTOMATION" class="mo-home" title="กลับหน้าหลัก" aria-label="กลับหน้าหลัก">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M6 10v10h12V10"/></svg>
+      </a>
+    </nav>
+  </header>
+
+  <main class="mo-main" id="moMain">
+    <div class="mo-view" id="moView">
+      <div class="mo-stage" id="moStage" role="group" aria-label="ผังไลน์ AUTOMATION LINE 1"></div>
+    </div>
+    <aside class="mo-side" id="moSide" aria-live="polite">
+      <p class="mo-loading">กำลังโหลด…</p>
+    </aside>
+  </main>
+</div>
+
+<dialog class="mo-dlg" id="moDlg" aria-labelledby="moDlgTitle"></dialog>
+
+<script src="/appver.js"></script>
+<script src="/livesync.js"></script>
+<script src="/monitor.js"></script>
+<script src="/askbot.js" defer></script>
+<!-- ปุ่มเข้า/ออกจากระบบมุมขวาบน ทุกหน้า (16 พ.ย. 2026) -->
+<script src="/userbar.js" defer></script>
+</body>
+</html>

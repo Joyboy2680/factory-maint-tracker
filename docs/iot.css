@@ -1,0 +1,75 @@
+/* ===== สถานะเครื่อง IoT (27 ต.ค. 2026) — โครง/สี/ธีมมาจาก oeeboard.css (โหลดก่อนไฟล์นี้) ของหน้านี้ขึ้นต้น io- =====
+   สีสถานะ = ไฟทาวเวอร์จริง (เขียว/เหลือง/แดง) · ไฟดับ = เทาอ่อน · ขาดการติดต่อ = ม่วง (ปัญหาของบอร์ด ไม่ใช่ของเครื่อง)
+   ธีมมืดใช้สีทึบ (กฎของ public/CLAUDE.md) · แถบซ้ายการ์ดคืนสีทีละสถานะในธีมมืดด้วย */
+body{ --s-run:#16a34a; --s-idle:#d97706; --s-alarm:#dc2626; --s-off:#cbd5e1; --s-lost:#8b5cf6; --s-none:#eef2f6; }
+body.dark,html.ob-dark-pre body{ --s-run:#22c55e; --s-idle:#f59e0b; --s-alarm:#ef4444; --s-off:#475569; --s-lost:#a78bfa; --s-none:#1a2431; }
+
+#ioZones[hidden]{display:none;}   /* .ob-chips ตั้ง display:flex ชนะ [hidden] */
+.io-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);font-weight:600;}
+.io-legend span{display:inline-flex;align-items:center;gap:6px;}
+.io-sw{width:12px;height:12px;border-radius:3px;display:inline-block;}
+.io-sw.run,.io-seg.run{background:var(--s-run);} .io-sw.idle,.io-seg.idle{background:var(--s-idle);}
+.io-sw.alarm,.io-seg.alarm{background:var(--s-alarm);} .io-sw.off,.io-seg.off{background:var(--s-off);}
+.io-sw.lost,.io-seg.lost{background:var(--s-lost);}
+
+/* นับตามสถานะตอนนี้ */
+.io-pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;background:var(--panel3);color:var(--ink);font-weight:700;}
+.io-pill .io-sw{width:9px;height:9px;border-radius:99px;}
+
+.io-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;}
+.io-card{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--s-off);border-radius:14px;box-shadow:var(--shadow);
+  padding:14px 16px 12px;display:flex;flex-direction:column;gap:10px;min-width:0;}
+.io-card.st-run{border-left-color:var(--s-run);} .io-card.st-idle{border-left-color:var(--s-idle);}
+.io-card.st-alarm{border-left-color:var(--s-alarm);} .io-card.st-off{border-left-color:var(--s-off);} .io-card.st-lost{border-left-color:var(--s-lost);}
+body.dark .io-card.st-run{border-left-color:var(--s-run);} body.dark .io-card.st-idle{border-left-color:var(--s-idle);}
+body.dark .io-card.st-alarm{border-left-color:var(--s-alarm);} body.dark .io-card.st-off{border-left-color:var(--s-off);} body.dark .io-card.st-lost{border-left-color:var(--s-lost);}
+.io-card.st-alarm{background:#fef2f2;} body.dark .io-card.st-alarm{background:#3d151a;border-color:#7f1d1d;border-left-color:var(--s-alarm);}
+
+.io-top{display:flex;align-items:flex-start;gap:12px;}
+.io-name{flex:1 1 auto;min-width:0;}
+.io-name b{display:block;font-size:16px;font-weight:800;line-height:1.25;overflow-wrap:anywhere;}
+.io-name small{color:var(--muted);font-size:12px;font-weight:600;}
+/* ไฟทาวเวอร์จำลอง (ไฟดิบที่บอร์ดเห็น) */
+.io-tower{flex:none;display:flex;flex-direction:column;gap:3px;padding:4px;border-radius:8px;background:var(--panel3);}
+.io-lamp{width:14px;height:14px;border-radius:99px;background:var(--s-none);border:1px solid var(--line);}
+.io-lamp.on.r{background:var(--s-alarm);border-color:var(--s-alarm);} .io-lamp.on.y{background:var(--s-idle);border-color:var(--s-idle);}
+.io-lamp.on.g{background:var(--s-run);border-color:var(--s-run);}
+.io-lamp.blink{animation:io-blink 1s steps(2,start) infinite;}
+@keyframes io-blink{to{opacity:.25;}}
+@media (prefers-reduced-motion:reduce){ .io-lamp.blink{animation:none;outline:2px dashed var(--ink);outline-offset:1px;} }
+
+.io-now{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;}
+.io-state{display:inline-flex;align-items:center;gap:8px;font-size:22px;font-weight:800;line-height:1.1;}
+.io-state .io-sw{width:14px;height:14px;border-radius:99px;}
+.io-since{font-size:13px;color:var(--muted);font-weight:600;}
+.io-since b{color:var(--ink);}
+
+/* แถบเวลา 07:00 → 07:00 */
+.io-bar{position:relative;height:22px;border-radius:6px;background:var(--s-none);overflow:hidden;cursor:pointer;}
+.io-seg{position:absolute;top:0;bottom:0;}
+.io-nowmk{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);}
+.io-ticks{position:relative;height:14px;font-size:10.5px;color:var(--muted);font-weight:600;}
+.io-ticks span{position:absolute;transform:translateX(-50%);}
+.io-ticks span:first-child{transform:none;} .io-ticks span:last-child{transform:translateX(-100%);}
+.io-tip{min-height:17px;font-size:12px;color:var(--ink);font-weight:600;}
+
+.io-dur{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px;}
+.io-d{padding:6px 8px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);min-width:0;}
+.io-d small{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);font-weight:700;white-space:nowrap;}
+.io-d b{display:block;font-size:14px;font-weight:800;white-space:nowrap;}
+.io-d i{font-style:normal;font-size:11px;color:var(--muted);font-weight:600;}
+
+.io-board{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--muted);font-weight:600;border-top:1px dashed var(--line);padding-top:8px;}
+.io-board .warn{color:var(--bad);font-weight:800;}
+
+.io-empty{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 24px;max-width:720px;}
+.io-empty h2{margin:0 0 8px;font-size:18px;}
+.io-empty ol{margin:8px 0 0;padding-left:20px;line-height:1.75;font-size:14px;}
+.io-empty code{background:var(--panel3);padding:1px 6px;border-radius:5px;}
+
+@media (max-width:760px){
+  .io-grid{grid-template-columns:minmax(0,1fr);gap:10px;}
+  .io-card{padding:12px 12px 10px;}
+  .io-state{font-size:19px;}
+  .io-dur{grid-template-columns:repeat(3,minmax(0,1fr));}
+}
